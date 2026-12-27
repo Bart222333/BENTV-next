@@ -124,18 +124,17 @@ struct RootView: View {
         .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
     }
 
-    /// 分组头：点名称收起/展开子项（无箭头符号，用户定 2026-12-27）
+    /// 分组头：点名称收起/展开子项（无箭头符号，用户定 2026-12-27）。
+    /// Label 行渲染（用户定 2026-12-27 深夜：图标回之前一版——蓝色、与其他标题同尺寸）；
+    /// 勿改回 Button+plain：plain 按钮不继承 List 行 tint → 图标渲染主色黑，
+    /// 且 HStack 内 Image 尺寸与 Label 行图标不一致
     private func groupHeader(_ title: String, _ icon: String, key: String) -> some View {
-        Button {
-            if expanded.contains(key) { expanded.remove(key) }
-            else { expanded.insert(key) }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: icon)
-                Text(title)
+        Label(title, systemImage: icon)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if expanded.contains(key) { expanded.remove(key) }
+                else { expanded.insert(key) }
             }
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: - 详情分区
