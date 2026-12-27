@@ -267,13 +267,15 @@ struct VodView: View {
         loading = true
         error = nil
         defer { loading = false }
-        guard let url = URL(string: candidate.api) else {
-            error = "spider 地址无效：\(candidate.api)"
-            return
-        }
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let source = String(data: data, encoding: .utf8) ?? ""
+            // 本地路径直读；远程地址走 URLSession（无 scheme 的裸路径会 unsupported URL）
+            let source: String
+            if candidate.api.contains("://"), let url = URL(string: candidate.api) {
+                let (data, _) = try await URLSession.shared.data(from: url)
+                source = String(data: data, encoding: .utf8) ?? ""
+            } else {
+                source = try String(contentsOfFile: candidate.api, encoding: .utf8)
+            }
             let runtime = try JsSpiderRuntime(source: source)
             jsRuntime = runtime
             _ = try? runtime.call("init", arguments: [candidate.ext ?? "{}"])
