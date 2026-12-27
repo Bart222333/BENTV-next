@@ -304,8 +304,8 @@ struct VodView: View {
             }
             let runtime = try PythonSpiderRuntime(scriptPath: scriptPath)
             pythonRuntime = runtime
-            _ = try? runtime.call("init", arguments: ["{}"])
-            let home = try runtime.call("homeContent", arguments: ["{}"])
+            _ = try? await runtime.call("init", arguments: ["{}"])
+            let home = try await runtime.call("homeContent", arguments: ["{}"])
             response = try JSONDecoder().decode(MaccmsListResponse.self, from: Data(home.utf8))
             categories = classCategories(from: home)
         } catch {
@@ -339,12 +339,12 @@ struct VodView: View {
             }
             let runtime = try JsSpiderRuntime(source: source)
             jsRuntime = runtime
-            _ = try? runtime.call("init", arguments: [candidate.ext ?? "{}"])
+            _ = try? await runtime.call("init", arguments: [candidate.ext ?? "{}"])
 
             // Widget 协议（WebHomeTV 方言）：分类来自 WidgetMetadata.modules
             if source.contains("WidgetMetadata") {
                 widgetMode = true
-                let metadataJSON = try runtime.callGlobal("__widgetMetadataJSON")
+                let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
                 if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any],
                    let modules = metadata["modules"] as? [[String: Any]] {
                     categories = modules.compactMap { module in
@@ -356,7 +356,7 @@ struct VodView: View {
                 return
             }
             widgetMode = false
-            let homeJSON = try runtime.call("home")
+            let homeJSON = try await runtime.call("home")
             if let home = try JSONSerialization.jsonObject(with: Data(homeJSON.utf8)) as? [String: Any],
                let classArray = home["class"] as? [[String: Any]] {
                 categories = classArray.compactMap { item in
@@ -381,26 +381,26 @@ struct VodView: View {
             if isPySite(site), let runtime = pythonRuntime {
                 let json: String
                 if !keyword.isEmpty {
-                    json = try runtime.call("searchContent", arguments: [keyword, "", String(page)])
+                    json = try await runtime.call("searchContent", arguments: [keyword, "", String(page)])
                 } else if let tid, !tid.isEmpty {
-                    json = try runtime.call("categoryContent",
+                    json = try await runtime.call("categoryContent",
                                             arguments: [tid, String(page), "", "{}"])
                 } else {
-                    json = try runtime.call("homeContent", arguments: ["{}"])
+                    json = try await runtime.call("homeContent", arguments: ["{}"])
                 }
                 response = try JSONDecoder().decode(MaccmsListResponse.self, from: Data(json.utf8))
                 if categories.isEmpty && keyword.isEmpty && tid == nil {
                     categories = classCategories(from: json)
                 }
             } else if widgetMode, let runtime = jsRuntime {
-                let metadataJSON = try runtime.callGlobal("__widgetMetadataJSON")
+                let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
                 let functionName = widgetFunctionName(metadataJSON: metadataJSON,
                                                       moduleId: tid, keyword: keyword)
                 var params: [String: Any] = ["page": page]
                 if !keyword.isEmpty { params["keyword"] = keyword }
                 let paramJSON = String(data: try JSONSerialization.data(withJSONObject: params),
                                        encoding: .utf8) ?? "{}"
-                let json = try runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
+                let json = try await runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
                 response = mapWidgetItems(json)
                 // Widget 协议无 pagecount：本页有条目即允许下一页
                 if let mapped = response {
@@ -414,11 +414,11 @@ struct VodView: View {
             } else if isJsSite(site), let runtime = jsRuntime {
                 let json: String
                 if !keyword.isEmpty {
-                    json = try runtime.call("search", arguments: [keyword, ""])
+                    json = try await runtime.call("search", arguments: [keyword, ""])
                 } else if let tid, !tid.isEmpty {
-                    json = try runtime.call("category", arguments: [tid, String(page), "", ""])
+                    json = try await runtime.call("category", arguments: [tid, String(page), "", ""])
                 } else {
-                    json = try runtime.call("homeVod")
+                    json = try await runtime.call("homeVod")
                 }
                 response = try JSONDecoder().decode(
                     MaccmsListResponse.self, from: Data(json.utf8)
@@ -443,16 +443,16 @@ struct VodView: View {
         do {
             let detailResponse: MaccmsDetailResponse
             if isPySite(site), let runtime = pythonRuntime {
-                let json = try runtime.call("detailContent", arguments: [id.raw])
+                let json = try await runtime.call("detailContent", arguments: [id.raw])
                 detailResponse = try JSONDecoder().decode(
                     MaccmsDetailResponse.self, from: Data(json.utf8)
                 )
             } else if widgetMode, let runtime = jsRuntime {
-                let json = try runtime.callAsyncGlobal("loadDetail", arguments: [id.raw])
+                let json = try await runtime.callAsyncGlobal("loadDetail", arguments: [id.raw])
                 guard let adapted = widgetDetailJSON(json, id: id.raw) else { return }
                 detailResponse = adapted
             } else if isJsSite(site), let runtime = jsRuntime {
-                let json = try runtime.call("detail", arguments: [id.raw])
+                let json = try await runtime.call("detail", arguments: [id.raw])
                 detailResponse = try JSONDecoder().decode(
                     MaccmsDetailResponse.self, from: Data(json.utf8)
                 )
@@ -473,7 +473,7 @@ struct VodView: View {
         var url = episode.url
         var headers: [String: String] = [:]
         if let runtime = pythonRuntime, isPySite(site),
-           let json = try? runtime.call("playerContent",
+           let json = try? await runtime.call("playerContent",
                                         arguments: [episode.sourceName, episode.url, "{}"]),
            let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
             if let played = object["url"] as? String, !played.isEmpty { url = played }
@@ -482,7 +482,7 @@ struct VodView: View {
             let params = ["id": model.id, "link": model.id, "title": model.name]
             if let paramJSON = try? JSONSerialization.data(withJSONObject: params),
                let paramText = String(data: paramJSON, encoding: .utf8),
-               let json = try? runtime.callAsyncGlobal("loadResource", arguments: [paramText]),
+               let json = try? await runtime.callAsyncGlobal("loadResource", arguments: [paramText]),
                let sources = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]],
                let first = sources.first,
                let played = first["url"] as? String, !played.isEmpty {
@@ -490,7 +490,7 @@ struct VodView: View {
                 headers = (first["customHeaders"] as? [String: String]) ?? [:]
             }
         } else if isJsSite(site), let runtime = jsRuntime,
-                  let json = try? runtime.call("play", arguments: [model.id, episode.url, ""]),
+                  let json = try? await runtime.call("play", arguments: [model.id, episode.url, ""]),
                   let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
             if let played = object["url"] as? String, !played.isEmpty { url = played }
             if let dict = object["header"] as? [String: String] {
