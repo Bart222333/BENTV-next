@@ -17,117 +17,63 @@ struct TvBoxConfigManageView: View {
     @State private var infoMessage: String?
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("TVBox 站源管理").font(.title3.bold())
+                .frame(maxWidth: .infinity, alignment: .center)
 
-            Form {
-                Section("导入配置") {
-                    HStack {
-                        TextField("JSON 订阅地址", text: $configURL,
-                                  prompt: Text("https://…/tvbox.json"))
-                        Button("导入") {
-                            Task { await importRemote() }
-                        }
-                        .disabled(busy || configURL.trimmingCharacters(in: .whitespaces).isEmpty)
-                        Button("文件…") { pickConfigFile() }
+            // 导入配置：标签独立成行，输入框整行宽度（长地址不裁切）
+            VStack(alignment: .leading, spacing: 6) {
+                Text("导入 TVBox JSON 配置").font(.subheadline.bold())
+                HStack(spacing: 8) {
+                    TextField("JSON 订阅地址（https://…/tvbox.json）", text: $configURL)
+                        .textFieldStyle(.roundedBorder)
+                    Button("导入") {
+                        Task { await importRemote() }
                     }
-                }
-                Section("Rex 模块（Widget 协议）") {
-                    HStack {
-                        Button("Rex TMDB 影视数据") {
-                            importRex(named: "rex-tmdb", title: "Rex TMDB")
-                        }
-                        Button("动漫放送数据") {
-                            importRex(named: "rex-bangumi", title: "动漫放送数据")
-                        }
-                    }
-                    HStack {
-                        TextField("模块 URL（https://…/xxx.js）", text: $moduleURL)
-                        Button("导入") {
-                            Task { await importModuleURL() }
-                        }
-                        .disabled(busy || moduleURL.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                    Text("内置官方模块一键入站源；也可粘贴任意 Rex/Widget 模块或 drpy spider 的 URL 导入。Rex TMDB 需在「设置→高级」填 TMDB API Key；动漫放送表无需 Key。")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    .disabled(busy || configURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("文件…") { pickConfigFile() }
                 }
             }
-            .formStyle(.grouped)
+
+            // Rex 模块：按钮行 + 独立 URL 输入行 + 说明全文
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Rex 模块（Widget 协议）").font(.subheadline.bold())
+                HStack(spacing: 8) {
+                    Button("Rex TMDB 影视数据") {
+                        importRex(named: "rex-tmdb", title: "Rex TMDB")
+                    }
+                    Button("动漫放送数据") {
+                        importRex(named: "rex-bangumi", title: "动漫放送数据")
+                    }
+                    Spacer()
+                }
+                HStack(spacing: 8) {
+                    TextField("模块 URL（https://…/xxx.js）", text: $moduleURL)
+                        .textFieldStyle(.roundedBorder)
+                    Button("导入") {
+                        Task { await importModuleURL() }
+                    }
+                    .disabled(busy || moduleURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                Text("内置官方模块一键入站源；也可粘贴任意 Rex/Widget 模块或 drpy spider 的 URL 导入。Rex TMDB 需在「设置→高级」填 TMDB API Key；动漫放送表无需 Key。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if let error {
                 Text(error).font(.callout).foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let infoMessage {
                 Text(infoMessage).font(.callout).foregroundStyle(BENTVTheme.accent)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            List {
-                ForEach(configs) { config in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(config.title).font(.body)
-                            Text("\(config.sites.count) 站")
-                                .font(.caption2)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .background(Capsule().fill(BENTVTheme.accent.opacity(0.16)))
-                                .foregroundStyle(BENTVTheme.accent)
-                        }
-                        Text(config.sourceURL ?? config.sourcePath ?? "")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        ForEach(config.sites.sorted(by: { $0.sortOrder < $1.sortOrder })) { site in
-                            HStack(spacing: 6) {
-                                Text("type=\(site.type)")
-                                    .font(.system(size: 9, design: .monospaced))
-                                    .padding(.horizontal, 4)
-                                    .padding(.vertical, 1)
-                                    .background(
-                                        Capsule().fill(Color.secondary.opacity(0.15))
-                                    )
-                                Text(site.name).font(.caption).lineLimit(1)
-                                Text(site.api).font(.caption2).foregroundStyle(.secondary)
-                                    .lineLimit(1).truncationMode(.middle)
-                                Spacer()
-                                Button(role: .destructive) {
-                                    context.delete(site)
-                                    try? context.save()
-                                } label: {
-                                    Image(systemName: "xmark.circle")
-                                        .font(.caption)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
-                    .contextMenu {
-                        Button("删除配置", role: .destructive) {
-                            context.delete(config)
-                            try? context.save()
-                        }
-                    }
-                }
-            }
-            .overlay {
-                if configs.isEmpty {
-                    VStack(spacing: 8) {
-                        Image(systemName: "square.grid.2x2")
-                            .font(.system(size: 32, weight: .light))
-                            .foregroundStyle(BENTVTheme.accent)
-                        Text("还没有 TVBox 配置").font(.headline)
-                        Text("导入 FongMi/CatVod 系 JSON 配置地址或文件")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
+            Spacer(minLength: 0)
         }
-        .padding(20)
-        .frame(width: 640, height: 520)
+        .padding(24)
+        .frame(width: 780, height: 560)
     }
 
     /// NSOpenPanel 模态选配置文件
