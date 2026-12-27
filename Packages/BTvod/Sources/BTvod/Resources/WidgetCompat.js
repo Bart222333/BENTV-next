@@ -162,7 +162,16 @@
   }
 
   function htmlLoad(html) {
-    var nodes = parseNodes(String(html == null ? "" : html));
+    var text = String(html == null ? "" : html);
+    var nodes = null;
+    // 惰性解析：首次选择器查询才跑 parseNodes。大页面全量解析昂贵
+    //（实测 Pornhub 1.5MB 页 ~40s：每标签 indexOf+slice+双正则 的 O(n²)），
+    // 而 Pornhub_TuT loadDetail 的 $("h1.title") 被 video_title 短路——
+    // 惰性化后该开销归零。
+    function ensureNodes() {
+      if (nodes === null) nodes = parseNodes(text);
+      return nodes;
+    }
     return function (input) {
       // $(node) 重包：cheerio 的 $(element) 语义
       if (input && typeof input === "object") {
@@ -172,9 +181,10 @@
       }
       var parsed = parseSelector(input);
       if (!parsed) return wrap([]);
+      var all = ensureNodes();
       var found = [];
-      for (var index = 0; index < nodes.length; index += 1) {
-        if (nodeMatches(parsed, nodes[index])) found.push(nodes[index]);
+      for (var index = 0; index < all.length; index += 1) {
+        if (nodeMatches(parsed, all[index])) found.push(all[index]);
       }
       return wrap(found);
     };
@@ -197,19 +207,75 @@
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Widget.http GET 响应缓存（120s / 上限 24 条）
+  // 动机：loadDetail 与 loadResource 对同一页面 URL 各拉一次（Pornhub_TuT
+  // 实测 1.5MB/次）；同 URL 短窗口内直接命中，播放点击免二次全页下载。
+  // 仅缓存 GET；命中返回浅拷贝（data 引用共享）。
+  // ---------------------------------------------------------------------------
+
+  var HTTP_CACHE_TTL_MS = 120000;
+  var HTTP_CACHE_MAX = 24;
+  var httpResponseCache = [];
+
+  function httpCacheKey(url, headers) {
+    var names = Object.keys(headers || {}).sort();
+    var parts = [];
+    for (var i = 0; i < names.length; i += 1) {
+      parts.push(names[i] + "=" + String(headers[names[i]]));
+    }
+    return String(url) + "|" + parts.join("&");
+  }
+
+  function httpCacheGet(key) {
+    var now = Date.now();
+    for (var i = httpResponseCache.length - 1; i >= 0; i -= 1) {
+      var entry = httpResponseCache[i];
+      if (entry.key !== key) continue;
+      if (now - entry.at > HTTP_CACHE_TTL_MS) {
+        httpResponseCache.splice(i, 1);
+        return null;
+      }
+      return entry;
+    }
+    return null;
+  }
+
+  function httpCacheSet(key, response) {
+    httpResponseCache.push({ key: key, at: Date.now(), response: response });
+    while (httpResponseCache.length > HTTP_CACHE_MAX) {
+      httpResponseCache.shift();
+    }
+  }
+
   globalThis.Widget = globalThis.Widget || {
     http: {
       get: function (url, options) {
+        var settings = options || {};
+        var headers = settings.headers || {};
+        var key = httpCacheKey(url, headers);
+        var cached = httpCacheGet(key);
+        if (cached) {
+          var hit = cached.response;
+          return {
+            data: hit.data,
+            status: hit.status,
+            headers: hit.headers,
+            ok: hit.ok
+          };
+        }
         var response = req(url, {
-          method: (options && options.method) || "GET",
-          headers: (options && options.headers) || {}
+          method: settings.method || "GET",
+          headers: headers
         });
-        return {
+        var built = {
           data: maybeParseJson(response.content),
           status: response.statusCode,
           headers: response.headers || {},
           ok: response.statusCode >= 200 && response.statusCode < 300
         };
+        if (built.ok) httpCacheSet(key, built);
+        return built;
       },
       post: function (url, options) {
         var settings = options || {};

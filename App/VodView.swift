@@ -23,6 +23,8 @@ struct VodView: View {
     @State private var error: String?
     @State private var keyword = ""
     @State private var detail: VodDetailModel?
+    @State private var detailLoading = false
+    @State private var detailCacheBox = DetailCacheBox()
     @State private var showManage = false
     @State private var jsRuntime: JsSpiderRuntime?
     @State private var pythonRuntime: PythonSpiderRuntime?
@@ -119,6 +121,20 @@ struct VodView: View {
                 }
             }
             .searchable(text: $keyword, placement: .toolbar, prompt: "搜索影片")
+            .overlay {
+                if detailLoading {
+                    VStack(spacing: 10) {
+                        ProgressView()
+                        Text("正在拉取详情…")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 16)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
             .task(id: refreshKey) {
                 await load()
             }
@@ -380,6 +396,7 @@ struct VodView: View {
         pythonRuntime = nil
         widgetMode = false
         error = nil
+        detailCacheBox.entries = [:]
         if isJsSite(candidate) {
             Task { await setupJsSpider(candidate) }
         } else if isPySite(candidate) {
@@ -448,12 +465,18 @@ struct VodView: View {
             // Widget 协议（WebHomeTV 方言）：分类来自 WidgetMetadata.modules
             if widgetMode {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
-                if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any],
-                   let modules = metadata["modules"] as? [[String: Any]] {
-                    categories = modules.compactMap { module in
-                        guard let id = module["id"] as? String,
-                              let name = module["title"] as? String else { return nil }
-                        return (id: id, name: name)
+                if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any] {
+                    if let modules = metadata["modules"] as? [[String: Any]] {
+                        categories = modules.compactMap { module in
+                            guard let id = module["id"] as? String,
+                                  let name = module["title"] as? String else { return nil }
+                            return (id: id, name: name)
+                        }
+                    }
+                    // 详情缓存 TTL 取模块声明（detailCacheDuration 秒；上限 1h）
+                    if let seconds = (metadata["detailCacheDuration"] as? NSNumber)?.doubleValue,
+                       seconds > 0 {
+                        detailCacheBox.ttl = min(seconds, 3600)
                     }
                 }
                 return
@@ -542,6 +565,8 @@ struct VodView: View {
 
     private func openDetail(id: VodID) async {
         guard let site else { return }
+        detailLoading = true
+        defer { detailLoading = false }
         do {
             let detailResponse: MaccmsDetailResponse
             if isPySite(site), let runtime = pythonRuntime {
@@ -550,7 +575,17 @@ struct VodView: View {
                     MaccmsDetailResponse.self, from: Data(json.utf8)
                 )
             } else if widgetMode, let runtime = jsRuntime {
-                let json = try await runtime.callAsyncGlobal("loadDetail", arguments: [id.raw])
+                // 详情缓存：TTL 内重击同一视频直接命中（首载实测网络 1.7s +
+                // 解析；命中零等待）。TTL 取模块 detailCacheDuration（默认 300s）
+                let cacheKey = "\(site.api)|\(id.raw)"
+                let json: String
+                if let cached = detailCacheBox.entries[cacheKey], cached.expires > Date() {
+                    json = cached.json
+                } else {
+                    json = try await runtime.callAsyncGlobal("loadDetail", arguments: [id.raw])
+                    detailCacheBox.entries[cacheKey] =
+                        (json, Date().addingTimeInterval(detailCacheBox.ttl))
+                }
                 guard let adapted = widgetDetailJSON(json, id: id.raw) else { return }
                 detailResponse = adapted
             } else if isJsSite(site), let runtime = jsRuntime {
@@ -715,6 +750,14 @@ struct VodView: View {
         guard let data = try? JSONSerialization.data(withJSONObject: mapped) else { return nil }
         return try? JSONDecoder().decode(MaccmsDetailResponse.self, from: data)
     }
+}
+
+/// Widget 详情缓存盒：(siteAPI, vodID) → (原始 JSON, 过期时间)。
+/// 类而非 struct 保证 @State 引用下的跨调用变更持久；TTL 取模块
+/// detailCacheDuration（默认 300s，上限 1h）。
+private final class DetailCacheBox {
+    var entries: [String: (json: String, expires: Date)] = [:]
+    var ttl: TimeInterval = 300
 }
 
 /// 海报卡（Infuse §6.3：2:3 海报圆角 + 名称 + 备注）；右键菜单收藏
