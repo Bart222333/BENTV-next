@@ -9,6 +9,7 @@ struct SubscriptionView: View {
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @Query(sort: \TvBoxConfig.title) private var tvBoxConfigs: [TvBoxConfig]
     @State private var showAdd = false
+    @State private var editingSub: Subscription?
     @State private var migrating = false
     @State private var migrationResult: String?
     @State private var migrationError: String?
@@ -18,7 +19,7 @@ struct SubscriptionView: View {
         List {
             Section("订阅（m3u / 文件频道列表）") {
                 ForEach(subscriptions) { sub in
-                    SubscriptionRow(sub: sub)
+                    SubscriptionRow(sub: sub, onEdit: { editingSub = sub })
                 }
             }
             Section("站源（TVBox / JS / Python spider）") {
@@ -67,6 +68,9 @@ struct SubscriptionView: View {
             AddSubscriptionView(onImported: { message in
                 infoAlert = message
             })
+        }
+        .sheet(item: $editingSub) { sub in
+            EditSubscriptionView(sub: sub)
         }
         .alert("导入结果", isPresented: .init(
             get: { infoAlert != nil },
@@ -148,6 +152,7 @@ struct TvBoxConfigRow: View {
 struct SubscriptionRow: View {
     @Environment(\.modelContext) private var context
     let sub: Subscription
+    var onEdit: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -197,6 +202,15 @@ struct SubscriptionRow: View {
                 .buttonStyle(.bordered)
                 .controlSize(.small)
             }
+            if let onEdit {
+                Button {
+                    onEdit()
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .buttonStyle(.plain)
+                .help("编辑（名称/地址/凭据/User-Agent）")
+            }
             Button(role: .destructive) {
                 try? SubscriptionService.remove(sub, from: context)
             } label: {
@@ -229,6 +243,7 @@ struct AddSubscriptionView: View {
     @State private var remoteURL = ""
     @State private var username = ""
     @State private var password = ""
+    @State private var userAgent = ""
     @State private var filePath: String?
     @State private var singleName = ""
     @State private var singleURL = ""
@@ -257,6 +272,7 @@ struct AddSubscriptionView: View {
                         TextField("用户名（可选）", text: $username)
                         SecureField("密码（可选）", text: $password)
                     }
+                    TextField("User-Agent（可选，部分站源校验客户端）", text: $userAgent)
                 case .localFile:
                     HStack {
                         Text(filePath.map { ($0 as NSString).lastPathComponent } ?? "未选择文件")
@@ -335,10 +351,13 @@ struct AddSubscriptionView: View {
                                                                     url: normalized, into: context)
                         onImported?("已导入为站源：到「点播」→ 站点菜单选择浏览")
                     } else {
+                        let ua = userAgent.trimmingCharacters(in: .whitespaces)
+                        let headers: [String: String] = ua.isEmpty ? [:] : ["User-Agent": ua]
                         switch try await SubscriptionService.importRemoteSmart(
                             title: title, urlString: remoteURL,
                             username: username.isEmpty ? nil : username,
                             password: password.isEmpty ? nil : password,
+                            headers: headers,
                             into: context) {
                         case .subscription:
                             onImported?("已导入为订阅：到「直播」查看频道")
@@ -372,6 +391,113 @@ struct AddSubscriptionView: View {
                 dismiss()
             } catch {
                 self.error = (error as? ServiceErrorDescription)?.description ?? String(describing: error)
+            }
+        }
+    }
+}
+
+/// 订阅编辑：名称/地址/凭据/User-Agent 写回模型。
+/// 「保存并重拉」= 写回后经 SubscriptionService.refresh 按新凭据重取频道
+///（重拉会重建频道实体，收藏/最近播放由 apply 按 URL 保留）。
+struct EditSubscriptionView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    let sub: Subscription
+
+    @State private var title: String
+    @State private var remoteURL: String
+    @State private var username: String
+    @State private var password: String
+    @State private var userAgent: String
+    @State private var busy = false
+    @State private var error: String?
+
+    init(sub: Subscription) {
+        self.sub = sub
+        _title = State(initialValue: sub.title)
+        _remoteURL = State(initialValue: sub.remoteURL ?? sub.remoteURLs.first ?? "")
+        _username = State(initialValue: sub.username ?? "")
+        _password = State(initialValue: sub.password ?? "")
+        _userAgent = State(initialValue: sub.httpHeaders["User-Agent"] ?? "")
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("编辑订阅").font(.title3.bold())
+            Form {
+                TextField("名称", text: $title)
+                TextField("订阅地址", text: $remoteURL)
+                HStack {
+                    TextField("用户名（可选）", text: $username)
+                    SecureField("密码（可选）", text: $password)
+                }
+                TextField("User-Agent（可选）", text: $userAgent)
+                if sub.kind == .localFile {
+                    Text("本地文件订阅：仅名称可改；地址/凭据不适用")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
+
+            if let error {
+                Text(error).font(.callout).foregroundStyle(.red)
+            }
+
+            HStack {
+                Button("取消") { dismiss() }
+                Spacer()
+                Button("保存") { save(refetch: false) }
+                    .disabled(busy)
+                Button("保存并重拉") { save(refetch: true) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(busy)
+            }
+        }
+        .padding(20)
+        .frame(width: 480)
+    }
+
+    private func save(refetch: Bool) {
+        busy = true
+        error = nil
+        Task {
+            defer { busy = false }
+            let trimmedURL = remoteURL.trimmingCharacters(in: .whitespaces)
+            let ua = userAgent.trimmingCharacters(in: .whitespaces)
+            if !title.trimmingCharacters(in: .whitespaces).isEmpty {
+                sub.title = title.trimmingCharacters(in: .whitespaces)
+            }
+            if refetch || !trimmedURL.isEmpty {
+                guard !trimmedURL.isEmpty else {
+                    error = "订阅地址为空"
+                    return
+                }
+                sub.remoteURL = SubscriptionService.normalizeAddress(trimmedURL)
+            }
+            sub.username = username.trimmingCharacters(in: .whitespaces).isEmpty
+                ? nil
+                : username.trimmingCharacters(in: .whitespaces)
+            sub.password = password.isEmpty ? nil : password
+            var headers = sub.httpHeaders
+            if ua.isEmpty {
+                headers.removeValue(forKey: "User-Agent")
+            } else {
+                headers["User-Agent"] = ua
+            }
+            sub.httpHeaders = headers
+            if refetch {
+                do {
+                    try await SubscriptionService.refresh(sub)
+                    dismiss()
+                } catch {
+                    self.error = (error as? ServiceErrorDescription)?.description
+                        ?? String(describing: error)
+                    try? context.save()
+                }
+            } else {
+                try? context.save()
+                dismiss()
             }
         }
     }
