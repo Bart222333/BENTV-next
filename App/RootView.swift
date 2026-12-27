@@ -90,7 +90,7 @@ struct RootView: View {
 
     private var sidebar: some View {
         List(selection: $selection) {
-            Label("直播", systemImage: "dot.radiowaves.left.and.right").tag(SidebarItem.live)
+            Label("直播", systemImage: "play.tv.fill").tag(SidebarItem.live)
             Label("全部来源", systemImage: "square.stack.3d.up.fill").tag(SidebarItem.allSources)
             Label("收藏", systemImage: "heart.fill").tag(SidebarItem.favorites)
             Label("最近播放", systemImage: "clock.fill").tag(SidebarItem.recent)
@@ -116,7 +116,7 @@ struct RootView: View {
                     .padding(.leading, 16)
             }
 
-            Label("设置", systemImage: "gearshape").tag(SidebarItem.settings)
+            Label("设置", systemImage: "gearshape.fill").tag(SidebarItem.settings)
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
     }
@@ -148,14 +148,13 @@ struct RootView: View {
         }
     }
 
-    /// 侧边栏站源行符号（与网站行 globe 球形作区分，用户定 2026-12-27）：
-    /// Rex/Widget 模块（js spider）→ 拼图块（模块隐喻）；Python → </>；
-    /// HTTP 站源 → network；网页行（WebSite）保持 globe 球形
+    /// 侧边栏站源行符号（二级标题=线条风格；一级标题=填充，用户定 2026-12-27）：
+    /// Rex/Widget 模块（js spider）→ 中空拼图块；Python → </>；HTTP → network
     private func siteRowSymbol(_ site: TvBoxSite) -> String {
         let api = site.api.lowercased()
         if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
         if api.contains("://") { return "network" }
-        return "puzzlepiece.extension.fill"
+        return "puzzlepiece.extension"
     }
 
     /// 单站源配置显示配置名（编辑 sheet 改的是配置名；站点名同步依赖「完成」，
