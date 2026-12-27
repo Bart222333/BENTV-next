@@ -12,6 +12,7 @@ import BTvod
 struct VodView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
+    @Query private var vodFavorites: [VodFavorite]
 
     @State private var site: TvBoxSite?
     @State private var page = 1
@@ -121,11 +122,20 @@ struct VodView: View {
             .task(id: refreshKey) {
                 await load()
             }
+            // 收藏跳转移除：FavoritesView 写入 pendingOpen → 本 pane 出现/收到导航通知时消费
+            .onAppear {
+                consumeFavoriteLink()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .bentvWebHomeNavigate)) { _ in
+                consumeFavoriteLink()
+            }
             .sheet(isPresented: $showManage) {
                 TvBoxConfigManageView()
             }
             .sheet(item: $detail) { model in
-                VodDetailView(detail: model) { episode in
+                VodDetailView(detail: model,
+                              siteAPI: site?.api ?? "",
+                              siteName: site?.name ?? "") { episode in
                     Task { await playEpisode(model: model, episode: episode) }
                 }
                 .frame(minWidth: 560, minHeight: 480)
@@ -173,9 +183,7 @@ struct VodView: View {
                             selectSite(candidate)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: siteIcon(candidate))
-                                    .font(.title3)
-                                    .foregroundStyle(BENTVTheme.accent)
+                                SiteIconView(site: candidate)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(candidate.name).font(.body)
                                     Text(siteSubtitle(candidate))
@@ -198,6 +206,24 @@ struct VodView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                // 站源管理入口（Rex 模块导入/URL 导入/文件导入都在这）
+                Button {
+                    showManage = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus.circle.fill")
+                        Text("添加站源 / 导入 Rex 模块")
+                    }
+                    .font(.callout)
+                    .foregroundStyle(BENTVTheme.accent)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 16)
+                    .background(
+                        Capsule().strokeBorder(BENTVTheme.accent.opacity(0.45), lineWidth: 1)
+                    )
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 8)
             }
             .padding(20)
             .frame(maxWidth: 640)
@@ -209,12 +235,6 @@ struct VodView: View {
                 selectSite(enabledSites[0])
             }
         }
-    }
-
-    private func siteIcon(_ site: TvBoxSite) -> String {
-        if isPyUrl(site.api) { return "chevron.left.forwardslash.chevron.right" }
-        if isJsUrl(site.api) { return "curlybraces" }
-        return "globe"
     }
 
     private func siteSubtitle(_ site: TvBoxSite) -> String {
@@ -232,7 +252,9 @@ struct VodView: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 5),
                           spacing: 14) {
                     ForEach(response?.list ?? [], id: \.vod_id) { item in
-                        VodCard(item: item) {
+                        VodCard(item: item, siteName: site?.name ?? "", onFavorite: {
+                            addFavorite(item: item)
+                        }) {
                             Task { await openDetail(id: item.vod_id) }
                         }
                     }
@@ -243,29 +265,107 @@ struct VodView: View {
         }
     }
 
+    /// 分页栏：加大字号与按钮热区，顶部分隔线与内容区分层
     private var paginationBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 20) {
             Button {
                 if page > 1 { page -= 1 }
             } label: {
-                Image(systemName: "chevron.left")
+                pageButtonSymbol("chevron.left")
             }
+            .buttonStyle(.plain)
             .disabled(page <= 1)
-            Text(widgetMode
-                 ? "第 \(response?.page ?? page) 页 · 本页 \(response?.total ?? 0) 条"
-                 : "第 \(response?.page ?? page) / \(response?.pagecount ?? 1) 页 · 共 \(response?.total ?? 0) 部")
-                .font(.caption)
+            .help("上一页")
+
+            Text(paginationLabel)
+                .font(.callout)
                 .foregroundStyle(.secondary)
+                .monospacedDigit()
+
             Button {
                 if let pagecount = response?.pagecount, page < pagecount { page += 1 }
             } label: {
-                Image(systemName: "chevron.right")
+                pageButtonSymbol("chevron.right")
             }
+            .buttonStyle(.plain)
             .disabled(response.map { page >= ($0.pagecount ?? 1) } ?? true)
+            .help("下一页")
         }
-        .buttonStyle(.plain)
-        .padding(8)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity)
         .background(.bar)
+        .overlay(alignment: .top) {
+            Divider()
+        }
+    }
+
+    private func pageButtonSymbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(BENTVTheme.accent)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(BENTVTheme.accent.opacity(0.12)))
+            .contentShape(Circle())
+    }
+
+    private var paginationLabel: String {
+        widgetMode
+            ? "第 \(response?.page ?? page) 页 · 本页 \(response?.total ?? 0) 条"
+            : "第 \(response?.page ?? page) / \(response?.pagecount ?? 1) 页 · 共 \(response?.total ?? 0) 部"
+    }
+
+    // MARK: - 收藏与跨分区跳转
+
+    /// 消费收藏跳转移除（FavoritesView → 本 pane 重开详情）
+    private func consumeFavoriteLink() {
+        guard let pending = VodDeepLink.pendingOpen else { return }
+        VodDeepLink.pendingOpen = nil
+        Task { await openFavorite(siteAPI: pending.siteAPI, vodID: pending.vodID) }
+    }
+
+    /// 收藏回跳：重定位站源（含已停用的）→ 拉首页/分类 → 打开详情
+    private func openFavorite(siteAPI: String, vodID: String) async {
+        guard let candidate = configs.flatMap(\.sites).first(where: { $0.api == siteAPI }) else {
+            error = "收藏对应的站源已不存在：\(siteAPI)"
+            return
+        }
+        site = candidate
+        page = 1
+        tid = nil
+        categories = []
+        response = nil
+        jsRuntime = nil
+        pythonRuntime = nil
+        widgetMode = false
+        error = nil
+        if isJsSite(candidate) {
+            await setupJsSpider(candidate)
+        } else if isPySite(candidate) {
+            await setupPySpider(candidate)
+        }
+        await openDetail(id: VodID(raw: vodID))
+    }
+
+    private func favoriteExists(siteAPI: String, vodID: String) -> Bool {
+        vodFavorites.contains { $0.siteAPI == siteAPI && $0.vodID == vodID }
+    }
+
+    /// 海报卡右键收藏（(siteAPI, vodID) 去重）
+    private func addFavorite(item: MaccmsListResponse.Item) {
+        guard let site else { return }
+        let siteAPI = site.api
+        let vodID = item.vod_id.raw
+        guard !vodID.isEmpty, !favoriteExists(siteAPI: siteAPI, vodID: vodID) else { return }
+        let record = VodFavorite()
+        record.title = item.vod_name
+        record.picURL = item.vod_pic ?? ""
+        record.remarks = item.vod_remarks ?? ""
+        record.siteName = site.name
+        record.siteAPI = siteAPI
+        record.vodID = vodID
+        record.favoritedAt = Date()
+        context.insert(record)
+        try? context.save()
     }
 
     // MARK: - 行为
@@ -612,9 +712,11 @@ struct VodView: View {
     }
 }
 
-/// 海报卡（Infuse §6.3：2:3 海报圆角 + 名称 + 备注）
+/// 海报卡（Infuse §6.3：2:3 海报圆角 + 名称 + 备注）；右键菜单收藏
 struct VodCard: View {
     let item: MaccmsListResponse.Item
+    var siteName: String = ""
+    var onFavorite: (() -> Void)? = nil
     let onTap: () -> Void
 
     var body: some View {
@@ -640,13 +742,48 @@ struct VodCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            if let onFavorite {
+                Button {
+                    onFavorite()
+                } label: {
+                    Label("收藏", systemImage: "heart")
+                }
+            }
+        }
     }
 }
 
-/// 详情 sheet：简介 + 线路/剧集列表 → 播放
+/// 详情 sheet：简介 + 线路/剧集列表 → 播放；头部心形按钮收藏/取消收藏
 struct VodDetailView: View {
     let detail: VodDetailModel
+    var siteAPI: String = ""
+    var siteName: String = ""
     let onPlay: (VodEpisode) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Query private var favorites: [VodFavorite]
+
+    private var favorite: VodFavorite? {
+        favorites.first { $0.siteAPI == siteAPI && $0.vodID == detail.id }
+    }
+
+    private func toggleFavorite() {
+        if let existing = favorite {
+            context.delete(existing)
+        } else {
+            let record = VodFavorite()
+            record.title = detail.name
+            record.picURL = detail.picURL?.absoluteString ?? ""
+            record.remarks = [detail.year, detail.tag].compactMap { $0 }.joined(separator: " · ")
+            record.siteName = siteName
+            record.siteAPI = siteAPI
+            record.vodID = detail.id
+            record.favoritedAt = Date()
+            context.insert(record)
+        }
+        try? context.save()
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -673,6 +810,17 @@ struct VodDetailView: View {
                     }
                 }
                 Spacer()
+                Button {
+                    toggleFavorite()
+                } label: {
+                    Image(systemName: favorite == nil ? "heart" : "heart.fill")
+                        .font(.title3)
+                        .foregroundStyle(favorite == nil ? Color.secondary : BENTVTheme.accent)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(favorite == nil ? "收藏" : "取消收藏")
             }
             .padding(14)
 

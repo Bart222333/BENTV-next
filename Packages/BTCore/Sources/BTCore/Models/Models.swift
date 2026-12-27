@@ -182,3 +182,20 @@ public final class PlayRecord {
 
     public init() {}
 }
+
+/// 点播收藏（收藏面；直播频道收藏沿用 Channel.favoriteRank）。
+/// siteAPI 用于回定位站源重开详情；(siteAPI, vodID) 去重。
+@Model
+public final class VodFavorite {
+    public var title: String = ""
+    public var picURL: String = ""
+    /// 备注行（年份/标签或站点备注）
+    public var remarks: String = ""
+    public var siteName: String = ""
+    /// 站源 api（本地路径或 URL）——收藏回跳重开详情的定位键
+    public var siteAPI: String = ""
+    public var vodID: String = ""
+    public var favoritedAt: Date = Date()
+
+    public init() {}
+}

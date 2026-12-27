@@ -11,6 +11,7 @@ struct TvBoxConfigManageView: View {
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
 
     @State private var configURL = ""
+    @State private var moduleURL = ""
     @State private var busy = false
     @State private var error: String?
 
@@ -30,7 +31,7 @@ struct TvBoxConfigManageView: View {
                         Button("文件…") { pickConfigFile() }
                     }
                 }
-                Section("官方推荐站源（Rex）") {
+                Section("Rex 模块（Widget 协议）") {
                     HStack {
                         Button("Rex TMDB 影视数据") {
                             importRex(named: "rex-tmdb", title: "Rex TMDB")
@@ -39,7 +40,14 @@ struct TvBoxConfigManageView: View {
                             importRex(named: "rex-bangumi", title: "动漫放送数据")
                         }
                     }
-                    Text("内置官方 Widget 模块：TMDB 榜单/片单/地区剧综 + 动漫每日放送表。Rex TMDB 需在「设置→高级」填 TMDB API Key；动漫放送表无需 Key。")
+                    HStack {
+                        TextField("模块 URL（https://…/xxx.js）", text: $moduleURL)
+                        Button("导入") {
+                            Task { await importModuleURL() }
+                        }
+                        .disabled(busy || moduleURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                    Text("内置官方模块一键入站源；也可粘贴任意 Rex/Widget 模块或 drpy spider 的 URL 导入。Rex TMDB 需在「设置→高级」填 TMDB API Key；动漫放送表无需 Key。")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -142,6 +150,46 @@ struct TvBoxConfigManageView: View {
             }
             try SubscriptionService.addSpiderSource(title: title, path: path, url: nil,
                                                     into: context)
+        } catch {
+            self.error = String(describing: error)
+        }
+    }
+
+    /// 自定义模块 URL 导入：下载 .js/.py → App Support/Rex/ → 单站点配置
+    ///（Widget/drp py 协议由 VodView 按内容与后缀自动识别）
+    private func importModuleURL() async {
+        busy = true
+        error = nil
+        defer { busy = false }
+        let normalized = SubscriptionService.normalizeAddress(moduleURL)
+        do {
+            guard let url = URL(string: normalized) else {
+                throw SubscriptionService.ServiceError.invalidAddress(normalized)
+            }
+            let (data, _) = try await URLSession.shared.data(from: url)
+            guard !data.isEmpty else {
+                throw SubscriptionService.ServiceError.downloadFailed("下载内容为空")
+            }
+            let directory = BTPaths.appSupport.appendingPathComponent("Rex", isDirectory: true)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var filename = (normalized as NSString).lastPathComponent
+            if filename.isEmpty {
+                filename = "module-\(Int(Date().timeIntervalSince1970)).js"
+            }
+            let destination = directory.appendingPathComponent(filename)
+            try data.write(to: destination)
+            let duplicated = configs.contains { config in
+                config.sites.contains { $0.api == destination.path }
+            }
+            if duplicated {
+                error = "「\(filename)」已导入"
+                return
+            }
+            let title = (filename as NSString).deletingPathExtension
+            try SubscriptionService.addSpiderSource(title: title.isEmpty ? filename : title,
+                                                    path: destination.path, url: nil,
+                                                    into: context)
+            moduleURL = ""
         } catch {
             self.error = String(describing: error)
         }

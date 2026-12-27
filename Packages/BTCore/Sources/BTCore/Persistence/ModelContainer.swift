@@ -14,6 +14,7 @@ public enum BTStore {
         ProxyConfig.self,
         EPGProgram.self,
         PlayRecord.self,
+        VodFavorite.self,
     ])
 
     public static func makeContainer() throws -> ModelContainer {

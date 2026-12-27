@@ -4,24 +4,67 @@ import BTCore
 import BTUI
 import BTPlayer
 
-/// 收藏（P0-5）：favoriteRank 非 nil 的频道，按收藏序排列。
+/// 收藏（P0-5）：直播频道（favoriteRank 非 nil）+ 点播视频（VodFavorite）。
+/// 点播收藏点击 → 写跳转载荷 + 导航通知 → 点播 pane 重开详情。
 struct FavoritesView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openWindow) private var openWindow
     @Query(filter: #Predicate<Channel> { $0.favoriteRank != nil },
            sort: \Channel.favoriteRank)
-    private var favorites: [Channel]
+    private var favoriteChannels: [Channel]
+    @Query(sort: \VodFavorite.favoritedAt, order: .reverse)
+    private var vodFavorites: [VodFavorite]
 
     var body: some View {
         List {
-            ForEach(favorites) { channel in
-                ChannelRow(channel: channel) {
-                    Task {
-                        let payload = await PlayerLaunch.prepare(
-                            url: channel.url, title: channel.name,
-                            headers: channel.httpHeaders)
-                        PlayerWindowStore.shared.payload = payload
-                        openWindow(id: "player")
+            if !favoriteChannels.isEmpty {
+                Section("直播频道") {
+                    ForEach(favoriteChannels) { channel in
+                        ChannelRow(channel: channel) {
+                            Task {
+                                let payload = await PlayerLaunch.prepare(
+                                    url: channel.url, title: channel.name,
+                                    headers: channel.httpHeaders)
+                                PlayerWindowStore.shared.payload = payload
+                                openWindow(id: "player")
+                            }
+                        }
+                    }
+                }
+            }
+            Section("点播视频") {
+                if vodFavorites.isEmpty {
+                    Text("还没有收藏视频——在点播海报上右键，或详情页点心形按钮收藏")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(vodFavorites) { favorite in
+                        Button {
+                            openInVod(favorite)
+                        } label: {
+                            HStack(spacing: 10) {
+                                posterThumbnail(favorite)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(favorite.title)
+                                        .font(.body)
+                                        .lineLimit(1)
+                                    Text("\(favorite.siteName) · \(favorite.favoritedAt.formatted(.relative(presentation: .named)))")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                context.delete(favorite)
+                                try? context.save()
+                            } label: {
+                                Label("取消收藏", systemImage: "heart.slash")
+                            }
+                        }
                     }
                 }
             }
@@ -29,18 +72,52 @@ struct FavoritesView: View {
         .listStyle(.inset)
         .navigationTitle("收藏")
         .overlay {
-            if favorites.isEmpty {
+            if favoriteChannels.isEmpty && vodFavorites.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "heart")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(BENTVTheme.accent)
                     Text("还没有收藏").font(.title2)
-                    Text("在频道列表右键频道即可收藏")
+                    Text("直播：频道列表右键收藏；点播：海报右键或详情页点心形收藏")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
         }
+    }
+
+    private func posterThumbnail(_ favorite: VodFavorite) -> some View {
+        Group {
+            if !favorite.picURL.isEmpty, let url = URL(string: favorite.picURL) {
+                AsyncImage(url: url) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    thumbnailPlaceholder
+                }
+            } else {
+                thumbnailPlaceholder
+            }
+        }
+        .frame(width: 40, height: 54)
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
+
+    private var thumbnailPlaceholder: some View {
+        RoundedRectangle(cornerRadius: 4)
+            .fill(BENTVTheme.accent.opacity(0.12))
+            .overlay(
+                Image(systemName: "film")
+                    .font(.caption)
+                    .foregroundStyle(BENTVTheme.accent)
+            )
+    }
+
+    /// 跳转移除：写载荷 → 导航到点播 pane（VodView onAppear/onReceive 消费重开详情）
+    private func openInVod(_ favorite: VodFavorite) {
+        VodDeepLink.pendingOpen = (siteAPI: favorite.siteAPI, vodID: favorite.vodID)
+        NotificationCenter.default.post(name: .bentvWebHomeNavigate,
+                                        object: nil,
+                                        userInfo: ["section": BentvSection.vod.rawValue])
     }
 }
 
