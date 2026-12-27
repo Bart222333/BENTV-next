@@ -14,11 +14,11 @@ final class TvBoxApiClientTests: XCTestCase {
 
     func testFetchDetailAndParseEpisodes() async throws {
         let list = try await TvBoxApiClient.fetchList(api: Self.api, page: 1)
-        let id = try XCTUnwrap(list.list.first?.vod_id)
-        let detail = try await TvBoxApiClient.fetchDetail(api: Self.api, id: id)
+        let idRaw = try XCTUnwrap(list.list.first?.vod_id.raw)
+        let detail = try await TvBoxApiClient.fetchDetail(api: Self.api, id: idRaw)
         let item = try XCTUnwrap(detail.list.first)
         let model = VodDetailModel(detail: item)
-        XCTAssertEqual(model.id, id)
+        XCTAssertEqual(model.id, idRaw)
         XCTAssertFalse(model.name.isEmpty)
         XCTAssertFalse(model.episodes.isEmpty, "播放源应解析出剧集")
         let episode = try XCTUnwrap(model.episodes.first)
@@ -39,7 +39,7 @@ final class TvBoxApiClientTests: XCTestCase {
 
     func testPlayUrlParsingMultiSource() throws {
         let item = MaccmsDetailResponse.Item(
-            vod_id: 1,
+            vod_id: VodID(raw: "1"),
             vod_name: "测试",
             vod_sub: nil,
             vod_content: "<p>简介<br/>文字</p>",

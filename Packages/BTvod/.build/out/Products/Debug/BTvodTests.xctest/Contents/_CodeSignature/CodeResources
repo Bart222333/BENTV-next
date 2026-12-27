@@ -16,9 +16,13 @@
 		<data>
 		90L4li2MczhP7JNIGYp4KhONe6E=
 		</data>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/spider.js</key>
+		<data>
+		WFmpUdU+OS4xHdp57OK4khOMeVc=
+		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<data>
-		otI3YQ9SbOkwToEdr1wZgyYXAE4=
+		a6/b1tMpS7G+oJ7MQt0l1kJUzbA=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
 		<data>
@@ -26,7 +30,7 @@
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeResources</key>
 		<data>
-		uVplmNNdK7PIjbS3i4//DEgy5DQ=
+		RDYb7RHWJSX7R1aJoi+SwKSzGn4=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>
 		<data>
@@ -56,11 +60,18 @@
 			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
 			</data>
 		</dict>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/spider.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			7D9q6R7aVd87rcfsdusg3ELPnzq5ZeD8CqCLYhYMAB0=
+			</data>
+		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			jtysHbA3FtKieSurNAF+n2J1/owAD9Ena300SWSO0DE=
+			an5Y7tFbU3gShs27NwiOJ9cMAvQTqXYxSVqtSNzK4Wo=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
@@ -74,7 +85,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			YPT4muPCl0WtBWPB/iGGh3+MEXuIjklVf9RxxiWwu50=
+			t6v4B6wGli64sf27SozkQh0R96iwbP27COcCLRejLMc=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>

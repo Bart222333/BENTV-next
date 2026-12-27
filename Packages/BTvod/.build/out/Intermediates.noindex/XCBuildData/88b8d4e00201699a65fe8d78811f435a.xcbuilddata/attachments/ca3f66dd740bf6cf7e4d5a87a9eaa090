@@ -1,0 +1,4 @@
+module CQuickJS {
+umbrella "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS"
+export *
+}

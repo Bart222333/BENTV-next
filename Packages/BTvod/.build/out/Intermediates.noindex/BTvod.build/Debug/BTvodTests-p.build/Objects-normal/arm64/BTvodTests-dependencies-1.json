@@ -243,6 +243,13 @@
     "moduleName" : "CFNetwork"
   },
   {
+    "clangModuleMapPath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTvod\/.build\/out\/Intermediates.noindex\/GeneratedModuleMaps\/CQuickJS.modulemap",
+    "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTvod\/.build\/out\/Intermediates.noindex\/SwiftExplicitPrecompiledModules\/CQuickJS-APK5CH3M8AV60H0E1E9949CEU.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CQuickJS"
+  },
+  {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/cups.modulemap",
     "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTvod\/.build\/out\/SDKExplicitPrecompiledModules\/CUPS-878PQ0Q8YWLLEGFE3B8Q9R0LB.pcm",
     "isBridgingHeaderDependency" : false,

@@ -5,7 +5,9 @@ import BTUI
 import BTPlayer
 import BTvod
 
-/// 点播（M6 第一批）：TVBox/FongMi type=1/2 苹果 CMS HTTP API 站。
+/// 点播（M6/M7）：TVBox/FongMi 站源浏览链路。
+/// - type=1/2：maccms HTTP API（TvBoxApiClient）
+/// - type=3 且 api 以 .js 结尾：drpy JS spider（JsSpiderRuntime，QuickJS 内嵌）
 /// 链路：站点选择 → 首页/分类网格 → 搜索 → 详情（线路/剧集）→ KSPlayer 播放。
 struct VodView: View {
     @Environment(\.modelContext) private var context
@@ -13,8 +15,8 @@ struct VodView: View {
 
     @State private var site: TvBoxSite?
     @State private var page = 1
-    @State private var tid: Int?
-    @State private var categories: [(id: Int, name: String)] = []
+    @State private var tid: String?
+    @State private var categories: [(id: String, name: String)] = []
     @State private var response: MaccmsListResponse?
     @State private var loading = false
     @State private var error: String?
@@ -22,15 +24,25 @@ struct VodView: View {
     @State private var detail: VodDetailModel?
     @State private var playing: PlayTarget?
     @State private var showManage = false
+    @State private var jsRuntime: JsSpiderRuntime?
 
     private var enabledSites: [TvBoxSite] {
         configs.filter(\.enabled)
             .flatMap(\.sites)
-            .filter { $0.enabled && $0.type != 3 && $0.type != 4 }
+            .filter { $0.enabled && ($0.type == 1 || $0.type == 2 || isJsUrl($0.api)) }
+    }
+
+    private func isJsUrl(_ api: String) -> Bool {
+        api.lowercased().hasSuffix(".js")
+    }
+
+    private func isJsSite(_ candidate: TvBoxSite?) -> Bool {
+        guard let candidate else { return false }
+        return candidate.type == 3 && isJsUrl(candidate.api)
     }
 
     private var refreshKey: String {
-        "\(site?.api ?? "")|\(page)|\(tid ?? -1)|\(keyword)"
+        "\(site?.api ?? "")|\(page)|\(tid ?? "")|\(keyword)|\(jsRuntime != nil)"
     }
 
     var body: some View {
@@ -41,10 +53,7 @@ struct VodView: View {
                     Menu {
                         ForEach(enabledSites) { candidate in
                             Button {
-                                site = candidate
-                                page = 1
-                                tid = nil
-                                categories = []
+                                selectSite(candidate)
                             } label: {
                                 HStack {
                                     Text(candidate.name)
@@ -55,7 +64,7 @@ struct VodView: View {
                             }
                         }
                         if enabledSites.isEmpty {
-                            Text("暂无 type=1/2 站源").font(.caption)
+                            Text("暂无可用站源（type=1/2 或 .js）").font(.caption)
                         }
                     } label: {
                         Label("站点", systemImage: "play.rectangle")
@@ -106,10 +115,7 @@ struct VodView: View {
             }
             .sheet(item: $detail) { model in
                 VodDetailView(detail: model) { episode in
-                    playing = PlayTarget(
-                        channel: nil, url: episode.url,
-                        title: "\(model.name) · \(episode.episodeName)"
-                    )
+                    Task { await playEpisode(model: model, episode: episode) }
                 }
                 .frame(minWidth: 560, minHeight: 480)
             }
@@ -183,37 +189,121 @@ struct VodView: View {
             } label: {
                 Image(systemName: "chevron.right")
             }
-            .disabled(response.map { page >= $0.pagecount ?? 1 } ?? true)
+            .disabled(response.map { page >= ($0.pagecount ?? 1) } ?? true)
         }
         .buttonStyle(.plain)
         .padding(8)
         .background(.bar)
     }
 
-    private func load() async {
-        guard let site else { return }
+    // MARK: - 行为
+
+    private func selectSite(_ candidate: TvBoxSite) {
+        site = candidate
+        page = 1
+        tid = nil
+        categories = []
+        response = nil
+        jsRuntime = nil
+        error = nil
+        if isJsSite(candidate) {
+            Task { await setupJsSpider(candidate) }
+        }
+    }
+
+    private func setupJsSpider(_ candidate: TvBoxSite) async {
         loading = true
         error = nil
         defer { loading = false }
+        guard let url = URL(string: candidate.api) else {
+            error = "spider 地址无效：\(candidate.api)"
+            return
+        }
         do {
-            response = try await TvBoxApiClient.fetchList(
-                api: site.api, page: page, tid: tid,
-                keyword: keyword.isEmpty ? nil : keyword
-            )
-            if categories.isEmpty && keyword.isEmpty && tid == nil {
-                categories = await TvBoxApiClient.harvestCategories(api: site.api)
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let source = String(data: data, encoding: .utf8) ?? ""
+            let runtime = try JsSpiderRuntime(source: source)
+            jsRuntime = runtime
+            _ = try? runtime.call("init", arguments: [candidate.ext ?? "{}"])
+            let homeJSON = try runtime.call("home")
+            if let home = try JSONSerialization.jsonObject(with: Data(homeJSON.utf8)) as? [String: Any],
+               let classArray = home["class"] as? [[String: Any]] {
+                categories = classArray.compactMap { item in
+                    guard let id = item["type_id"] as? String,
+                          let name = item["type_name"] as? String else { return nil }
+                    return (id: id, name: name)
+                }
             }
         } catch {
             self.error = String(describing: error)
         }
     }
 
-    private func openDetail(id: Int) async {
+    private func load() async {
         guard let site else { return }
-        if let response = try? await TvBoxApiClient.fetchDetail(api: site.api, id: id),
-           let item = response.list.first {
-            detail = VodDetailModel(detail: item)
+        if isJsSite(site), jsRuntime == nil { return }  // 等 setupJsSpider
+        loading = true
+        error = nil
+        defer { loading = false }
+        do {
+            if isJsSite(site), let runtime = jsRuntime {
+                let json: String
+                if !keyword.isEmpty {
+                    json = try runtime.call("search", arguments: [keyword, ""])
+                } else if let tid, !tid.isEmpty {
+                    json = try runtime.call("category", arguments: [tid, String(page), "", ""])
+                } else {
+                    json = try runtime.call("homeVod")
+                }
+                response = try JSONDecoder().decode(
+                    MaccmsListResponse.self, from: Data(json.utf8)
+                )
+            } else {
+                response = try await TvBoxApiClient.fetchList(
+                    api: site.api, page: page, tid: tid.flatMap(Int.init),
+                    keyword: keyword.isEmpty ? nil : keyword
+                )
+                if categories.isEmpty && keyword.isEmpty && tid == nil {
+                    categories = await TvBoxApiClient.harvestCategories(api: site.api)
+                        .map { (id: String($0.id), name: $0.name) }
+                }
+            }
+        } catch {
+            self.error = String(describing: error)
         }
+    }
+
+    private func openDetail(id: VodID) async {
+        guard let site else { return }
+        do {
+            let detailResponse: MaccmsDetailResponse
+            if isJsSite(site), let runtime = jsRuntime {
+                let json = try runtime.call("detail", arguments: [id.raw])
+                detailResponse = try JSONDecoder().decode(
+                    MaccmsDetailResponse.self, from: Data(json.utf8)
+                )
+            } else {
+                detailResponse = try await TvBoxApiClient.fetchDetail(api: site.api, id: id.raw)
+            }
+            if let item = detailResponse.list.first {
+                detail = VodDetailModel(detail: item)
+            }
+        } catch {
+            self.error = String(describing: error)
+        }
+    }
+
+    /// 剧集播放：JS spider 站先过 play() 变换（解析/换头），maccms 站直链
+    private func playEpisode(model: VodDetailModel, episode: VodEpisode) async {
+        var url = episode.url
+        if isJsSite(site), let runtime = jsRuntime,
+           let json = try? runtime.call("play", arguments: [model.id, episode.url, ""]),
+           let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+           let played = object["url"] as? String, !played.isEmpty {
+            url = played
+        }
+        playing = PlayTarget(channel: nil, url: url,
+                             title: "\(model.name) · \(episode.episodeName)")
     }
 }
 

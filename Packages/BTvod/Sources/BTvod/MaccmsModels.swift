@@ -3,10 +3,30 @@ import Foundation
 // M6 TVBox 站源（第一批：type=1/2 苹果 CMS HTTP API 站）。
 // 方言基准：FongMi/CatVod 生态 maccms JSON（实测 lziapi/bfzy，见技术方案 §6.7）。
 
+/// 容错 vod_id：maccms 返回整数，drpy .js spider 返回字符串（如 "分类$$$下标"）
+public struct VodID: Decodable, Hashable, Sendable, CustomStringConvertible {
+    public let raw: String
+
+    public init(raw: String) { self.raw = raw }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let text = try? container.decode(String.self) {
+            raw = text
+        } else if let value = try? container.decode(Int.self) {
+            raw = String(value)
+        } else {
+            raw = ""
+        }
+    }
+
+    public var description: String { raw }
+}
+
 /// maccms `?ac=videolist` 列表响应
 public struct MaccmsListResponse: Decodable, Sendable {
     public struct Item: Decodable, Sendable {
-        public let vod_id: Int
+        public let vod_id: VodID
         public let vod_name: String
         public let type_id: Int?
         public let type_name: String?
@@ -30,7 +50,7 @@ public struct MaccmsListResponse: Decodable, Sendable {
 /// maccms `?ac=detail&ids=` 详情响应
 public struct MaccmsDetailResponse: Decodable, Sendable {
     public struct Item: Decodable, Sendable {
-        public let vod_id: Int
+        public let vod_id: VodID
         public let vod_name: String
         public let vod_sub: String?
         public let vod_content: String?
@@ -55,7 +75,7 @@ public struct VodEpisode: Sendable, Hashable, Identifiable {
 
 /// 解析后的详情视图模型
 public struct VodDetailModel: Sendable, Identifiable {
-    public let id: Int
+    public let id: String
     public let name: String
     public let subtitle: String?
     public let summary: String
@@ -65,7 +85,7 @@ public struct VodDetailModel: Sendable, Identifiable {
     public let episodes: [VodEpisode]
 
     public init(detail: MaccmsDetailResponse.Item) {
-        id = detail.vod_id
+        id = detail.vod_id.raw
         name = detail.vod_name
         subtitle = detail.vod_sub
         // maccms 简介为 HTML，剥标签留纯文本

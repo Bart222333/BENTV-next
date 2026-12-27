@@ -14,10 +14,11 @@ BENTV 重写版：自研 SwiftUI + SwiftData 影音壳子，替代「闭源 APTV
 - [ ] M2 收尾：App 内点击迁移按钮实测 + 播放偏好（audioTrack 等）搬迁
 - [x] **M4 部分**：聚合视图（全部来源）/网站源 webHome 内嵌浏览/设置 6 页签全量/订阅自动刷新调度（`9bcb71b` `4a70ede`）
 - [x] **M6 第一批**：TVBox 站源 type=1/2 苹果 CMS HTTP 站——配置导入（URL/文件）+ 站点选择 + 首页/分类网格分页 + 搜索 + 详情线路剧集 + KSPlayer 播放（BTvod 单测 5/5 活接口验证）
+- [x] **M7 JS spider**：QuickJS（quickjs-ng v0.17 MIT）SPM C target 内嵌 + `req`/`console` 原生桥 + `__JS_SPIDER__` 约定；点播面接通 type=3 .js 站（home/分类/搜索/详情/play 变换）；vod_id 容错 Int/String（maccms 与 drpy 双方言）；BTvod 单测 10/10（含真实 .js spider 全生命周期）
 - [ ] M3 EPG + 回看
 - [ ] M4 余项（预览图缓存、备选自动切换实装）
 - [ ] M5 打磨替换
-- [ ] M7 JS spider / M8 Python spider + webHome 桥
+- [ ] M8 Python spider + webHome 桥
 
 ## 构建与安装
 

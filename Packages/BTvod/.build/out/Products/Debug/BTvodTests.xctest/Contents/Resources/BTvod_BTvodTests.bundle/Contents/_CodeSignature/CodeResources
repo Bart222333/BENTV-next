@@ -12,6 +12,10 @@
 		<data>
 		90L4li2MczhP7JNIGYp4KhONe6E=
 		</data>
+		<key>Resources/Fixtures/spider.js</key>
+		<data>
+		WFmpUdU+OS4xHdp57OK4khOMeVc=
+		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
@@ -27,6 +31,13 @@
 			<key>hash2</key>
 			<data>
 			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
+			</data>
+		</dict>
+		<key>Resources/Fixtures/spider.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			7D9q6R7aVd87rcfsdusg3ELPnzq5ZeD8CqCLYhYMAB0=
 			</data>
 		</dict>
 	</dict>

@@ -60,12 +60,12 @@ public enum TvBoxApiClient {
         return try await getJSON(MaccmsListResponse.self, url: try makeURL(api: api, query: query))
     }
 
-    public static func fetchDetail(api: String, id: Int) async throws -> MaccmsDetailResponse {
+    public static func fetchDetail(api: String, id: String) async throws -> MaccmsDetailResponse {
         try await getJSON(
             MaccmsDetailResponse.self,
             url: try makeURL(api: api, query: [
                 URLQueryItem(name: "ac", value: "detail"),
-                URLQueryItem(name: "ids", value: String(id)),
+                URLQueryItem(name: "ids", value: id),
             ])
         )
     }

@@ -8,7 +8,9 @@ let package = Package(
         .library(name: "BTvod", targets: ["BTvod"]),
     ],
     targets: [
-        .target(name: "BTvod"),
+        // quickjs-ng v0.17.0（MIT）引擎源码 + Swift 桥接 shim（参考源码/tvbox-silicon/Vendor/QuickJS）
+        .target(name: "CQuickJS", publicHeadersPath: "."),
+        .target(name: "BTvod", dependencies: ["CQuickJS"]),
         .testTarget(
             name: "BTvodTests",
             dependencies: ["BTvod"],
