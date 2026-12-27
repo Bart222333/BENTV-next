@@ -1,0 +1,9 @@
+build/
+BENTV.xcodeproj/
+DerivedData/
+*.store
+*.store-shm
+*.store-wal
+.DS_Store
+*.xcuserstate
+xcuserdata/

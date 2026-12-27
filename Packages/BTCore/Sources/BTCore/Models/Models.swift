@@ -1,0 +1,134 @@
+import Foundation
+import SwiftData
+
+// 数据模型定稿见《BENTV-重写技术方案》§4.3。
+// 语义与旧 Core Data 库（private.sqlite：ZCONFIG/ZFAVORITE/ZRECENTLYPLAY/ZPROXY）1:1 兼容，
+// 物理建模现代化：收藏/最近播放并入 Channel，EPG 单地址升级为多源。
+
+/// 订阅配置（对应旧 ZCONFIG）。kind：localFile=本地 m3u/txt，remoteURL=远端订阅。
+@Model
+public final class Subscription {
+    public var title: String = ""
+    public var kindRaw: String = "localFile"
+    public var sourcePath: String?
+    /// 单地址（兼容旧 ZREMOTEURL 单值语义）
+    public var remoteURL: String?
+    /// P1-15 单配置多地址聚合
+    public var remoteURLs: [String] = []
+    public var username: String?
+    public var password: String?
+    public var httpHeaders: [String: String] = [:]
+    public var epgURLs: [String] = []
+    public var catchupTemplate: String?
+    public var autoRefresh: Bool = false
+    public var refreshIntervalMinutes: Int = 60
+    public var autoRefreshPreview: Bool = false
+    public var enabled: Bool = true
+    public var createdAt: Date = Date()
+    public var updatedAt: Date = Date()
+
+    @Relationship(deleteRule: .cascade, inverse: \Channel.subscription)
+    public var channels: [Channel] = []
+
+    public init() {}
+
+    public var kind: Kind {
+        get { Kind(rawValue: kindRaw) ?? .localFile }
+        set { kindRaw = newValue.rawValue }
+    }
+
+    public enum Kind: String, Codable, CaseIterable {
+        case localFile
+        case remoteURL
+    }
+}
+
+/// 频道。收藏（favoriteRank）与最近播放（lastPlayedAt）并入本实体，
+/// 备选频道 alternatives 支持组内与跨源同名合并（P1-15）。
+@Model
+public final class Channel {
+    public var name: String = ""
+    public var tvgID: String?
+    public var tvgLogo: String?
+    public var groupTitle: String?
+    public var url: String = ""
+    /// 频道级 HTTP 头覆盖（对应旧表 ZHTTPHEADER/ZHTTPREFERRER/ZHTTPUSERAGENT 能力）
+    public var httpHeaders: [String: String] = [:]
+    public var alternatives: [String] = []
+    /// nil = 非收藏；非 nil = 收藏排序
+    public var favoriteRank: Int?
+    public var lastPlayedAt: Date?
+
+    public var subscription: Subscription?
+
+    public init() {}
+}
+
+/// P1-16 网站源（webHome）
+@Model
+public final class WebSite {
+    public var name: String = ""
+    public var url: String = ""
+    public var enabled: Bool = true
+    public var sortOrder: Int = 0
+
+    public init() {}
+}
+
+/// P1-17 TVBox JSON 配置订阅
+@Model
+public final class TvBoxConfig {
+    public var title: String = ""
+    public var sourceURL: String?
+    public var sourcePath: String?
+    public var enabled: Bool = true
+
+    @Relationship(deleteRule: .cascade, inverse: \TvBoxSite.config)
+    public var sites: [TvBoxSite] = []
+
+    public init() {}
+}
+
+/// TVBox 站点条目。type：1/2=HTTP API 站，3=Spider（js/py/jar），4=Jar（暂缓）。
+@Model
+public final class TvBoxSite {
+    public var key: String = ""
+    public var name: String = ""
+    public var type: Int = 3
+    public var api: String = ""
+    public var ext: String?
+    /// webHome 首页（FongMi homePage/home_page/webHome/web_home 字段归一）
+    public var homePageURL: String?
+    public var enabled: Bool = true
+    public var sortOrder: Int = 0
+
+    public var config: TvBoxConfig?
+
+    public init() {}
+}
+
+/// 代理配置（对应旧 ZPROXY）
+@Model
+public final class ProxyConfig {
+    /// http / socks5
+    public var type: String = "http"
+    public var host: String = ""
+    public var port: Int = 0
+    public var username: String?
+    public var password: String?
+
+    public init() {}
+}
+
+/// EPG 节目条目（XMLTV 解析入库，M3 实装写入逻辑）
+@Model
+public final class EPGProgram {
+    public var channel: Channel?
+    public var start: Date = Date()
+    public var end: Date = Date()
+    public var title: String = ""
+    public var summary: String?
+    public var iconURL: String?
+
+    public init() {}
+}
