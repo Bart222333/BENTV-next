@@ -148,12 +148,14 @@ struct RootView: View {
         }
     }
 
-    /// 侧边栏站源行符号：球形 globe 家族（与网站行同族同风格，用户定 2026-12-27）；
-    /// Python 站源保留 </> 作类型区分
+    /// 侧边栏站源行符号（与网站行 globe 球形作区分，用户定 2026-12-27）：
+    /// Rex/Widget 模块（js spider）→ 拼图块（模块隐喻）；Python → </>；
+    /// HTTP 站源 → network；网页行（WebSite）保持 globe 球形
     private func siteRowSymbol(_ site: TvBoxSite) -> String {
         let api = site.api.lowercased()
         if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
-        return "globe"
+        if api.contains("://") { return "network" }
+        return "puzzlepiece.extension.fill"
     }
 
     /// 单站源配置显示配置名（编辑 sheet 改的是配置名；站点名同步依赖「完成」，
