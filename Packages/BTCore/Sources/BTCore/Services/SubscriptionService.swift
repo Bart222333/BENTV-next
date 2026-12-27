@@ -200,7 +200,14 @@ public enum SubscriptionService {
 
     // MARK: - 内部
 
+    /// 解析结果写回订阅。重拉/重导入会删除重建频道实体——收藏（favoriteRank）
+    /// 与最近播放（lastPlayedAt）挂在 Channel 上，按 URL 保留，避免自动刷新
+    /// 周期性清空用户状态。
     private static func apply(_ result: M3UParseResult, to sub: Subscription, context: ModelContext) {
+        var preserved: [String: (favoriteRank: Int?, lastPlayedAt: Date?)] = [:]
+        for old in sub.channels {
+            preserved[old.url] = (old.favoriteRank, old.lastPlayedAt)
+        }
         for old in sub.channels { context.delete(old) }
         sub.channels = []
         for parsed in result.channels {
@@ -212,6 +219,10 @@ public enum SubscriptionService {
             channel.url = parsed.url
             channel.httpHeaders = parsed.httpHeaders
             channel.alternatives = parsed.alternatives
+            if let carry = preserved[parsed.url] {
+                channel.favoriteRank = carry.favoriteRank
+                channel.lastPlayedAt = carry.lastPlayedAt
+            }
             channel.subscription = sub
             context.insert(channel)
         }
