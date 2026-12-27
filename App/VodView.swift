@@ -471,6 +471,7 @@ struct VodView: View {
             // widgetMode 跑 load()（竞态：Widget 源被当 drpy 走 homeVod 分支报错）
             widgetMode = source.contains("WidgetMetadata")
             jsRuntime = runtime
+            print("[vod] setup \(candidate.name) widget=\(widgetMode)")
             _ = try? await runtime.call("init", arguments: [candidate.ext ?? "{}"])
 
             // Widget 协议（WebHomeTV 方言）：分类来自 WidgetMetadata.modules
@@ -548,7 +549,9 @@ struct VodView: View {
                 injectParamDefaults(&params, from: module, metadata: metadata)
                 let paramJSON = String(data: try JSONSerialization.data(withJSONObject: params),
                                        encoding: .utf8) ?? "{}"
+                print("[vod] load fn=\(functionName) params=\(paramJSON.prefix(220))")
                 let json = try await runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
+                print("[vod] result \(json.count)B head=\(json.prefix(140))")
                 response = mapWidgetItems(json)
                 // Widget 协议无 pagecount：本页有条目即允许下一页
                 if let mapped = response {
@@ -582,6 +585,7 @@ struct VodView: View {
                 }
             }
         } catch {
+            print("[vod] load error: \(error)")
             self.error = String(describing: error)
         }
     }

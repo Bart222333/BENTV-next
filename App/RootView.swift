@@ -115,9 +115,6 @@ struct RootView: View {
                     .tag(SidebarItem.website(url: site.url))
                     .padding(.leading, 16)
             }
-            Label("网站列表…", systemImage: "list.bullet")
-                .tag(SidebarItem.website(url: nil))
-                .padding(.leading, 16)
 
             Label("设置", systemImage: "gearshape").tag(SidebarItem.settings)
         }

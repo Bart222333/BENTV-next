@@ -41,6 +41,7 @@ struct WebSiteView: View {
     @Query(sort: \WebSite.sortOrder) private var sites: [WebSite]
     @State private var selected: WebSite?
     @State private var showAdd = false
+    @State private var showManageList = false
 
     var preset: WebsitePreset = .keep
 
@@ -64,6 +65,16 @@ struct WebSiteView: View {
         .navigationTitle("网站")
         .toolbar {
             ToolbarItem {
+                if selected != nil {
+                    // 浏览态管理入口：列表（开关/删除）以 sheet 呈现
+                    Button {
+                        showManageList = true
+                    } label: {
+                        Label("网站管理…", systemImage: "slider.horizontal.3")
+                    }
+                }
+            }
+            ToolbarItem {
                 Button {
                     showAdd = true
                 } label: {
@@ -73,6 +84,20 @@ struct WebSiteView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddWebSiteView()
+        }
+        // 浏览态管理：站点列表（开关/删除）sheet 呈现
+        .sheet(isPresented: $showManageList) {
+            VStack(spacing: 0) {
+                siteList
+                Divider()
+                HStack {
+                    Spacer()
+                    Button("完成") { showManageList = false }
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(10)
+            }
+            .frame(width: 440, height: 460)
         }
         // 侧边栏二级菜单跳转：直开站点 / 回列表管理视图
         .task(id: preset) {
