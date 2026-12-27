@@ -121,7 +121,8 @@ struct TvBoxConfigManageView: View {
         let normalized = SubscriptionService.normalizeAddress(configURL)
         do {
             let (data, _) = try await URLSession.shared.data(from: URL(string: normalized)!)
-            _ = try persist(data: data, sourceURL: normalized, title: nil)
+            _ = try persist(data: try TvBoxConfigDecrypt.decryptIfEncrypted(data),
+                            sourceURL: normalized, title: nil)
         } catch {
             self.error = String(describing: error)
         }
@@ -132,7 +133,7 @@ struct TvBoxConfigManageView: View {
         error = nil
         defer { busy = false }
         do {
-            let data = try Data(contentsOf: url)
+            let data = try TvBoxConfigDecrypt.decryptIfEncrypted(Data(contentsOf: url))
             _ = try persist(
                 data: data,
                 sourceURL: nil,

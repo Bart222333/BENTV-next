@@ -35,5 +35,15 @@
     "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDTO.o",
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDTO.swiftdeps",
     "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDTO~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/TvBoxConfigDecrypt.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxConfigDecrypt~partial.swiftmodule"
   }
 }

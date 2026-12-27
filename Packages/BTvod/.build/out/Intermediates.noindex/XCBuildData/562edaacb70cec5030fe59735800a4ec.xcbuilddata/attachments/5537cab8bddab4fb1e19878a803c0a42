@@ -1,0 +1,49 @@
+{
+  "" : {
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/BTvodTests-primary.dia",
+    "emit-module-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/BTvodTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/BTvodTests-primary-emit-module.dia",
+    "pch" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/BTvodTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/BTvodTests-primary.swiftdeps"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/DerivedSources/resource_bundle_accessor.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/resource_bundle_accessor~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Tests/BTvodTests/TvBoxApiClientTests.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxApiClientTests~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Tests/BTvodTests/TvBoxConfigDecryptTests.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvodTests-p.build/Objects-normal/arm64/TvBoxConfigDecryptTests~partial.swiftmodule"
+  }
+}
