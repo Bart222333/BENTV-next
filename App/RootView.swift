@@ -106,7 +106,7 @@ struct RootView: View {
             // 网站并入点播：二级菜单同列站源与网站（用户定 2026-12-27）
             Label("点播", systemImage: "play.rectangle.fill")
             ForEach(enabledSites) { site in
-                Label(site.name, systemImage: siteRowSymbol(site))
+                Label(siteDisplayName(site), systemImage: siteRowSymbol(site))
                     .tag(SidebarItem.vod(siteAPI: site.api))
                     .padding(.leading, 16)
             }
@@ -148,12 +148,21 @@ struct RootView: View {
         }
     }
 
-    /// 侧边栏站源行符号：与网站行 globe 同族单色线条（用户定 2026-12-27：弃 favicon 芯片）
+    /// 侧边栏站源行符号：球形 globe 家族（与网站行同族同风格，用户定 2026-12-27）；
+    /// Python 站源保留 </> 作类型区分
     private func siteRowSymbol(_ site: TvBoxSite) -> String {
         let api = site.api.lowercased()
         if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
-        if api.hasSuffix(".js") { return "function" }
         return "globe"
+    }
+
+    /// 单站源配置显示配置名（编辑 sheet 改的是配置名；站点名同步依赖「完成」，
+    /// 显示层兜底防存量不一致时侧边栏显旧名）
+    private func siteDisplayName(_ site: TvBoxSite) -> String {
+        if let config = site.config, config.sites.count == 1 {
+            return config.title.isEmpty ? site.name : config.title
+        }
+        return site.name
     }
 
     private func navigate(from section: BentvSection) {

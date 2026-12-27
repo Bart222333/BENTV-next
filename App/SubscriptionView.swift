@@ -163,6 +163,7 @@ struct TvBoxConfigRow: View {
                     onEdit()
                 } label: {
                     Image(systemName: "pencil")
+                        .font(.system(size: 15, weight: .medium))
                 }
                 .buttonStyle(.plain)
                 .help("编辑（名称/站点/启用）")
@@ -240,6 +241,11 @@ struct EditSiteSourceView: View {
                 Spacer()
                 Button("完成") {
                     config.title = title
+                    // 单站源配置：改名同步站点名（侧边栏点播子项显示站点名，
+                    // 不同步则改名后侧边栏仍是旧名——用户实测反馈）
+                    if config.sites.count == 1 {
+                        config.sites.first?.name = title
+                    }
                     try? config.modelContext?.save()
                     dismiss()
                 }
