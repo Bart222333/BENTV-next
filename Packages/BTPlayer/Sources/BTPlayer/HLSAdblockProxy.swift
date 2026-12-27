@@ -45,10 +45,12 @@ final class HLSAdblockSession: @unchecked Sendable {
         self.config = config
     }
 
-    func linkHandle(for urlText: String, manifest: Bool, depth: Int, port: UInt16) -> String? {
+    func linkHandle(for urlText: String, base: URL, manifest: Bool, depth: Int,
+                    port: UInt16) -> String? {
         lock.lock()
         defer { lock.unlock() }
-        guard let url = URL(string: urlText.trimmingCharacters(in: .whitespaces)),
+        // 相对地址按清单 base 解析（JS 版 new URL(value, base) 同语义）
+        guard let url = Self.resolve(urlText, against: base),
               let scheme = url.scheme?.lowercased(),
               ["http", "https"].contains(scheme) else { return nil }
         let href = url.absoluteString
@@ -69,6 +71,15 @@ final class HLSAdblockSession: @unchecked Sendable {
         links[handle] = HLSLinkEntry(url: href, depth: depth + 1, manifest: manifest)
         reverseLinks[href] = handle
         return "http://127.0.0.1:\(port)/bentv/hls/media/\(token)/\(handle)"
+    }
+
+    /// 绝对地址直通；相对地址按 base 解析（清单内相对分片/子清单）
+    static func resolve(_ value: String, against base: URL) -> URL? {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        if let absolute = URL(string: trimmed), absolute.scheme != nil, absolute.host != nil {
+            return absolute
+        }
+        return URL(string: trimmed, relativeTo: base)?.absoluteURL
     }
 }
 
@@ -272,12 +283,13 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
     }
 
     private func route(_ box: ConnectionBox, request: HTTPRequest) async {
-        // /bentv/hls/media/<token>/<handle>
+        // /bentv/hls/media/<token>/<handle>（句柄段剥离 query 再查表）
         let components = request.path.split(separator: "/").map(String.init)
         guard components.count >= 5, components[0] == "bentv", components[1] == "hls",
               components[2] == "media",
               let session = session(forToken: components[3]),
-              let entry = session.linkHandleEntry(components[4]),
+              let entry = session.linkHandleEntry(
+                  components[4].split(separator: "?").first.map(String.init) ?? components[4]),
               ["GET", "HEAD"].contains(request.method) else {
             send(box.connection, status: 404, headers: [:], body: Data(), headOnly: request.method == "HEAD")
             return
@@ -399,7 +411,8 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                 continue
             }
             if !trim.hasPrefix("#") {
-                if let linked = session.linkHandle(for: trim, manifest: variant, depth: depth, port: port) {
+                if let linked = session.linkHandle(for: trim, base: base, manifest: variant,
+                                                   depth: depth, port: port) {
                     output.append(linked)
                 } else {
                     output.append(trim)
@@ -427,7 +440,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                         break
                     }
                     let uri = String(after[..<close])
-                    let linked = session.linkHandle(for: uri, manifest: playlistAttribute,
+                    let linked = session.linkHandle(for: uri, base: base, manifest: playlistAttribute,
                                                     depth: depth, port: port) ?? uri
                     replaced += rest[rest.startIndex..<open.upperBound]
                     replaced += "URI=\"\(linked)\""
