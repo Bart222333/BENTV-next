@@ -261,12 +261,13 @@ struct SubscriptionRow: View {
     @Environment(\.modelContext) private var context
     let sub: Subscription
     var onEdit: (() -> Void)? = nil
+    /// 摘要行默认收起（用户定 2026-12-27：不显示全；chevron 展开）
+    @State private var expanded = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Image(systemName: sub.kind.icon)
                 .foregroundStyle(BENTVTheme.accent)
-            // 两行内容：标题+徽标 / 摘要（长 URL 中段截断，全文去编辑页看）
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(sub.title).font(.body).lineLimit(1)
@@ -286,62 +287,68 @@ struct SubscriptionRow: View {
                             .background(Capsule().fill(Color.secondary.opacity(0.15)))
                             .foregroundStyle(.secondary)
                     }
-                }
-                Text(sub.summaryLine)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            Spacer(minLength: 12)
-            // 右侧：开关上行、动作按钮下行（编辑/删除一对）
-            VStack(alignment: .trailing, spacing: 4) {
-                HStack(spacing: 4) {
-                    Text("启用").font(.caption2).foregroundStyle(.secondary)
-                    Toggle("", isOn: Binding(
-                        get: { sub.enabled },
-                        set: { sub.enabled = $0; try? context.save() }
-                    ))
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .labelsHidden()
-                    Text("刷新").font(.caption2).foregroundStyle(.secondary)
-                    Toggle("", isOn: Binding(
-                        get: { sub.autoRefresh },
-                        set: { sub.autoRefresh = $0; try? context.save() }
-                    ))
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .labelsHidden()
-                    .help("仅远端订阅有效")
-                }
-                HStack(spacing: 10) {
-                    if !sub.isSelected {
-                        Button("使用") {
-                            try? SubscriptionService.select(sub, in: context)
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
-                    }
-                    if let onEdit {
-                        Button {
-                            onEdit()
-                        } label: {
-                            Image(systemName: "pencil")
-                                .font(.system(size: 14, weight: .medium))
-                        }
-                        .buttonStyle(.plain)
-                        .help("编辑（名称/地址/凭据/User-Agent）")
-                    }
-                    Button(role: .destructive) {
-                        try? SubscriptionService.remove(sub, from: context)
+                    Button {
+                        expanded.toggle()
                     } label: {
-                        Image(systemName: "trash")
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(expanded ? "收起摘要" : "展开摘要")
+                }
+                if expanded {
+                    Text(sub.summaryLine)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            // 动作/开关贴近标题（无大 Spacer 间隙，用户定 2026-12-27）
+            HStack(spacing: 6) {
+                Text("启用").font(.caption2).foregroundStyle(.secondary)
+                Toggle("", isOn: Binding(
+                    get: { sub.enabled },
+                    set: { sub.enabled = $0; try? context.save() }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+                Text("刷新").font(.caption2).foregroundStyle(.secondary)
+                Toggle("", isOn: Binding(
+                    get: { sub.autoRefresh },
+                    set: { sub.autoRefresh = $0; try? context.save() }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+                .help("仅远端订阅有效")
+                if !sub.isSelected {
+                    Button("使用") {
+                        try? SubscriptionService.select(sub, in: context)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+                if let onEdit {
+                    Button {
+                        onEdit()
+                    } label: {
+                        Image(systemName: "pencil")
                             .font(.system(size: 14, weight: .medium))
                     }
                     .buttonStyle(.plain)
-                    .help("删除（频道级联删除）")
+                    .help("编辑（名称/地址/凭据/User-Agent）")
                 }
+                Button(role: .destructive) {
+                    try? SubscriptionService.remove(sub, from: context)
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .medium))
+                }
+                .buttonStyle(.plain)
+                .help("删除（频道级联删除）")
             }
         }
         .padding(.vertical, 4)
