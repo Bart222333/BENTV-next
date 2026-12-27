@@ -16,9 +16,13 @@ struct FavoritesView: View {
         List {
             ForEach(favorites) { channel in
                 ChannelRow(channel: channel) {
-                    PlayerWindowStore.shared.payload = BTPlayerPayload(
-                        url: channel.url, title: channel.name, headers: channel.httpHeaders)
-                    openWindow(id: "player")
+                    Task {
+                        let payload = await PlayerLaunch.prepare(
+                            url: channel.url, title: channel.name,
+                            headers: channel.httpHeaders)
+                        PlayerWindowStore.shared.payload = payload
+                        openWindow(id: "player")
+                    }
                 }
             }
         }
@@ -53,9 +57,13 @@ struct RecentView: View {
         List {
             ForEach(recents) { channel in
                 ChannelRow(channel: channel) {
-                    PlayerWindowStore.shared.payload = BTPlayerPayload(
-                        url: channel.url, title: channel.name, headers: channel.httpHeaders)
-                    openWindow(id: "player")
+                    Task {
+                        let payload = await PlayerLaunch.prepare(
+                            url: channel.url, title: channel.name,
+                            headers: channel.httpHeaders)
+                        PlayerWindowStore.shared.payload = payload
+                        openWindow(id: "player")
+                    }
                 }
             }
         }

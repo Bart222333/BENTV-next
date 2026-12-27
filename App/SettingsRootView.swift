@@ -104,6 +104,7 @@ struct CacheSettingsPane: View {
 struct VideoSettingsPane: View {
     @AppStorage("bentv.playerKernel") private var playerKernel = "auto"
     @AppStorage("bentv.videotoolbox") private var videotoolbox = true
+    @AppStorage("bentv.hlsAdblock") private var hlsAdblock = true
 
     var body: some View {
         Form {
@@ -115,6 +116,12 @@ struct VideoSettingsPane: View {
                 }
                 .pickerStyle(.radioGroup)
                 Toggle("VideoToolbox 硬件解码", isOn: $videotoolbox)
+            }
+            Section("HLS 去广告") {
+                Toggle("本地代理过滤（m3u8）", isOn: $hlsAdblock)
+                Text("规则 + 启发式过滤 m3u8 流中的贴片/片头广告（移植自 Arcane 的 WebHTV 管线）。自定义规则：App Support/local.bart222.BENTV/Hls/rules.json（缺失时用内置默认）。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

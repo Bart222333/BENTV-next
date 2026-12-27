@@ -500,8 +500,9 @@ struct VodView: View {
                 headers = parsed
             }
         }
-        PlayerWindowStore.shared.payload = BTPlayerPayload(
+        let payload = await PlayerLaunch.prepare(
             url: url, title: "\(model.name) · \(episode.episodeName)", headers: headers)
+        PlayerWindowStore.shared.payload = payload
         openWindow(id: "player")
     }
 

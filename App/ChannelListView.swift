@@ -156,9 +156,12 @@ struct ChannelListView: View {
     private func play(_ channel: Channel, url: String) {
         channel.lastPlayedAt = Date()
         try? context.save()
-        PlayerWindowStore.shared.payload = BTPlayerPayload(
-            url: url, title: channel.name, headers: channel.httpHeaders)
-        openWindow(id: "player")
+        Task {
+            let payload = await PlayerLaunch.prepare(
+                url: url, title: channel.name, headers: channel.httpHeaders)
+            PlayerWindowStore.shared.payload = payload
+            openWindow(id: "player")
+        }
     }
 }
 
@@ -222,10 +225,13 @@ struct ChannelRow: View {
                         Button("备选 \(index + 2)") {
                             channel.lastPlayedAt = Date()
                             try? context.save()
-                            PlayerWindowStore.shared.payload = BTPlayerPayload(
-                                url: alternative, title: channel.name,
-                                headers: channel.httpHeaders)
-                            openWindow(id: "player")
+                            Task {
+                                let payload = await PlayerLaunch.prepare(
+                                    url: alternative, title: channel.name,
+                                    headers: channel.httpHeaders)
+                                PlayerWindowStore.shared.payload = payload
+                                openWindow(id: "player")
+                            }
                         }
                     }
                 }
