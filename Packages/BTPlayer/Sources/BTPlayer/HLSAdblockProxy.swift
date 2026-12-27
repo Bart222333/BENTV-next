@@ -442,7 +442,8 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                     let uri = String(after[..<close])
                     let linked = session.linkHandle(for: uri, base: base, manifest: playlistAttribute,
                                                     depth: depth, port: port) ?? uri
-                    replaced += rest[rest.startIndex..<open.upperBound]
+                    // 前缀切到匹配起点之前（JS 版整段替换 URI="…"，此处勿含匹配文本）
+                    replaced += rest[rest.startIndex..<open.lowerBound]
                     replaced += "URI=\"\(linked)\""
                     rest = after[after.index(after: close)...]
                 }

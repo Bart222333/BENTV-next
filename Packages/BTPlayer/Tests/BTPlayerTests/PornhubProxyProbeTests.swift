@@ -12,12 +12,12 @@ final class PornhubProxyProbeTests: XCTestCase {
         }
         let source = try String(contentsOfFile: path, encoding: .utf8)
         let runtime = try JsSpiderRuntime(source: source)
-        let hot = try runtime.callAsyncGlobal("loadHot", arguments: ["{\"page\":1}"])
+        let hot = try await runtime.callAsyncGlobal("loadHot", arguments: ["{\"page\":1}"])
         guard let array = try? JSONSerialization.jsonObject(with: Data(hot.utf8)) as? [[String: Any]],
               let id = array.first?["id"] as? String else {
             throw XCTSkip("loadHot 无结果")
         }
-        let resource = try runtime.callAsyncGlobal("loadResource",
+        let resource = try await runtime.callAsyncGlobal("loadResource",
                                                    arguments: ["{\"id\":\"\(id)\",\"link\":\"\(id)\"}"])
         guard let sources = try? JSONSerialization.jsonObject(with: Data(resource.utf8)) as? [[String: Any]],
               let first = sources.first,
@@ -63,6 +63,33 @@ final class PornhubProxyProbeTests: XCTestCase {
             if text.contains("#EXTM3U") {
                 let rewritten = text.contains("/bentv/hls/media/")
                 print("PROBE PROXY-REWRITTEN:", rewritten)
+                // 全链路走查：root → variant → 分片，逐跳经代理取
+                var currentURL = localURL
+                for hop in 1...3 {
+                    guard let hopURL = URL(string: currentURL) else { break }
+                    var hopRequest = URLRequest(url: hopURL)
+                    for (k, v) in headers { hopRequest.setValue(v, forHTTPHeaderField: k) }
+                    let (hopData, hopResponse) = try await URLSession.shared.data(for: hopRequest)
+                    let hopStatus = (hopResponse as? HTTPURLResponse)?.statusCode ?? -1
+                    let hopText = String(data: hopData, encoding: .utf8) ?? ""
+                    print("PROBE HOP\(hop):", hopStatus, "bytes:", hopData.count,
+                          hopText.replacingOccurrences(of: "\n", with: " ").prefix(160))
+                    if hopText.contains("URI=\"URI=") {
+                        print("PROBE DOUBLED-URI= on hop\(hop)（改写状态机前缀越界）")
+                    }
+                    XCTAssertFalse(hopText.contains("URI=\"URI="),
+                                   "URI= 属性不应双重替换：\(hopText.prefix(200))")
+                    guard hopStatus == 200, !hopData.isEmpty else { break }
+                    if hopText.contains("#EXTM3U") {
+                        let next = hopText.split(separator: "\n")
+                            .map(String.init)
+                            .first { !$0.hasPrefix("#") && !$0.isEmpty }
+                        guard let next else { break }
+                        currentURL = next
+                    } else {
+                        break // 分片即终点
+                    }
+                }
             }
         } catch {
             print("PROBE PROXY-FAIL:", error)
