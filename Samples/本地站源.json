@@ -1,0 +1,16 @@
+{
+  "sites": [
+    {
+      "key": "pornhub",
+      "name": "Pornhub（Widget）",
+      "type": 3,
+      "api": "/Volumes/E/telegram/Pornhub_TuT.js"
+    },
+    {
+      "key": "hongguo",
+      "name": "红果（Python）",
+      "type": 3,
+      "api": "/Volumes/E/telegram/hongguo_local_fixed.py"
+    }
+  ]
+}
