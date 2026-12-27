@@ -722,13 +722,9 @@ struct VodCard: View {
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 4) {
-                AsyncImage(url: item.picURL) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: 8).fill(BENTVTheme.accent.opacity(0.12))
-                }
-                .frame(height: 168)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                CachedThumbView(url: item.picURL)
+                    .frame(height: 168)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
                 Text(item.vod_name)
                     .font(.caption)
                     .lineLimit(1)
@@ -788,13 +784,9 @@ struct VodDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                AsyncImage(url: detail.picURL) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: 8).fill(BENTVTheme.accent.opacity(0.12))
-                }
-                .frame(width: 84, height: 116)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
+                CachedThumbView(url: detail.picURL)
+                    .frame(width: 84, height: 116)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(detail.name).font(.headline).lineLimit(2)
                     if let subtitle = detail.subtitle, !subtitle.isEmpty {

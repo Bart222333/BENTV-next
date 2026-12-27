@@ -87,29 +87,9 @@ struct FavoritesView: View {
     }
 
     private func posterThumbnail(_ favorite: VodFavorite) -> some View {
-        Group {
-            if !favorite.picURL.isEmpty, let url = URL(string: favorite.picURL) {
-                AsyncImage(url: url) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    thumbnailPlaceholder
-                }
-            } else {
-                thumbnailPlaceholder
-            }
-        }
-        .frame(width: 40, height: 54)
-        .clipShape(RoundedRectangle(cornerRadius: 4))
-    }
-
-    private var thumbnailPlaceholder: some View {
-        RoundedRectangle(cornerRadius: 4)
-            .fill(BENTVTheme.accent.opacity(0.12))
-            .overlay(
-                Image(systemName: "film")
-                    .font(.caption)
-                    .foregroundStyle(BENTVTheme.accent)
-            )
+        CachedThumbView(url: favorite.picURL.isEmpty ? nil : URL(string: favorite.picURL))
+            .frame(width: 40, height: 54)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
     }
 
     /// 跳转移除：写载荷 → 导航到点播 pane（VodView onAppear/onReceive 消费重开详情）
