@@ -3,7 +3,8 @@ import Foundation
 /// CatVod Python spider sidecar 运行时（M8）。
 /// 子进程协议：python3 host.py <script.py> <base_dir>，stdin/stdout 逐行 JSON。
 /// base_dir 内含 base/spider.py 桩（CatVod Spider 基类桌面实现）。
-public final class PythonSpiderRuntime {
+/// @unchecked Sendable：可变状态（process/nextId/pending）仅经串行 queue 读写。
+public final class PythonSpiderRuntime: @unchecked Sendable {
 
     public enum SpiderError: Error, CustomStringConvertible {
         case launchFailed(String)
@@ -53,27 +54,43 @@ public final class PythonSpiderRuntime {
 
     /// 同步调用 spider 方法（30s 超时），返回结果的 JSON 字符串
     public func call(_ method: String, arguments: [String] = []) throws -> String {
-        try queue.sync {
-            guard process.isRunning else { throw SpiderError.scriptError("子进程已退出") }
-            nextId += 1
-            let requestId = nextId
-            var request: [String: Any] = ["id": requestId, "method": method]
-            if !arguments.isEmpty { request["args"] = arguments }
-            let lineData = try JSONSerialization.data(withJSONObject: request)
-            guard let lineText = String(data: lineData, encoding: .utf8) else {
-                throw SpiderError.scriptError("请求序列化失败")
-            }
-            stdinPipe.fileHandleForWriting.write((lineText + "\n").data(using: .utf8)!)
+        try queue.sync { try runCall(method: method, arguments: arguments) }
+    }
 
-            let deadline = Date().addingTimeInterval(30)
-            while Date() < deadline {
-                if let response = try readResponse(requestId: requestId) {
-                    return response
+    /// async 版 call：子进程 I/O 与轮询在串行队列后台执行，主线程不被占用
+    /// （同名重载——async 上下文调用点自动升级）
+    public func call(_ method: String, arguments: [String] = []) async throws -> String {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
+            queue.async {
+                do {
+                    continuation.resume(returning: try self.runCall(method: method, arguments: arguments))
+                } catch {
+                    continuation.resume(throwing: error)
                 }
-                usleep(20_000)
             }
-            throw SpiderError.timeout
         }
+    }
+
+    private func runCall(method: String, arguments: [String]) throws -> String {
+        guard process.isRunning else { throw SpiderError.scriptError("子进程已退出") }
+        nextId += 1
+        let requestId = nextId
+        var request: [String: Any] = ["id": requestId, "method": method]
+        if !arguments.isEmpty { request["args"] = arguments }
+        let lineData = try JSONSerialization.data(withJSONObject: request)
+        guard let lineText = String(data: lineData, encoding: .utf8) else {
+            throw SpiderError.scriptError("请求序列化失败")
+        }
+        stdinPipe.fileHandleForWriting.write((lineText + "\n").data(using: .utf8)!)
+
+        let deadline = Date().addingTimeInterval(30)
+        while Date() < deadline {
+            if let response = try readResponse(requestId: requestId) {
+                return response
+            }
+            usleep(20_000)
+        }
+        throw SpiderError.timeout
     }
 
     private func readResponse(requestId: Int) throws -> String? {

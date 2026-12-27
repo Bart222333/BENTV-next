@@ -4,7 +4,9 @@ import CQuickJS
 /// FongMi JS spider 运行时（M7）：QuickJS 内嵌 + `req`/`console` 原生桥 + `__JS_SPIDER__` 约定。
 /// 单线程约束：所有调用经串行 queue；`req` 在 VM 线程内同步 HTTP（信号量等待）。
 /// 参考实现约定：CatVodSpider / FongMi TV 的 js spider（init/home/homeVod/category/detail/play/search）。
-public final class JsSpiderRuntime {
+/// @unchecked Sendable：可变状态（context/runtime）仅 init 写、queue 内读；异步重载
+/// 经 queue.async 收敛到同一条串行队列，语义与同步版一致。
+public final class JsSpiderRuntime: @unchecked Sendable {
 
     public enum SpiderError: Error, CustomStringConvertible {
         case evaluateFailed(String)
@@ -72,18 +74,61 @@ public final class JsSpiderRuntime {
 
     /// 调用 spider 入口函数（__JS_SPIDER__ 约定），返回其 JSON 字符串结果
     public func call(_ name: String, arguments: [String] = []) throws -> String {
-        try invoke(name: name, arguments: arguments, fromGlobal: false)
+        try queue.sync { try runInvoke(name: name, arguments: arguments, fromGlobal: false) }
+    }
+
+    /// async 版 call：JS 串行队列后台执行，主线程不被 spider 网络/解析占用
+    /// （同名重载——async 上下文调用点自动升级，点击卡片鼠标不再转圈）
+    public func call(_ name: String, arguments: [String] = []) async throws -> String {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
+            queue.async {
+                do {
+                    continuation.resume(returning: try self.runInvoke(name: name, arguments: arguments, fromGlobal: false))
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 
     /// 调用全局顶层函数（Widget 协议约定：loadHot/loadDetail/loadResource/search 等）
     public func callGlobal(_ name: String, arguments: [String] = []) throws -> String {
-        try invoke(name: name, arguments: arguments, fromGlobal: true)
+        try queue.sync { try runInvoke(name: name, arguments: arguments, fromGlobal: true) }
+    }
+
+    /// async 版 callGlobal（语义同 call，fromGlobal = true）
+    public func callGlobal(_ name: String, arguments: [String] = []) async throws -> String {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
+            queue.async {
+                do {
+                    continuation.resume(returning: try self.runInvoke(name: name, arguments: arguments, fromGlobal: true))
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
     }
 
     /// 调用全局 async 函数（Widget 协议函数均为 async，返回 Promise）：
     /// 挂 then 捕获 → 泵送微任务直至 settled → 取回结果 JSON。
     public func callAsyncGlobal(_ name: String, arguments: [String] = []) throws -> String {
-        try queue.sync {
+        try queue.sync { try runAsyncGlobal(name: name, arguments: arguments) }
+    }
+
+    /// async 版 callAsyncGlobal：主线程不被 JS 执行/网络/泵送占用
+    public func callAsyncGlobal(_ name: String, arguments: [String] = []) async throws -> String {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
+            queue.async {
+                do {
+                    continuation.resume(returning: try self.runAsyncGlobal(name: name, arguments: arguments))
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private func runAsyncGlobal(name: String, arguments: [String]) throws -> String {
             guard let context, let runtime else {
                 throw SpiderError.callFailed("运行时已释放")
             }
@@ -166,11 +211,9 @@ public final class JsSpiderRuntime {
             }
             defer { cj_free_c_string(ctx, raw) }
             return String(cString: raw)
-        }
     }
 
-    private func invoke(name: String, arguments: [String], fromGlobal: Bool) throws -> String {
-        try queue.sync {
+    private func runInvoke(name: String, arguments: [String], fromGlobal: Bool) throws -> String {
             guard let context else { throw SpiderError.callFailed("运行时已释放") }
             let ctx = context
             let global = cj_get_global(ctx)
@@ -213,7 +256,6 @@ public final class JsSpiderRuntime {
             }
             defer { cj_free_c_string(ctx, raw) }
             return String(cString: raw)
-        }
     }
 
     /// console.* 捕获的日志（排障用）
