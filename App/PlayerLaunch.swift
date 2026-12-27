@@ -32,14 +32,28 @@ enum PlayerLaunch {
               + headers.sorted { $0.key < $1.key }
                   .map { "\($0.key)=\($0.value)" }.joined(separator: ","))
         var finalURL = url
-        if adblockEnabled, looksLikeHLS(url), let rulesData = BTResources.hlsRulesData() {
-            // 监听器首启含信号量等待（≤5s），离开主 actor 执行
-            let filtered = await Task.detached(priority: .utility) {
-                HLSAdblockProxy.shared.filteredURL(for: url, headers: headers,
-                                                   rulesData: rulesData)
-            }.value
-            if let filtered, !filtered.isEmpty {
-                finalURL = filtered
+        // 代理判定：去广告开且 m3u8 形态 → 过滤+载头；
+        // 去广告关但载荷带自定义头（UA/Referer/Cookie/Authorization）→ 仍走代理
+        // 作纯载头通道（空规则透传不过滤）。根因：AVPlayer 内核直连用
+        // AppleCoreMedia UA 且 options.userAgent 失效（判据服务器实测），
+        // UA 白名单源站（ottiptv）直连必回测试源；代理 session 头可靠直达。
+        let carriesHeaders = headers.keys.contains {
+            ["user-agent", "referer", "cookie", "authorization"].contains($0.lowercased())
+        }
+        let shouldProxy = (adblockEnabled && looksLikeHLS(url)) || carriesHeaders
+        if shouldProxy {
+            let rulesData = adblockEnabled
+                ? BTResources.hlsRulesData()
+                : Data(#"{"enabled": true, "legacy": false, "hlsRules": []}"#.utf8)
+            if let rulesData {
+                // 监听器首启含信号量等待（≤5s），离开主 actor 执行
+                let filtered = await Task.detached(priority: .utility) {
+                    HLSAdblockProxy.shared.filteredURL(for: url, headers: headers,
+                                                       rulesData: rulesData)
+                }.value
+                if let filtered, !filtered.isEmpty {
+                    finalURL = filtered
+                }
             }
         }
         print("[launch] proxied=\(finalURL != url) final=\(finalURL.prefix(110))")
