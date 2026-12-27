@@ -13,8 +13,6 @@ struct TvBoxConfigManageView: View {
     @State private var configURL = ""
     @State private var busy = false
     @State private var error: String?
-    @State private var showFileImporter = false
-    @State private var importedFileURL: URL?
 
     var body: some View {
         VStack(spacing: 14) {
@@ -29,7 +27,7 @@ struct TvBoxConfigManageView: View {
                             Task { await importRemote() }
                         }
                         .disabled(busy || configURL.trimmingCharacters(in: .whitespaces).isEmpty)
-                        Button("文件…") { showFileImporter = true }
+                        Button("文件…") { pickConfigFile() }
                     }
                 }
             }
@@ -105,13 +103,16 @@ struct TvBoxConfigManageView: View {
         }
         .padding(20)
         .frame(width: 640, height: 520)
-        .fileImporter(isPresented: $showFileImporter,
-                      allowedContentTypes: [.json, .plainText, .item]) { result in
-            if case .success(let url) = result {
-                importedFileURL = url
-                Task { await importFile(url) }
-            }
-        }
+    }
+
+    /// NSOpenPanel 模态选配置文件
+    private func pickConfigFile() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await importFile(url) }
     }
 
     private func importRemote() async {

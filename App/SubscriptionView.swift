@@ -163,7 +163,6 @@ struct AddSubscriptionView: View {
     @State private var singleGroup = ""
     @State private var busy = false
     @State private var error: String?
-    @State private var showFileImporter = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -192,7 +191,12 @@ struct AddSubscriptionView: View {
                             .foregroundStyle(filePath == nil ? .secondary : .primary)
                             .lineLimit(1)
                         Spacer()
-                        Button("选择…") { showFileImporter = true }
+                        Button("选择…") { pickFile() }
+                    }
+                    if filePath == nil {
+                        Text("先点「选择…」挑一个文件（.m3u/.txt 进订阅，.js/.py 进站源），再点添加")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     }
                 case .singleChannel:
                     TextField("频道名称（可选）", text: $singleName)
@@ -222,15 +226,18 @@ struct AddSubscriptionView: View {
         }
         .padding(20)
         .frame(width: 480)
-        .fileImporter(isPresented: $showFileImporter,
-                      allowedContentTypes: [.item, .plainText],
-                      allowsMultipleSelection: false) { result in
-            if case .success(let urls) = result, let url = urls.first {
-                filePath = url.path
-                if title.isEmpty {
-                    title = url.deletingPathExtension().lastPathComponent
-                }
-            }
+    }
+
+    /// NSOpenPanel 模态选文件（.fileImporter 在 sheet 内偶发静默失灵，弃用）
+    private func pickFile() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        filePath = url.path
+        if title.isEmpty {
+            title = url.deletingPathExtension().lastPathComponent
         }
     }
 
