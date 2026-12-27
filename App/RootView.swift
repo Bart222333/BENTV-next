@@ -106,13 +106,9 @@ struct RootView: View {
             // 网站并入点播：二级菜单同列站源与网站（用户定 2026-12-27）
             Label("点播", systemImage: "play.rectangle.fill")
             ForEach(enabledSites) { site in
-                HStack(spacing: 8) {
-                    SiteIconView(site: site, size: 20)
-                    Text(site.name)
-                        .lineLimit(1)
-                }
-                .tag(SidebarItem.vod(siteAPI: site.api))
-                .padding(.leading, 16)
+                Label(site.name, systemImage: siteRowSymbol(site))
+                    .tag(SidebarItem.vod(siteAPI: site.api))
+                    .padding(.leading, 16)
             }
             ForEach(websites.filter(\.enabled)) { site in
                 Label(site.name, systemImage: "globe")
@@ -150,6 +146,14 @@ struct RootView: View {
             // 侧边栏「设置」分区：内嵌设置页（窗口版经菜单/Cmd+, 仍可用）
             SettingsRootView(inline: true)
         }
+    }
+
+    /// 侧边栏站源行符号：与网站行 globe 同族单色线条（用户定 2026-12-27：弃 favicon 芯片）
+    private func siteRowSymbol(_ site: TvBoxSite) -> String {
+        let api = site.api.lowercased()
+        if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
+        if api.hasSuffix(".js") { return "function" }
+        return "globe"
     }
 
     private func navigate(from section: BentvSection) {
