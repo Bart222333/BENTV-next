@@ -45,6 +45,14 @@ public struct MaccmsListResponse: Decodable, Sendable {
     public let pagecount: Int?
     public let total: Int?
     public let list: [Item]
+
+    public init(code: Int?, page: Int?, pagecount: Int?, total: Int?, list: [Item]) {
+        self.code = code
+        self.page = page
+        self.pagecount = pagecount
+        self.total = total
+        self.list = list
+    }
 }
 
 /// maccms `?ac=detail&ids=` 详情响应

@@ -192,7 +192,9 @@ struct VodView: View {
                 Image(systemName: "chevron.left")
             }
             .disabled(page <= 1)
-            Text("第 \(response?.page ?? page) / \(response?.pagecount ?? 1) 页 · 共 \(response?.total ?? 0) 部")
+            Text(widgetMode
+                 ? "第 \(response?.page ?? page) 页 · 本页 \(response?.total ?? 0) 条"
+                 : "第 \(response?.page ?? page) / \(response?.pagecount ?? 1) 页 · 共 \(response?.total ?? 0) 部")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
@@ -341,6 +343,15 @@ struct VodView: View {
                                        encoding: .utf8) ?? "{}"
                 let json = try runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
                 response = mapWidgetItems(json)
+                // Widget 协议无 pagecount：本页有条目即允许下一页
+                if let mapped = response {
+                    response = MaccmsListResponse(
+                        code: nil, page: page,
+                        pagecount: mapped.list.isEmpty ? page : page + 1,
+                        total: mapped.list.count,
+                        list: mapped.list
+                    )
+                }
             } else if isJsSite(site), let runtime = jsRuntime {
                 let json: String
                 if !keyword.isEmpty {
