@@ -1,0 +1,24 @@
+{
+  "originHash" : "13b38c46a4e50b9ecf10795acf2f11837a0a171723eeee0e1bdda886debf2c6c",
+  "pins" : [
+    {
+      "identity" : "ffmpegkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kingslay/FFmpegKit.git",
+      "state" : {
+        "revision" : "20e3ba2a4c36978fed7b12a56839fadd92e901ea",
+        "version" : "9.0.2"
+      }
+    },
+    {
+      "identity" : "ksplayer",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kingslay/KSPlayer.git",
+      "state" : {
+        "branch" : "main",
+        "revision" : "ab4c4fc5c1a40e11079de42d0b889dc936014dff"
+      }
+    }
+  ],
+  "version" : 3
+}
