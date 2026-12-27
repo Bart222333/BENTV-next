@@ -152,11 +152,13 @@ struct WebBrowseView: View {
     let url: URL
     let title: String
     @State private var coordinator = Coordinator()
+    @State private var loadError: String?
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button {
+                    loadError = nil
                     coordinator.reload()
                 } label: {
                     Image(systemName: "arrow.clockwise")
@@ -179,13 +181,44 @@ struct WebBrowseView: View {
             .background(.bar)
 
             Divider()
-            WebViewContainer(url: url, coordinator: coordinator)
+            ZStack {
+                WebViewContainer(url: url, coordinator: coordinator) { message in
+                    loadError = message
+                }
+                if let loadError {
+                    VStack(spacing: 8) {
+                        Image(systemName: "wifi.exclamationmark")
+                            .font(.system(size: 30, weight: .light))
+                            .foregroundStyle(.orange)
+                        Text(loadError)
+                            .font(.callout)
+                            .multilineTextAlignment(.center)
+                        Text("源站可能不可达或被 UA/混合内容拦截——重试、换网络代理，或浏览器打开")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        HStack(spacing: 10) {
+                            Button("重试") {
+                                loadError = nil
+                                coordinator.reload()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            Button("浏览器打开") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }
+                    }
+                    .padding(20)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(.ultraThinMaterial))
+                    .padding(30)
+                }
+            }
         }
     }
 
     @MainActor
     final class Coordinator: ObservableObject {
         var webView: WKWebView?
+        var delegate: WebViewContainer.NavigationDelegate?
         func reload() { webView?.reload() }
     }
 }
@@ -193,19 +226,37 @@ struct WebBrowseView: View {
 struct WebViewContainer: NSViewRepresentable {
     let url: URL
     let coordinator: WebBrowseView.Coordinator
+    var onFailure: ((String) -> Void)? = nil
 
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         // 持久化数据store：cookie/localStorage 跨会话保留（站点登录态）
         configuration.websiteDataStore = .default()
+        // 放行混合内容：部分聚合站 https 壳内拉 http API，默认会被 WKWebView 拦
+        configuration.preferences.setValue(true, forKey: "allowMixedContent")
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.allowsBackForwardNavigationGestures = true
+        // 桌面 UA：部分 SPA 站按 UA 分发不同版本/功能
+        webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
         coordinator.webView = webView
+        let delegate = NavigationDelegate(onFailure: onFailure)
+        coordinator.delegate = delegate
+        webView.navigationDelegate = delegate
         webView.load(URLRequest(url: url))
         return webView
     }
 
     func updateNSView(_ nsView: WKWebView, context: Context) {
         coordinator.webView = nsView
+    }
+
+    final class NavigationDelegate: NSObject, WKNavigationDelegate {
+        let onFailure: ((String) -> Void)?
+        init(onFailure: ((String) -> Void)?) { self.onFailure = onFailure }
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                     withError error: Error) {
+            onFailure?(error.localizedDescription)
+        }
     }
 }
