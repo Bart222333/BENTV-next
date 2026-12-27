@@ -1,0 +1,29 @@
+{
+  "_comment": "HLS 去广告默认规则（移植自 Arcane/WebHTV hls-adblock 管线约定）。可用 ~/Library/Application Support/local.bart222.BENTV/Hls/rules.json 整体覆盖。字段语义：playlistHostSuffixes/playlistHostRegex=规则生效的播放域范围；hostSuffixes/segmentUrlRegex=分片命中信号；minDuration/maxDuration=时长信号；requireDiscontinuity/requireCrossDomain=附加信号；minimumSignals=命中所需最少信号数。",
+  "enabled": true,
+  "legacy": true,
+  "hlsRules": [
+    {
+      "id": "generic.ad.path",
+      "enabledByDefault": true,
+      "playlistHostRegex": [".*"],
+      "segmentUrlRegex": [
+        "(^|/)ads?/",
+        "(^|/)adv/",
+        "(^|/)banner/",
+        "(^|/)adserver/",
+        "adserver",
+        "(^|[._-])ad[._-]"
+      ],
+      "minimumSignals": 1
+    },
+    {
+      "id": "opening.long.segment",
+      "enabledByDefault": true,
+      "playlistHostRegex": [".*"],
+      "minDuration": 20,
+      "maxDuration": 300,
+      "minimumSignals": 1
+    }
+  ]
+}

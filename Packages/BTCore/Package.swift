@@ -8,7 +8,15 @@ let package = Package(
         .library(name: "BTCore", targets: ["BTCore"]),
     ],
     targets: [
-        .target(name: "BTCore"),
-        .testTarget(name: "BTCoreTests", dependencies: ["BTCore"]),
+        // Resources：webhome-sdk.js（FongMi 桥）/ HLS 默认规则 / Rex 官方模块（.copy 保留目录结构）
+        .target(
+            name: "BTCore",
+            resources: [.copy("Resources")]
+        ),
+        .testTarget(
+            name: "BTCoreTests",
+            dependencies: ["BTCore"],
+            resources: [.copy("Fixtures")]
+        ),
     ]
 )

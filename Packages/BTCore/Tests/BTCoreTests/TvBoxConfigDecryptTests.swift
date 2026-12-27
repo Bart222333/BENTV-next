@@ -1,5 +1,5 @@
 import XCTest
-@testable import BTvod
+@testable import BTCore
 
 /// 加密配置解密验证（真实样例：Jsnzkpg 饭太硬系加密接口，2026-12-27 抓取）
 final class TvBoxConfigDecryptTests: XCTestCase {

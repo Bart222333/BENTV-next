@@ -1,0 +1,92 @@
+{
+  "title": "Rex 官方模块",
+  "description": "Rex 官方维护的推荐模块合集",
+  "icon": "https://assets.rexnow.tv/scripts/rex-icon.png",
+  "widgets": [
+    {
+      "id": "rex.tmdb",
+      "title": "Rex TMDB",
+      "version": "1.2.4",
+      "requiredVersion": "0.0.1",
+      "description": "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺",
+      "author": "Rex",
+      "url": "https://assets.rexnow.tv/scripts/rex-tmdb.js",
+      "i18n": {
+        "en": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Rex's official media module with TMDB charts, lists, categories, and language-aware regional series and variety shows"
+        },
+        "zh-Hant": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Rex 官方影視資料模組，提供 TMDB 榜單、片單、分類及按語言更新的地區劇集與綜藝"
+        },
+        "ja": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "TMDBランキング、リスト、カテゴリー、言語別の地域ドラマとバラエティを提供するRex公式映像モジュール"
+        },
+        "ko": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "TMDB 차트, 목록, 카테고리와 언어별 지역 드라마 및 예능을 제공하는 Rex 공식 미디어 모듈"
+        },
+        "es": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Módulo multimedia oficial de Rex con listas, colecciones, categorías y series y programas regionales de TMDB según el idioma"
+        },
+        "fr": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Module multimédia officiel de Rex avec classements, listes, catégories et séries et émissions régionales TMDB selon la langue"
+        },
+        "pt-BR": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Módulo oficial de mídia do Rex com rankings, listas, categorias e séries e programas regionais do TMDB por idioma"
+        },
+        "ru": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "Официальный медиамодуль Rex с рейтингами, списками, категориями и региональными сериалами и шоу TMDB по языку"
+        },
+        "ar": {
+          "Rex 官方影视数据模块，提供 TMDB 榜单、片单、分类及按语言更新的地区剧集与综艺": "وحدة الوسائط الرسمية من Rex لقوائم وتصنيفات TMDB والمسلسلات والبرامج الإقليمية حسب اللغة"
+        }
+      }
+    },
+    {
+      "id": "rex.bangumi",
+      "title": "动漫数据",
+      "version": "1.0.1",
+      "requiredVersion": "0.0.1",
+      "description": "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览",
+      "author": "Rex",
+      "url": "https://assets.rexnow.tv/scripts/bangumi.js",
+      "i18n": {
+        "en": {
+          "动漫数据": "Anime Data",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Rex anime module with daily broadcasts, recent highlights, rankings, yearly releases, and category browsing"
+        },
+        "zh-Hant": {
+          "动漫数据": "動漫資料",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Rex 動漫資料模組，提供每日放送、近期熱門、排行榜、年度新番與分類瀏覽"
+        },
+        "ja": {
+          "动漫数据": "アニメデータ",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "毎日の放送、注目作、ランキング、年間新作、カテゴリーを提供するRexアニメモジュール"
+        },
+        "ko": {
+          "动漫数据": "애니메이션 데이터",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "일일 방영, 최근 주목작, 순위, 연간 신작과 카테고리를 제공하는 Rex 애니메이션 모듈"
+        },
+        "es": {
+          "动漫数据": "Datos de anime",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Módulo de anime de Rex con emisiones diarias, novedades, clasificaciones, estrenos anuales y categorías"
+        },
+        "fr": {
+          "动漫数据": "Données d'anime",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Module anime Rex avec diffusions quotidiennes, titres récents, classements, nouveautés annuelles et catégories"
+        },
+        "pt-BR": {
+          "动漫数据": "Dados de anime",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Módulo de anime do Rex com exibições diárias, destaques recentes, rankings, lançamentos anuais e categorias"
+        },
+        "ru": {
+          "动漫数据": "Данные аниме",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "Модуль аниме Rex с ежедневным расписанием, новинками, рейтингами, премьерами года и категориями"
+        },
+        "ar": {
+          "动漫数据": "بيانات الأنمي",
+          "Rex 动漫数据模块，提供每日放送、近期热门、排行榜、年度新番与分类浏览": "وحدة أنمي من Rex للبث اليومي والأعمال الرائجة والتصنيفات وإصدارات العام والفئات"
+        }
+      }
+    }
+  ]
+}

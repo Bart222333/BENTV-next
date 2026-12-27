@@ -3,6 +3,7 @@ import SwiftData
 import WebKit
 import BTCore
 import BTUI
+import BTPlayer
 
 /// 网站源（P1-16 webHome）：启用开关 + 名称 + 网页地址 + 删除（对齐用户截图形态），
 /// 侧边栏「网站」分区内嵌 WKWebView 浏览；持久化 cookie/localStorage 保留站点登录态。
@@ -148,40 +149,68 @@ struct AddWebSiteView: View {
 }
 
 /// 内嵌浏览：细工具条（刷新 / 浏览器打开）+ WKWebView（持久化数据store）
+/// + FongMi webhome 桥（WebHomeBridge：window.fm.* / native-resource 网关 / toast / 工具条显隐）
 struct WebBrowseView: View {
     let url: URL
     let title: String
     @State private var coordinator = Coordinator()
     @StateObject private var errorBox = WebLoadErrorBox()
+    @StateObject private var uiState = WebHomeUIState()
+    @Environment(\.openWindow) private var openWindow
+    @Query(filter: #Predicate<Channel> { $0.lastPlayedAt != nil },
+           sort: \Channel.lastPlayedAt, order: .reverse)
+    private var recentChannels: [Channel]
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Button {
-                    coordinator.reload()
-                } label: {
-                    Image(systemName: "arrow.clockwise")
+            if uiState.toolbarVisible {
+                HStack(spacing: 8) {
+                    Button {
+                        coordinator.reload()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .help("刷新")
+                    Button {
+                        NSWorkspace.shared.open(url)
+                    } label: {
+                        Image(systemName: "safari")
+                    }
+                    .help("在浏览器打开")
+                    Spacer()
+                    Text(title)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .help("刷新")
-                Button {
-                    NSWorkspace.shared.open(url)
-                } label: {
-                    Image(systemName: "safari")
-                }
-                .help("在浏览器打开")
-                Spacer()
-                Text(title)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                .buttonStyle(.plain)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.bar)
+                Divider()
             }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(.bar)
-
-            Divider()
-            WebViewContainer(url: url, coordinator: coordinator, errorBox: errorBox)
+            WebViewContainer(url: url, coordinator: coordinator, errorBox: errorBox,
+                             uiState: uiState, siteName: title, siteURL: url.absoluteString,
+                             historyProvider: historyItems) { playURL, playTitle, headers in
+                // 与直播/点播同一单实例播放窗口（坑集 #1）
+                PlayerWindowStore.shared.payload = BTPlayerPayload(
+                    url: playURL, title: playTitle, headers: headers)
+                openWindow(id: "player")
+            }
                 .overlay { errorOverlay }
+                .overlay { toastOverlay }
+        }
+    }
+
+    /// app.history：最近播放（FongMi History 列表形态的最小实现）
+    private func historyItems() -> [[String: Any]] {
+        recentChannels.prefix(50).map { channel in
+            [
+                "name": channel.name,
+                "url": channel.url,
+                "time": channel.lastPlayedAt.map {
+                    ISO8601DateFormatter().string(from: $0)
+                } ?? "",
+            ]
         }
     }
 
@@ -215,10 +244,42 @@ struct WebBrowseView: View {
         .allowsHitTesting(message != nil)
     }
 
+    /// ext.toast 轻提示（常驻浮层 opacity 模式，坑集 #4）
+    private var toastOverlay: some View {
+        VStack {
+            Spacer()
+            Text(uiState.toast ?? "")
+                .font(.callout)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(.ultraThinMaterial))
+                .padding(.bottom, 28)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .opacity(uiState.toast == nil ? 0 : 1)
+        .allowsHitTesting(false)
+    }
+
     @MainActor
     final class Coordinator: ObservableObject {
         var webView: WKWebView?
+        var bridge: WebHomeBridge?
         func reload() { webView?.reload() }
+    }
+}
+
+/// webhome UI 状态盒（toast / 工具条显隐；独立 ObservableObject，坑集 #4）
+@MainActor
+final class WebHomeUIState: ObservableObject {
+    @Published var toast: String?
+    @Published var toolbarVisible = true
+
+    func showToast(_ message: String) {
+        toast = message
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 2_600_000_000)
+            if self?.toast == message { self?.toast = nil }
+        }
     }
 }
 
@@ -232,6 +293,13 @@ struct WebViewContainer: NSViewRepresentable {
     let url: URL
     let coordinator: WebBrowseView.Coordinator
     let errorBox: WebLoadErrorBox
+    let uiState: WebHomeUIState
+    let siteName: String
+    let siteURL: String
+    let historyProvider: @MainActor () -> [[String: Any]]
+    let onPlay: @MainActor (String, String, [String: String]) -> Void
+
+    func makeCoordinator() -> WebBrowseView.Coordinator { coordinator }
 
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -245,6 +313,16 @@ struct WebViewContainer: NSViewRepresentable {
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
             + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
         coordinator.webView = webView
+
+        // FongMi webhome 桥：注入 webhome-sdk.js + fm 消息通道 + native-resource 网关
+        let bridge = WebHomeBridge(siteName: siteName, siteURL: siteURL)
+        bridge.onPlay = onPlay
+        bridge.onToast = { message in uiState.showToast(message) }
+        bridge.onToolbar = { visible in uiState.toolbarVisible = visible }
+        bridge.historyProvider = historyProvider
+        bridge.attach(to: webView)
+        coordinator.bridge = bridge
+
         let delegate = NavigationDelegate(errorBox: errorBox)
         webView.navigationDelegate = delegate
         webView.load(URLRequest(url: url))
@@ -253,6 +331,11 @@ struct WebViewContainer: NSViewRepresentable {
 
     func updateNSView(_ nsView: WKWebView, context: Context) {
         coordinator.webView = nsView
+    }
+
+    static func dismantleNSView(_ nsView: WKWebView, coordinator: WebBrowseView.Coordinator) {
+        coordinator.bridge?.detach()
+        coordinator.bridge = nil
     }
 
     final class NavigationDelegate: NSObject, WKNavigationDelegate {

@@ -68,6 +68,13 @@ struct RootView: View {
             }
         }
         .navigationTitle("BENTV")
+        // webhome 桥 app.openLive / app.openVod → 主窗口分区切换
+        .onReceive(NotificationCenter.default.publisher(for: .bentvWebHomeNavigate)) { note in
+            if let raw = note.userInfo?["section"] as? String,
+               let section = BentvSection(rawValue: raw) {
+                selection = section
+            }
+        }
         .task {
             SubscriptionRefreshScheduler.shared.start(context: context)
         }

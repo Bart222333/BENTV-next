@@ -17,7 +17,13 @@ let package = Package(
             dependencies: [
                 .product(name: "KSPlayer", package: "KSPlayer"),
                 .product(name: "KSPlayerUI", package: "KSPlayer"),
-            ]
+            ],
+            // Resources：内置中文字幕字体（Noto Sans CJK SC，参照 Arcane SubtitleFonts）
+            resources: [.copy("Resources")]
+        ),
+        .testTarget(
+            name: "BTPlayerTests",
+            dependencies: ["BTPlayer"]
         ),
     ]
 )
