@@ -5,11 +5,11 @@
       "name" : "BTCore",
       "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore",
       "projects" : [
-        "4ad87272364ba4cbf9dffa92ab5b5870e9af8b6ec3ffade5b5ece450d40805e9",
+        "3e20cc9f4e751e1859635cddc25a31341e8196365cbac78ce39fb0c38e577031",
         "934de1d71231cabe90cf660bedea3fb6a0480d9fca22855631f18623f427be7e"
       ]
     },
-    "signature" : "17a35969ab26adc17707493154d8065870644f2df07e9adad8c2ae391301319d",
+    "signature" : "e488db19052076701d340ea0b1a512864a1fa60e5371f1f9dffe537bab88228e",
     "type" : "workspace"
   },
   {
@@ -250,6 +250,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_3",
+                "name" : "Persistence/BTPaths.swift",
+                "path" : "Persistence/BTPaths.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_4",
                 "name" : "Persistence/ModelContainer.swift",
                 "path" : "Persistence/ModelContainer.swift",
                 "sourceTree" : "<group>",
@@ -257,9 +265,25 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_5",
                 "name" : "Services/SubscriptionService.swift",
                 "path" : "Services/SubscriptionService.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_6",
+                "name" : "Services/TvBoxConfigDTO.swift",
+                "path" : "Services/TvBoxConfigDTO.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_7",
+                "name" : "Services/TvBoxConfigDecrypt.swift",
+                "path" : "Services/TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -299,6 +323,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_3",
+                "name" : "Persistence/BTPaths.swift",
+                "path" : "Persistence/BTPaths.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_4",
                 "name" : "Persistence/ModelContainer.swift",
                 "path" : "Persistence/ModelContainer.swift",
                 "sourceTree" : "<group>",
@@ -306,9 +338,25 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_4",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_5",
                 "name" : "Services/SubscriptionService.swift",
                 "path" : "Services/SubscriptionService.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_6",
+                "name" : "Services/TvBoxConfigDTO.swift",
+                "path" : "Services/TvBoxConfigDTO.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_7",
+                "name" : "Services/TvBoxConfigDecrypt.swift",
+                "path" : "Services/TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -336,12 +384,12 @@
         "d33687782b12a84595e3df15a70212fb1785ecefb613311aa3a9b25351ffb89b",
         "feeaab33d81b3757944a8da2f77342ab8e4ae241a130f46cdaa182f749a143c9",
         "eae4f0912182694c17495358b64f0763fa12cab29919237a11acdc68132f5c90",
-        "9e982a3dd8bd6b4d240e926ef0826076af63d43a3fc7a1f43be1fde410000d43",
-        "03798b5df660e7518bf3aeb9f0f812e035a7219e327d491014e011c59e5676ed",
+        "59e9de0d8f064e263e40cd3a21f4ce469559032f15b790684ddfc1a34dfec88e",
+        "1c98bd8f20f47dbe707a7ce2f1e17b4e8693a813bdf8274afaa90c0ccd71759d",
         "ca12ada7be5c2f301062f13749bf196b48781d558dbda905a8a0dadbeb8a42d5"
       ]
     },
-    "signature" : "4ad87272364ba4cbf9dffa92ab5b5870e9af8b6ec3ffade5b5ece450d40805e9",
+    "signature" : "3e20cc9f4e751e1859635cddc25a31341e8196365cbac78ce39fb0c38e577031",
     "type" : "project"
   },
   {
@@ -953,6 +1001,33 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_5",
+              "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_6",
+              "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::6",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_7",
+              "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::7",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0",
@@ -979,7 +1054,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "9e982a3dd8bd6b4d240e926ef0826076af63d43a3fc7a1f43be1fde410000d43",
+    "signature" : "59e9de0d8f064e263e40cd3a21f4ce469559032f15b790684ddfc1a34dfec88e",
     "type" : "target"
   },
   {
@@ -1293,6 +1368,33 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_5",
+              "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_6",
+              "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::6",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_7",
+              "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::7",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0",
@@ -1318,7 +1420,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "03798b5df660e7518bf3aeb9f0f812e035a7219e327d491014e011c59e5676ed",
+    "signature" : "1c98bd8f20f47dbe707a7ce2f1e17b4e8693a813bdf8274afaa90c0ccd71759d",
     "type" : "target"
   },
   {

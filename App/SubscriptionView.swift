@@ -335,19 +335,28 @@ struct AddSubscriptionView: View {
                                                                     url: normalized, into: context)
                         onImported?("已导入为站源：到「点播」→ 站点菜单选择浏览")
                     } else {
-                        _ = try await SubscriptionService.addRemote(
+                        switch try await SubscriptionService.importRemoteSmart(
                             title: title, urlString: remoteURL,
                             username: username.isEmpty ? nil : username,
                             password: password.isEmpty ? nil : password,
-                            into: context)
-                        onImported?("已导入为订阅：到「直播」查看频道")
+                            into: context) {
+                        case .subscription:
+                            onImported?("已导入为订阅：到「直播」查看频道")
+                        case .tvBoxConfig:
+                            onImported?("已导入为站源（TVBox 配置）：到「点播」→ 站点菜单选择浏览")
+                        }
                     }
                 case .localFile:
                     if let filePath {
+                        let lower = filePath.lowercased()
                         if SubscriptionService.spiderFileKind(pathOrURL: filePath) {
                             _ = try SubscriptionService.addSpiderSource(title: title, path: filePath,
                                                                         url: nil, into: context)
                             onImported?("已导入为站源：到「点播」→ 站点菜单选择浏览")
+                        } else if lower.hasSuffix(".json") {
+                            _ = try SubscriptionService.importLocalConfigFile(
+                                title: title, path: filePath, into: context)
+                            onImported?("已导入为站源（TVBox 配置）：到「点播」→ 站点菜单选择浏览")
                         } else {
                             _ = try SubscriptionService.addFile(title: title, path: filePath, into: context)
                             onImported?("已导入为订阅：到「直播」查看频道")

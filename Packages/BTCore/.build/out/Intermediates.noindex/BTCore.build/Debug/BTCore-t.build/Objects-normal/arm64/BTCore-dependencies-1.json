@@ -102,6 +102,13 @@
     "moduleName" : "CFNetwork"
   },
   {
+    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/CommonCrypto\/module.modulemap",
+    "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTCore\/.build\/out\/SDKExplicitPrecompiledModules\/CommonCrypto-9UKZURARGZ6OFYKKPM5T61K3J.pcm",
+    "isBridgingHeaderDependency" : false,
+    "isFramework" : false,
+    "moduleName" : "CommonCrypto"
+  },
+  {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreFoundation.framework\/Modules\/module.modulemap",
     "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTCore\/.build\/out\/SDKExplicitPrecompiledModules\/CoreFoundation-30XH11KHYOYPR7FLLN2OYE7UF.pcm",
     "isBridgingHeaderDependency" : false,

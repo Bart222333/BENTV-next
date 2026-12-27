@@ -23,15 +23,43 @@ public enum SubscriptionService {
 
     // MARK: - 导入
 
-    /// 远端订阅（URL + 可选 Basic 认证 / 自定义头），下载→解析→入库
-    public static func addRemote(title: String, urlString: String,
-                                 username: String? = nil, password: String? = nil,
-                                 headers: [String: String] = [:],
-                                 into context: ModelContext) async throws -> Subscription {
+    /// URL 导入智能分流：密文解密 → TVBox 配置（sites）进站源；否则 m3u 解析进订阅
+    public enum RemoteImportOutcome {
+        case subscription(Subscription)
+        case tvBoxConfig(TvBoxConfig)
+    }
+
+    public static func importRemoteSmart(title: String, urlString: String,
+                                         username: String? = nil, password: String? = nil,
+                                         headers: [String: String] = [:],
+                                         into context: ModelContext) async throws -> RemoteImportOutcome {
         let normalized = normalizeAddress(urlString)
-        let result = try await downloadAndParse(urlString: normalized,
-                                                username: username, password: password,
-                                                headers: headers)
+        guard let url = URL(string: normalized) else { throw ServiceError.invalidAddress(normalized) }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 60
+        if let username, !username.isEmpty {
+            let token = "\(username):\(password ?? "")".data(using: .utf8)!.base64EncodedString()
+            request.setValue("Basic \(token)", forHTTPHeaderField: "Authorization")
+        }
+        for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw ServiceError.downloadFailed("HTTP \(http.statusCode)")
+        }
+
+        let decrypted = try TvBoxConfigDecrypt.decryptIfEncrypted(data)
+        // TVBox/FongMi 配置（含 sites 数组）→ 站源
+        if let object = try? JSONSerialization.jsonObject(with: decrypted) as? [String: Any],
+           object["sites"] is [Any] {
+            let config = try persistTvBoxConfig(decrypted, title: title, sourceURL: normalized,
+                                                into: context)
+            return .tvBoxConfig(config)
+        }
+        let text = String(data: decrypted, encoding: .utf8)
+            ?? String(data: decrypted, encoding: .isoLatin1)
+            ?? ""
+        let result = M3UParser.parse(text: text)
+        guard !result.channels.isEmpty else { throw ServiceError.emptyResult }
         let sub = Subscription()
         sub.title = title.isEmpty ? (normalized as NSString).lastPathComponent : title
         sub.kind = .remoteURL
@@ -43,7 +71,48 @@ public enum SubscriptionService {
         context.insert(sub)
         apply(result, to: sub, context: context)
         try context.save()
-        return sub
+        return .subscription(sub)
+    }
+
+    /// 本地 JSON/密文配置文件 → 站源（含 sites 校验）
+    @discardableResult
+    public static func importLocalConfigFile(title: String, path: String,
+                                             into context: ModelContext) throws -> TvBoxConfig {
+        let data = try TvBoxConfigDecrypt.decryptIfEncrypted(
+            Data(contentsOf: URL(fileURLWithPath: path))
+        )
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object["sites"] is [Any] else {
+            throw ServiceError.emptyResult
+        }
+        return try persistTvBoxConfig(data, title: title, sourceURL: nil, sourcePath: path,
+                                      into: context)
+    }
+
+    private static func persistTvBoxConfig(_ data: Data, title: String, sourceURL: String?,
+                                           sourcePath: String? = nil,
+                                           into context: ModelContext) throws -> TvBoxConfig {
+        let dto = try JSONDecoder().decode(TvBoxConfigDTO.self, from: data)
+        let config = TvBoxConfig()
+        config.title = title.isEmpty
+            ? ((sourceURL ?? sourcePath ?? "TVBox") as NSString).lastPathComponent
+            : title
+        config.sourceURL = sourceURL
+        config.sourcePath = sourcePath
+        context.insert(config)
+        for (index, dtoSite) in dto.sites.enumerated() {
+            let site = TvBoxSite()
+            site.key = dtoSite.key
+            site.name = dtoSite.name.isEmpty ? dtoSite.key : dtoSite.name
+            site.type = dtoSite.type ?? 3
+            site.api = dtoSite.api ?? ""
+            site.homePageURL = dtoSite.homePageURL
+            site.sortOrder = index
+            site.config = config
+            context.insert(site)
+        }
+        try context.save()
+        return config
     }
 
     /// 本地 m3u/txt 文件导入
