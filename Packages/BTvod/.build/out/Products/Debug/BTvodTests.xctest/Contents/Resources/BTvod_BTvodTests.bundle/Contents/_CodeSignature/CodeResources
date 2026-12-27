@@ -4,6 +4,10 @@
 <dict>
 	<key>files</key>
 	<dict>
+		<key>Resources/Fixtures/Pornhub_TuT.js</key>
+		<data>
+		Dr5CMnE4Vt5JOFw6ajCH0mZQ6lk=
+		</data>
 		<key>Resources/Fixtures/decrypted-config.json</key>
 		<data>
 		GGt/CoaTqUaZGkH0dLqtRdTUgl4=
@@ -12,13 +16,32 @@
 		<data>
 		90L4li2MczhP7JNIGYp4KhONe6E=
 		</data>
+		<key>Resources/Fixtures/hongguo_local_fixed.py</key>
+		<data>
+		Ud7fDQmmKrMaQ/sDFZwA8ARJnXk=
+		</data>
+		<key>Resources/Fixtures/pyspider_probe.py</key>
+		<data>
+		SkscdSPS+/bvQqPCDnUJewDvUqw=
+		</data>
 		<key>Resources/Fixtures/spider.js</key>
 		<data>
 		WFmpUdU+OS4xHdp57OK4khOMeVc=
 		</data>
+		<key>Resources/Fixtures/widget_probe.js</key>
+		<data>
+		D1Gj7iDs4TCaYun6lkIDqNB50qQ=
+		</data>
 	</dict>
 	<key>files2</key>
 	<dict>
+		<key>Resources/Fixtures/Pornhub_TuT.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			4+NXb4ZtU+dXpcgwOmDyUVk5ZUH18ahVQLaxKfQ9M7o=
+			</data>
+		</dict>
 		<key>Resources/Fixtures/decrypted-config.json</key>
 		<dict>
 			<key>hash2</key>
@@ -33,11 +56,32 @@
 			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
 			</data>
 		</dict>
+		<key>Resources/Fixtures/hongguo_local_fixed.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			SfVu1n2ETPjFd4hZjbp2+Nf0FUsMOG+u1/V1VT+mbTA=
+			</data>
+		</dict>
+		<key>Resources/Fixtures/pyspider_probe.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			kpcwmZ9aoN+GjhurzFHxZsxobok5fZYYTkQY+nRMcMw=
+			</data>
+		</dict>
 		<key>Resources/Fixtures/spider.js</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			7D9q6R7aVd87rcfsdusg3ELPnzq5ZeD8CqCLYhYMAB0=
+			</data>
+		</dict>
+		<key>Resources/Fixtures/widget_probe.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Rs2xBDntiHA9+EpVdHV69AFJG+Tw5QaIw3BRCCyczpQ=
 			</data>
 		</dict>
 	</dict>

@@ -5,11 +5,11 @@
       "name" : "BTvod",
       "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod",
       "projects" : [
-        "2e6a4df660c1c4cb18169e703a320701bd03e2cf8016291d589a2ea784594fcd",
-        "23e14fbc3baf1fb7952f26171c20fd1a3a5154660ce192e59bb489c4d5381651"
+        "a53d5328dbff6f2341e81d527c35089990b63d8c15e7e604d734b366130737ba",
+        "d7e6f4f60560f55fd01272c55893af28b591e876aa41d99d349116bb3cd64ae6"
       ]
     },
-    "signature" : "1f450fc01e18d804b91705d660ac15e3b4094371dc818adabd776f0cb767bff7",
+    "signature" : "57693fcaf2877668e7eb4bf0e871603eceac22077f031fa71756eae202fc956f",
     "type" : "workspace"
   },
   {
@@ -209,6 +209,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_1",
+                "name" : "SpiderCompatTests.swift",
+                "path" : "SpiderCompatTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_2",
                 "name" : "TvBoxApiClientTests.swift",
                 "path" : "TvBoxApiClientTests.swift",
                 "sourceTree" : "<group>",
@@ -216,7 +224,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_3",
                 "name" : "TvBoxConfigDecryptTests.swift",
                 "path" : "TvBoxConfigDecryptTests.swift",
                 "sourceTree" : "<group>",
@@ -246,10 +254,34 @@
             "type" : "file"
           },
           {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_5",
+            "name" : "$(CONFIGURATION_BUILD_DIR)/BTvod_BTvod.bundle",
+            "path" : "$(CONFIGURATION_BUILD_DIR)/BTvod_BTvod.bundle",
+            "sourceTree" : "<group>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_6",
+            "name" : "$(CONFIGURATION_BUILD_DIR)/BTvod_BTvod.bundle",
+            "path" : "$(CONFIGURATION_BUILD_DIR)/BTvod_BTvod.bundle",
+            "sourceTree" : "<group>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_7",
+            "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/Resources",
+            "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/Resources",
+            "sourceTree" : "<absolute>",
+            "type" : "file"
+          },
+          {
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_0",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_0",
                 "name" : "JsSpiderRuntime.swift",
                 "path" : "JsSpiderRuntime.swift",
                 "sourceTree" : "<group>",
@@ -257,7 +289,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_1",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_1",
                 "name" : "MaccmsModels.swift",
                 "path" : "MaccmsModels.swift",
                 "sourceTree" : "<group>",
@@ -265,7 +297,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_2",
+                "name" : "PythonSpiderRuntime.swift",
+                "path" : "PythonSpiderRuntime.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_3",
                 "name" : "TvBoxApiClient.swift",
                 "path" : "TvBoxApiClient.swift",
                 "sourceTree" : "<group>",
@@ -273,7 +313,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_3",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
                 "name" : "TvBoxConfigDTO.swift",
                 "path" : "TvBoxConfigDTO.swift",
                 "sourceTree" : "<group>",
@@ -281,14 +321,14 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_4",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
                 "name" : "TvBoxConfigDecrypt.swift",
                 "path" : "TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btvod::MAINGROUP::REF_5",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_8",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod",
             "sourceTree" : "<absolute>",
@@ -298,7 +338,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_0",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_0",
                 "name" : "JsSpiderRuntime.swift",
                 "path" : "JsSpiderRuntime.swift",
                 "sourceTree" : "<group>",
@@ -306,7 +346,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_1",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_1",
                 "name" : "MaccmsModels.swift",
                 "path" : "MaccmsModels.swift",
                 "sourceTree" : "<group>",
@@ -314,7 +354,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_2",
+                "name" : "PythonSpiderRuntime.swift",
+                "path" : "PythonSpiderRuntime.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_3",
                 "name" : "TvBoxApiClient.swift",
                 "path" : "TvBoxApiClient.swift",
                 "sourceTree" : "<group>",
@@ -322,7 +370,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_3",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_4",
                 "name" : "TvBoxConfigDTO.swift",
                 "path" : "TvBoxConfigDTO.swift",
                 "sourceTree" : "<group>",
@@ -330,14 +378,14 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_4",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_5",
                 "name" : "TvBoxConfigDecrypt.swift",
                 "path" : "TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btvod::MAINGROUP::REF_6",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_9",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod",
             "sourceTree" : "<absolute>",
@@ -347,7 +395,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_0",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_0",
                 "name" : "dtoa.c",
                 "path" : "dtoa.c",
                 "sourceTree" : "<group>",
@@ -355,7 +403,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_1",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_1",
                 "name" : "libregexp.c",
                 "path" : "libregexp.c",
                 "sourceTree" : "<group>",
@@ -363,7 +411,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_2",
                 "name" : "libunicode.c",
                 "path" : "libunicode.c",
                 "sourceTree" : "<group>",
@@ -371,7 +419,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_3",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_3",
                 "name" : "quickjs.c",
                 "path" : "quickjs.c",
                 "sourceTree" : "<group>",
@@ -379,7 +427,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_4",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_4",
                 "name" : "shim.c",
                 "path" : "shim.c",
                 "sourceTree" : "<group>",
@@ -387,7 +435,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_5",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_5",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-array-fromasync.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-array-fromasync.h",
                 "sourceTree" : "<absolute>",
@@ -395,7 +443,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_6",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_6",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip-keyed.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip-keyed.h",
                 "sourceTree" : "<absolute>",
@@ -403,7 +451,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_7",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_7",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip.h",
                 "sourceTree" : "<absolute>",
@@ -411,7 +459,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_8",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_8",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/cutils.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/cutils.h",
                 "sourceTree" : "<absolute>",
@@ -419,7 +467,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_9",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_9",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/dtoa.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/dtoa.h",
                 "sourceTree" : "<absolute>",
@@ -427,7 +475,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_10",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_10",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp-opcode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp-opcode.h",
                 "sourceTree" : "<absolute>",
@@ -435,7 +483,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_11",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_11",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp.h",
                 "sourceTree" : "<absolute>",
@@ -443,7 +491,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_12",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_12",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode-table.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode-table.h",
                 "sourceTree" : "<absolute>",
@@ -451,7 +499,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_13",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_13",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode.h",
                 "sourceTree" : "<absolute>",
@@ -459,7 +507,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_14",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_14",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/list.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/list.h",
                 "sourceTree" : "<absolute>",
@@ -467,7 +515,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_15",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_15",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-atom.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-atom.h",
                 "sourceTree" : "<absolute>",
@@ -475,7 +523,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_16",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_16",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-c-atomics.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-c-atomics.h",
                 "sourceTree" : "<absolute>",
@@ -483,7 +531,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_17",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_17",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-opcode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-opcode.h",
                 "sourceTree" : "<absolute>",
@@ -491,7 +539,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_18",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_18",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs.h",
                 "sourceTree" : "<absolute>",
@@ -499,14 +547,14 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_19",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_19",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/shim.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/shim.h",
                 "sourceTree" : "<absolute>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btvod::MAINGROUP::REF_7",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_10",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS",
             "sourceTree" : "<absolute>",
@@ -516,7 +564,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_0",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_0",
                 "name" : "dtoa.c",
                 "path" : "dtoa.c",
                 "sourceTree" : "<group>",
@@ -524,7 +572,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_1",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_1",
                 "name" : "libregexp.c",
                 "path" : "libregexp.c",
                 "sourceTree" : "<group>",
@@ -532,7 +580,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_2",
                 "name" : "libunicode.c",
                 "path" : "libunicode.c",
                 "sourceTree" : "<group>",
@@ -540,7 +588,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_3",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_3",
                 "name" : "quickjs.c",
                 "path" : "quickjs.c",
                 "sourceTree" : "<group>",
@@ -548,7 +596,7 @@
               },
               {
                 "fileType" : "sourcecode.c.c",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_4",
                 "name" : "shim.c",
                 "path" : "shim.c",
                 "sourceTree" : "<group>",
@@ -556,7 +604,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_5",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-array-fromasync.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-array-fromasync.h",
                 "sourceTree" : "<absolute>",
@@ -564,7 +612,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_6",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_6",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip-keyed.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip-keyed.h",
                 "sourceTree" : "<absolute>",
@@ -572,7 +620,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_7",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_7",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/builtin-iterator-zip.h",
                 "sourceTree" : "<absolute>",
@@ -580,7 +628,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_8",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_8",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/cutils.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/cutils.h",
                 "sourceTree" : "<absolute>",
@@ -588,7 +636,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_9",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_9",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/dtoa.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/dtoa.h",
                 "sourceTree" : "<absolute>",
@@ -596,7 +644,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_10",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_10",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp-opcode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp-opcode.h",
                 "sourceTree" : "<absolute>",
@@ -604,7 +652,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_11",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_11",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libregexp.h",
                 "sourceTree" : "<absolute>",
@@ -612,7 +660,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_12",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_12",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode-table.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode-table.h",
                 "sourceTree" : "<absolute>",
@@ -620,7 +668,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_13",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_13",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/libunicode.h",
                 "sourceTree" : "<absolute>",
@@ -628,7 +676,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_14",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_14",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/list.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/list.h",
                 "sourceTree" : "<absolute>",
@@ -636,7 +684,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_15",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_15",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-atom.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-atom.h",
                 "sourceTree" : "<absolute>",
@@ -644,7 +692,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_16",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_16",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-c-atomics.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-c-atomics.h",
                 "sourceTree" : "<absolute>",
@@ -652,7 +700,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_17",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_17",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-opcode.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs-opcode.h",
                 "sourceTree" : "<absolute>",
@@ -660,7 +708,7 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_18",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_18",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/quickjs.h",
                 "sourceTree" : "<absolute>",
@@ -668,14 +716,14 @@
               },
               {
                 "fileType" : "file",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_19",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_19",
                 "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/shim.h",
                 "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS/shim.h",
                 "sourceTree" : "<absolute>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btvod::MAINGROUP::REF_8",
+            "guid" : "PACKAGE:btvod::MAINGROUP::REF_11",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/CQuickJS",
             "sourceTree" : "<absolute>",
@@ -694,19 +742,20 @@
       "projectIsPackage" : "true",
       "projectName" : "BTvod",
       "targets" : [
-        "4016108189ffad61a63fc5a0756f0e9edfdcd357ed49372bbb06b3ccd0142442",
+        "183ef99e6026a97e6a9fad6ec92cdd2a2fbae455641fee2c86664950059f6ae5",
         "884857da9d2a26d87435598c24550939d925617db35c9258485037c7f5ae944a",
         "ab6139f1a2b251fe379b1be833f4bd5d3b2906f092a8426ff4578f38f41100ec",
-        "f6363d4d2ad1d1031ff624abe545b6ca05ed8d72c1a10cc86015f49e611fe86e",
-        "799e741f05d3a6ca6848ecd3e435c0c14257dbd55cde50b8c13a4f617efaa339",
-        "7e3fb1a50e95a1281edaca8cfba0427ada69fc3bbe8f010d2a2a852c079d016c",
-        "c17185aed924bc7f19afa1b4a669387268f406c60744e3705fc615bc813ef8e2",
-        "c9eab0ab3eb36019b01f6f1ef257aeb7595165f71666adaad5871ca73abf3a0b",
-        "9a58cb2b2f756bd0b62640ec5484eb86b6e36c5f613c20a5d1916ed871730847",
+        "cfe69ecf54091ae87c327928fc4eba5389456032d8a34fa1971c219ce249562b",
+        "c20224a5de7c06e573191363452c1b710a400a5fafaeda391fe332d7187f59e2",
+        "4b2c77d31b60c7bb631b786d538390858853465892575e3d49e6a0c27c0b52aa",
+        "24e614f9aeb511517b6994e3d8dd3703ab7e9dc7cd9feba79714107a0840f977",
+        "d55e2382d7e5af34b22725e82ee323b60206769757b64216ce5c6a5a96d78986",
+        "35f7af248cf99e48a920e8699ddffdab8c31c4b6d86b86651c7dc9ad79cf139f",
+        "28356e903056a9608f9f1f3123c402066672dd3550169ac52526940fe505e376",
         "bbdfa695776c4fa1b30fc7952cc2dc8fa9c29dad1285be35f256f28e8a43e993"
       ]
     },
-    "signature" : "2e6a4df660c1c4cb18169e703a320701bd03e2cf8016291d589a2ea784594fcd",
+    "signature" : "a53d5328dbff6f2341e81d527c35089990b63d8c15e7e604d734b366130737ba",
     "type" : "project"
   },
   {
@@ -913,6 +962,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-PRODUCT:btvod_BTvodTests.BTvodTests::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:btvod_BTvodTests.BTvodTests::BUILDPHASE_0",
@@ -990,7 +1048,7 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "4016108189ffad61a63fc5a0756f0e9edfdcd357ed49372bbb06b3ccd0142442",
+    "signature" : "183ef99e6026a97e6a9fad6ec92cdd2a2fbae455641fee2c86664950059f6ae5",
     "type" : "target"
   },
   {
@@ -1288,6 +1346,12 @@
           ]
         },
         {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:CQuickJS",
           "platformFilters" : [
 
@@ -1305,7 +1369,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "f6363d4d2ad1d1031ff624abe545b6ca05ed8d72c1a10cc86015f49e611fe86e",
+    "signature" : "cfe69ecf54091ae87c327928fc4eba5389456032d8a34fa1971c219ce249562b",
     "type" : "target"
   },
   {
@@ -1314,11 +1378,15 @@
       "buildConfigurations" : [
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTvod {\nheader \"BTvod-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTvod.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTvod_BTvod",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod",
             "PRODUCT_MODULE_NAME" : "BTvod",
@@ -1329,7 +1397,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
               "PACKAGE-PRODUCT:btvod_BTvod.BTvod"
@@ -1350,6 +1418,10 @@
           "guid" : "PACKAGE-TARGET:BTvod::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTvod_BTvod"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -1370,11 +1442,15 @@
         },
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTvod {\nheader \"BTvod-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTvod.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTvod_BTvod",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod",
             "PRODUCT_MODULE_NAME" : "BTvod",
@@ -1385,7 +1461,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
               "PACKAGE-PRODUCT:btvod_BTvod.BTvod"
@@ -1406,6 +1482,10 @@
           "guid" : "PACKAGE-TARGET:BTvod::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTvod_BTvod"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -1429,7 +1509,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_0",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_0",
               "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -1438,7 +1518,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_1",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_1",
               "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -1447,7 +1527,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_2",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_2",
               "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -1456,7 +1536,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_3",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_3",
               "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -1465,8 +1545,17 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_5::REF_4",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
               "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
+              "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::5",
               "platformFilters" : [
 
               ],
@@ -1485,6 +1574,12 @@
       ],
       "dependencies" : [
         {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:CQuickJS",
           "platformFilters" : [
 
@@ -1502,7 +1597,98 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "7e3fb1a50e95a1281edaca8cfba0427ada69fc3bbe8f010d2a2a852c079d016c",
+    "signature" : "4b2c77d31b60c7bb631b786d538390858853465892575e3d49e6a0c27c0b52aa",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod.resources",
+            "PRODUCT_MODULE_NAME" : "BTvod_BTvod",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTvod_BTvod",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTvod::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod.resources",
+            "PRODUCT_MODULE_NAME" : "BTvod_BTvod",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTvod_BTvod",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTvod::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7",
+              "guid" : "PACKAGE-RESOURCE:BTvod::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false",
+              "resourceRule" : "copy"
+            }
+          ],
+          "guid" : "PACKAGE-RESOURCE:BTvod::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.resources"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+
+      ],
+      "guid" : "PACKAGE-RESOURCE:BTvod",
+      "name" : "BTvod_BTvod",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-RESOURCE:BTvod",
+        "name" : "BTvod_BTvod",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "com.apple.product-type.bundle",
+      "type" : "standard"
+    },
+    "signature" : "24e614f9aeb511517b6994e3d8dd3703ab7e9dc7cd9feba79714107a0840f977",
     "type" : "target"
   },
   {
@@ -1632,7 +1818,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_0",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_0",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -1641,7 +1827,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_1",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_1",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -1650,7 +1836,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_2",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_2",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -1659,7 +1845,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_3",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_3",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -1668,7 +1854,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_4",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_4",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_0::4",
               "platformFilters" : [
 
@@ -1683,7 +1869,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_5",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_5",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::0",
               "platformFilters" : [
 
@@ -1692,7 +1878,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_6",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_6",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::1",
               "platformFilters" : [
 
@@ -1701,7 +1887,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_7",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_7",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::2",
               "platformFilters" : [
 
@@ -1710,7 +1896,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_8",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_8",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::3",
               "platformFilters" : [
 
@@ -1719,7 +1905,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_9",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_9",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::4",
               "platformFilters" : [
 
@@ -1728,7 +1914,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_10",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_10",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::5",
               "platformFilters" : [
 
@@ -1737,7 +1923,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_11",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_11",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::6",
               "platformFilters" : [
 
@@ -1746,7 +1932,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_12",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_12",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::7",
               "platformFilters" : [
 
@@ -1755,7 +1941,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_13",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_13",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::8",
               "platformFilters" : [
 
@@ -1764,7 +1950,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_14",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_14",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::9",
               "platformFilters" : [
 
@@ -1773,7 +1959,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_15",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_15",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::10",
               "platformFilters" : [
 
@@ -1782,7 +1968,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_16",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_16",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::11",
               "platformFilters" : [
 
@@ -1791,7 +1977,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_17",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_17",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::12",
               "platformFilters" : [
 
@@ -1800,7 +1986,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_18",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_18",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::13",
               "platformFilters" : [
 
@@ -1809,7 +1995,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_7::REF_19",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_10::REF_19",
               "guid" : "PACKAGE-TARGET:CQuickJS::BUILDPHASE_1::14",
               "platformFilters" : [
 
@@ -1841,7 +2027,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "c9eab0ab3eb36019b01f6f1ef257aeb7595165f71666adaad5871ca73abf3a0b",
+    "signature" : "35f7af248cf99e48a920e8699ddffdab8c31c4b6d86b86651c7dc9ad79cf139f",
     "type" : "target"
   },
   {
@@ -1974,9 +2160,24 @@
         },
         {
           "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6",
+              "guid" : "PACKAGE-PRODUCT:btvod_BTvod.BTvod-B49B7A2B664-dynamic::BUILDPHASE_1::0",
+              "platformFilters" : [
 
+              ],
+              "removeHeadersOnCopy" : "false"
+            }
           ],
           "guid" : "PACKAGE-PRODUCT:btvod_BTvod.BTvod-B49B7A2B664-dynamic::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.resources"
+        },
+        {
+          "buildFiles" : [
+
+          ],
+          "guid" : "PACKAGE-PRODUCT:btvod_BTvod.BTvod-B49B7A2B664-dynamic::BUILDPHASE_2",
           "type" : "com.apple.buildphase.sources"
         }
       ],
@@ -1989,6 +2190,12 @@
       "dependencies" : [
         {
           "guid" : "PACKAGE-TARGET:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
           "platformFilters" : [
 
           ]
@@ -2010,7 +2217,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "799e741f05d3a6ca6848ecd3e435c0c14257dbd55cde50b8c13a4f617efaa339",
+    "signature" : "c20224a5de7c06e573191363452c1b710a400a5fafaeda391fe332d7187f59e2",
     "type" : "target"
   },
   {
@@ -2019,12 +2226,17 @@
       "buildConfigurations" : [
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "YES",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTvod {\nheader \"BTvod-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTvod.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTvod_BTvod",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod",
             "PRODUCT_MODULE_NAME" : "BTvod",
@@ -2034,7 +2246,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -2051,6 +2263,10 @@
           "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTvod_BTvod"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -2071,12 +2287,17 @@
         },
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "YES",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTvod {\nheader \"BTvod-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTvod.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTvod_BTvod",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btvod.BTvod",
             "PRODUCT_MODULE_NAME" : "BTvod",
@@ -2086,7 +2307,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -2103,6 +2324,10 @@
           "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTvod_BTvod"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -2126,7 +2351,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_0",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_0",
               "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -2135,7 +2360,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_1",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_1",
               "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -2144,7 +2369,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_2",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_2",
               "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -2153,7 +2378,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_3",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_3",
               "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -2162,8 +2387,17 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_6::REF_4",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_4",
               "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_5",
+              "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::5",
               "platformFilters" : [
 
               ],
@@ -2195,6 +2429,12 @@
       ],
       "dependencies" : [
         {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:CQuickJS",
           "platformFilters" : [
 
@@ -2211,7 +2451,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "c17185aed924bc7f19afa1b4a669387268f406c60744e3705fc615bc813ef8e2",
+    "signature" : "d55e2382d7e5af34b22725e82ee323b60206769757b64216ce5c6a5a96d78986",
     "type" : "target"
   },
   {
@@ -2339,7 +2579,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_0",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_0",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -2348,7 +2588,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_1",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_1",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -2357,7 +2597,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_2",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_2",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -2366,7 +2606,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_3",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_3",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -2375,7 +2615,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_4",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_0::4",
               "platformFilters" : [
 
@@ -2390,7 +2630,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_5",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::0",
               "platformFilters" : [
 
@@ -2399,7 +2639,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_6",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_6",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::1",
               "platformFilters" : [
 
@@ -2408,7 +2648,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_7",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_7",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::2",
               "platformFilters" : [
 
@@ -2417,7 +2657,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_8",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_8",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::3",
               "platformFilters" : [
 
@@ -2426,7 +2666,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_9",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_9",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::4",
               "platformFilters" : [
 
@@ -2435,7 +2675,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_10",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_10",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::5",
               "platformFilters" : [
 
@@ -2444,7 +2684,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_11",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_11",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::6",
               "platformFilters" : [
 
@@ -2453,7 +2693,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_12",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_12",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::7",
               "platformFilters" : [
 
@@ -2462,7 +2702,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_13",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_13",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::8",
               "platformFilters" : [
 
@@ -2471,7 +2711,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_14",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_14",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::9",
               "platformFilters" : [
 
@@ -2480,7 +2720,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_15",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_15",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::10",
               "platformFilters" : [
 
@@ -2489,7 +2729,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_16",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_16",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::11",
               "platformFilters" : [
 
@@ -2498,7 +2738,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_17",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_17",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::12",
               "platformFilters" : [
 
@@ -2507,7 +2747,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_18",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_18",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::13",
               "platformFilters" : [
 
@@ -2516,7 +2756,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_19",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_11::REF_19",
               "guid" : "PACKAGE-TARGET:CQuickJS--6AE114B65207E71B-dynamic::BUILDPHASE_1::14",
               "platformFilters" : [
 
@@ -2547,7 +2787,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "9a58cb2b2f756bd0b62640ec5484eb86b6e36c5f613c20a5d1916ed871730847",
+    "signature" : "28356e903056a9608f9f1f3123c402066672dd3550169ac52526940fe505e376",
     "type" : "target"
   },
   {
@@ -2608,11 +2848,11 @@
       "projectIsPackage" : "true",
       "projectName" : "Aggregate",
       "targets" : [
-        "d3e7425d565d5a42f0b889e9f941ea65c331ef3274133f16f94d613d38785c72",
-        "4b7ab75a0a5a89fb47fcabd29b2107f9a4bf01e82d4790dd4eac4d46b12ac93c"
+        "10f15bf7329ad15a311d6f5a48951e315c076cee4350ddc43f422d58e81f9999",
+        "1dff8255c0c2566a8fd5e0f7e716d19c661462a5dfcfa54ef514a79968274f13"
       ]
     },
-    "signature" : "23e14fbc3baf1fb7952f26171c20fd1a3a5154660ce192e59bb489c4d5381651",
+    "signature" : "d7e6f4f60560f55fd01272c55893af28b591e876aa41d99d349116bb3cd64ae6",
     "type" : "project"
   },
   {
@@ -2684,6 +2924,12 @@
           ]
         },
         {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:CQuickJS",
           "platformFilters" : [
 
@@ -2694,7 +2940,7 @@
       "name" : "AllIncludingTests",
       "type" : "aggregate"
     },
-    "signature" : "d3e7425d565d5a42f0b889e9f941ea65c331ef3274133f16f94d613d38785c72",
+    "signature" : "10f15bf7329ad15a311d6f5a48951e315c076cee4350ddc43f422d58e81f9999",
     "type" : "target"
   },
   {
@@ -2754,6 +3000,12 @@
           ]
         },
         {
+          "guid" : "PACKAGE-RESOURCE:BTvod",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:CQuickJS",
           "platformFilters" : [
 
@@ -2764,7 +3016,7 @@
       "name" : "AllExcludingTests",
       "type" : "aggregate"
     },
-    "signature" : "4b7ab75a0a5a89fb47fcabd29b2107f9a4bf01e82d4790dd4eac4d46b12ac93c",
+    "signature" : "1dff8255c0c2566a8fd5e0f7e716d19c661462a5dfcfa54ef514a79968274f13",
     "type" : "target"
   }
 ]

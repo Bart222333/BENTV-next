@@ -25,20 +25,31 @@ struct VodView: View {
     @State private var playing: PlayTarget?
     @State private var showManage = false
     @State private var jsRuntime: JsSpiderRuntime?
+    @State private var pythonRuntime: PythonSpiderRuntime?
+    @State private var widgetMode = false
 
     private var enabledSites: [TvBoxSite] {
         configs.filter(\.enabled)
             .flatMap(\.sites)
-            .filter { $0.enabled && ($0.type == 1 || $0.type == 2 || isJsUrl($0.api)) }
+            .filter { $0.enabled && ($0.type == 1 || $0.type == 2 || isJsUrl($0.api) || isPyUrl($0.api)) }
     }
 
     private func isJsUrl(_ api: String) -> Bool {
         api.lowercased().hasSuffix(".js")
     }
 
+    private func isPyUrl(_ api: String) -> Bool {
+        api.lowercased().hasSuffix(".py")
+    }
+
     private func isJsSite(_ candidate: TvBoxSite?) -> Bool {
         guard let candidate else { return false }
         return candidate.type == 3 && isJsUrl(candidate.api)
+    }
+
+    private func isPySite(_ candidate: TvBoxSite?) -> Bool {
+        guard let candidate else { return false }
+        return candidate.type == 3 && isPyUrl(candidate.api)
     }
 
     private var refreshKey: String {
@@ -205,9 +216,50 @@ struct VodView: View {
         categories = []
         response = nil
         jsRuntime = nil
+        pythonRuntime = nil
+        widgetMode = false
         error = nil
         if isJsSite(candidate) {
             Task { await setupJsSpider(candidate) }
+        } else if isPySite(candidate) {
+            Task { await setupPySpider(candidate) }
+        }
+    }
+
+    private func setupPySpider(_ candidate: TvBoxSite) async {
+        loading = true
+        error = nil
+        defer { loading = false }
+        do {
+            let scriptPath: String
+            if candidate.api.contains("://") {
+                let (data, _) = try await URLSession.shared.data(from: URL(string: candidate.api)!)
+                let dest = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("bentv-spider-\(abs(candidate.api.hashValue)).py")
+                try data.write(to: dest)
+                scriptPath = dest.path
+            } else {
+                scriptPath = candidate.api
+            }
+            let runtime = try PythonSpiderRuntime(scriptPath: scriptPath)
+            pythonRuntime = runtime
+            _ = try? runtime.call("init", arguments: ["{}"])
+            let home = try runtime.call("homeContent", arguments: ["{}"])
+            response = try JSONDecoder().decode(MaccmsListResponse.self, from: Data(home.utf8))
+            categories = classCategories(from: home)
+        } catch {
+            self.error = String(describing: error)
+        }
+    }
+
+    /// homeContent/categoryContent 的 class 数组 → 分类菜单（type_id 容错 Int/String）
+    private func classCategories(from json: String) -> [(id: String, name: String)] {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+              let classArray = object["class"] as? [[String: Any]] else { return [] }
+        return classArray.compactMap { item in
+            let id = (item["type_id"] as? String) ?? (item["type_id"] as? Int).map(String.init)
+            guard let id, let name = item["type_name"] as? String else { return nil }
+            return (id: id, name: name)
         }
     }
 
@@ -225,6 +277,22 @@ struct VodView: View {
             let runtime = try JsSpiderRuntime(source: source)
             jsRuntime = runtime
             _ = try? runtime.call("init", arguments: [candidate.ext ?? "{}"])
+
+            // Widget 协议（WebHomeTV 方言）：分类来自 WidgetMetadata.modules
+            if source.contains("WidgetMetadata") {
+                widgetMode = true
+                let metadataJSON = try runtime.callGlobal("__widgetMetadataJSON")
+                if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any],
+                   let modules = metadata["modules"] as? [[String: Any]] {
+                    categories = modules.compactMap { module in
+                        guard let id = module["id"] as? String,
+                              let name = module["title"] as? String else { return nil }
+                        return (id: id, name: name)
+                    }
+                }
+                return
+            }
+            widgetMode = false
             let homeJSON = try runtime.call("home")
             if let home = try JSONSerialization.jsonObject(with: Data(homeJSON.utf8)) as? [String: Any],
                let classArray = home["class"] as? [[String: Any]] {
@@ -241,12 +309,37 @@ struct VodView: View {
 
     private func load() async {
         guard let site else { return }
-        if isJsSite(site), jsRuntime == nil { return }  // 等 setupJsSpider
+        if isJsSite(site), jsRuntime == nil, !widgetMode { return }  // 等 setupJsSpider
+        if isPySite(site), pythonRuntime == nil { return }
         loading = true
         error = nil
         defer { loading = false }
         do {
-            if isJsSite(site), let runtime = jsRuntime {
+            if isPySite(site), let runtime = pythonRuntime {
+                let json: String
+                if !keyword.isEmpty {
+                    json = try runtime.call("searchContent", arguments: [keyword, "", String(page)])
+                } else if let tid, !tid.isEmpty {
+                    json = try runtime.call("categoryContent",
+                                            arguments: [tid, String(page), "", "{}"])
+                } else {
+                    json = try runtime.call("homeContent", arguments: ["{}"])
+                }
+                response = try JSONDecoder().decode(MaccmsListResponse.self, from: Data(json.utf8))
+                if categories.isEmpty && keyword.isEmpty && tid == nil {
+                    categories = classCategories(from: json)
+                }
+            } else if widgetMode, let runtime = jsRuntime {
+                let metadataJSON = try runtime.callGlobal("__widgetMetadataJSON")
+                let functionName = widgetFunctionName(metadataJSON: metadataJSON,
+                                                      moduleId: tid, keyword: keyword)
+                var params: [String: Any] = ["page": page]
+                if !keyword.isEmpty { params["keyword"] = keyword }
+                let paramJSON = String(data: try JSONSerialization.data(withJSONObject: params),
+                                       encoding: .utf8) ?? "{}"
+                let json = try runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
+                response = mapWidgetItems(json)
+            } else if isJsSite(site), let runtime = jsRuntime {
                 let json: String
                 if !keyword.isEmpty {
                     json = try runtime.call("search", arguments: [keyword, ""])
@@ -277,7 +370,16 @@ struct VodView: View {
         guard let site else { return }
         do {
             let detailResponse: MaccmsDetailResponse
-            if isJsSite(site), let runtime = jsRuntime {
+            if isPySite(site), let runtime = pythonRuntime {
+                let json = try runtime.call("detailContent", arguments: [id.raw])
+                detailResponse = try JSONDecoder().decode(
+                    MaccmsDetailResponse.self, from: Data(json.utf8)
+                )
+            } else if widgetMode, let runtime = jsRuntime {
+                let json = try runtime.callAsyncGlobal("loadDetail", arguments: [id.raw])
+                guard let adapted = widgetDetailJSON(json, id: id.raw) else { return }
+                detailResponse = adapted
+            } else if isJsSite(site), let runtime = jsRuntime {
                 let json = try runtime.call("detail", arguments: [id.raw])
                 detailResponse = try JSONDecoder().decode(
                     MaccmsDetailResponse.self, from: Data(json.utf8)
@@ -293,17 +395,100 @@ struct VodView: View {
         }
     }
 
-    /// 剧集播放：JS spider 站先过 play() 变换（解析/换头），maccms 站直链
+    /// 剧集播放：JS spider 过 play()、Widget 过 loadResource()、Python 过 playerContent()
     private func playEpisode(model: VodDetailModel, episode: VodEpisode) async {
         var url = episode.url
-        if isJsSite(site), let runtime = jsRuntime,
-           let json = try? runtime.call("play", arguments: [model.id, episode.url, ""]),
-           let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
-           let played = object["url"] as? String, !played.isEmpty {
+        if let runtime = pythonRuntime, isPySite(site) {
+            if let json = try? runtime.call("playerContent",
+                                            arguments: [episode.sourceName, episode.url, "{}"]),
+               let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+               let played = object["url"] as? String, !played.isEmpty {
+                url = played
+            }
+        } else if widgetMode, let runtime = jsRuntime {
+            let params = ["id": model.id, "link": model.id, "title": model.name]
+            if let paramJSON = try? JSONSerialization.data(withJSONObject: params),
+               let paramText = String(data: paramJSON, encoding: .utf8),
+               let json = try? runtime.callAsyncGlobal("loadResource", arguments: [paramText]),
+               let sources = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]],
+               let played = sources.first?["url"] as? String, !played.isEmpty {
+                url = played
+            }
+        } else if isJsSite(site), let runtime = jsRuntime,
+                  let json = try? runtime.call("play", arguments: [model.id, episode.url, ""]),
+                  let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+                  let played = object["url"] as? String, !played.isEmpty {
             url = played
         }
         playing = PlayTarget(channel: nil, url: url,
                              title: "\(model.name) · \(episode.episodeName)")
+    }
+
+    // MARK: - Widget 协议适配
+
+    private func widgetFunctionName(metadataJSON: String, moduleId: String?,
+                                    keyword: String) -> String {
+        guard let metadata = try? JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any] else {
+            return "loadHot"
+        }
+        if !keyword.isEmpty,
+           let search = metadata["search"] as? [String: Any],
+           let functionName = search["functionName"] as? String {
+            return functionName
+        }
+        let modules = (metadata["modules"] as? [[String: Any]]) ?? []
+        if let moduleId,
+           let module = modules.first(where: { $0["id"] as? String == moduleId }),
+           let functionName = module["functionName"] as? String {
+            return functionName
+        }
+        return (modules.first?["functionName"] as? String) ?? "loadHot"
+    }
+
+    /// Widget 列表项（id/title/coverUrl/link…）→ maccms Item 形状
+    private func mapWidgetItems(_ json: String) -> MaccmsListResponse? {
+        guard let array = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]] else {
+            return nil
+        }
+        let mapped = array.map { item -> [String: Any] in
+            var entry: [String: Any] = [:]
+            entry["vod_id"] = (item["id"] as? String) ?? (item["id"] as? Int).map(String.init) ?? ""
+            entry["vod_name"] = item["title"] as? String ?? ""
+            entry["vod_pic"] = item["coverUrl"] as? String ?? ""
+            entry["vod_remarks"] = item["durationText"] as? String ?? ""
+            return entry
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: ["list": mapped]) else {
+            return nil
+        }
+        return try? JSONDecoder().decode(MaccmsListResponse.self, from: data)
+    }
+
+    /// Widget loadDetail 对象 → MaccmsDetailResponse 形状
+    private func widgetDetailJSON(_ json: String, id: String) -> MaccmsDetailResponse? {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else {
+            return nil
+        }
+        var playURL = ""
+        if let videoURL = object["videoUrl"] as? String, !videoURL.isEmpty {
+            playURL = "HD$" + videoURL
+        } else if let streams = object["streams"] as? [[String: Any]] {
+            playURL = streams.map { stream in
+                let name = stream["name"] as? String ?? "线路"
+                let streamURL = stream["url"] as? String ?? ""
+                return name + "$" + streamURL
+            }.joined(separator: "#")
+        }
+        let mapped: [String: Any] = ["list": [[
+            "vod_id": id,
+            "vod_name": object["title"] as? String ?? "",
+            "vod_content": object["description"] as? String ?? "",
+            "vod_play_from": "线路",
+            "vod_play_url": playURL,
+            "vod_pic": object["coverUrl"] as? String ?? "",
+        ]]]
+        guard let data = try? JSONSerialization.data(withJSONObject: mapped) else { return nil }
+        return try? JSONDecoder().decode(MaccmsDetailResponse.self, from: data)
     }
 }
 

@@ -8,6 +8,7 @@ bool cj_is_exception(JSValue v) { return JS_IsException(v); }
 bool cj_is_object(JSValue v) { return JS_IsObject(v); }
 bool cj_is_string(JSValue v) { return JS_IsString(v); }
 bool cj_is_undefined(JSValue v) { return JS_IsUndefined(v); }
+bool cj_is_true(JSContext *ctx, JSValue v) { return JS_ToBool(ctx, v) == 1; }
 
 JSValue cj_undefined(void) { return JS_UNDEFINED; }
 
@@ -74,6 +75,17 @@ JSValue cj_call(JSContext *ctx, JSValue func, JSValue thisv, int argc, JSValue *
     return JS_Call(ctx, func, thisv, argc, argv);
 }
 JSValue cj_get_global(JSContext *ctx) { return JS_GetGlobalObject(ctx); }
+
+/// 泵送微任务/待处理作业（async 函数 Promise 结算所需），上限防死循环
+int cj_pump_jobs(JSRuntime *rt, JSContext *ctx) {
+    JSContext *current = ctx;
+    int count = 0;
+    while (JS_ExecutePendingJob(rt, &current) > 0) {
+        count += 1;
+        if (count > 100000) break;
+    }
+    return count;
+}
 
 JSValue cj_new_c_function_data(JSContext *ctx, JSCFunctionData *func, int length,
                                int magic, int data_len, JSValue *data) {

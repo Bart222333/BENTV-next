@@ -11,6 +11,7 @@ bool cj_is_exception(JSValue v);
 bool cj_is_object(JSValue v);
 bool cj_is_string(JSValue v);
 bool cj_is_undefined(JSValue v);
+bool cj_is_true(JSContext *ctx, JSValue v);
 JSValue cj_undefined(void);
 
 const char *cj_to_c_string(JSContext *ctx, JSValue v);
@@ -32,6 +33,7 @@ JSValue cj_call(JSContext *ctx, JSValue func, JSValue thisv, int argc, JSValue *
 JSValue cj_get_global(JSContext *ctx);
 JSValue cj_new_c_function_data(JSContext *ctx, JSCFunctionData *func, int length,
                                int magic, int data_len, JSValue *data);
+int cj_pump_jobs(JSRuntime *rt, JSContext *ctx);
 void cj_free_value(JSContext *ctx, JSValue v);
 
 typedef JSValue (*CJImplFunc)(JSContext *, JSValue, int, JSValue *, int, JSValue *);

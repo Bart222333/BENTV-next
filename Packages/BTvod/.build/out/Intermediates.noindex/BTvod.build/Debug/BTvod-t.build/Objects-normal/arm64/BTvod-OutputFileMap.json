@@ -6,6 +6,16 @@
     "pch" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/BTvod-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/BTvod-primary.swiftdeps"
   },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/DerivedSources/resource_bundle_accessor.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/resource_bundle_accessor~partial.swiftmodule"
+  },
   "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/JsSpiderRuntime.swift" : {
     "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/JsSpiderRuntime.swiftconstvalues",
     "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/JsSpiderRuntime.d",
@@ -25,6 +35,16 @@
     "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/MaccmsModels.o",
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/MaccmsModels.swiftdeps",
     "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/MaccmsModels~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/PythonSpiderRuntime.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.dia",
+    "index-unit-output-path" : "/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/PythonSpiderRuntime~partial.swiftmodule"
   },
   "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/Sources/BTvod/TvBoxApiClient.swift" : {
     "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod/.build/out/Intermediates.noindex/BTvod.build/Debug/BTvod-t.build/Objects-normal/arm64/TvBoxApiClient.swiftconstvalues",

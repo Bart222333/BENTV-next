@@ -4,9 +4,45 @@
 <dict>
 	<key>files</key>
 	<dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Info.plist</key>
+		<data>
+		Q4ZaMTch0fhSg8ogjduT6h1sT+0=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/PyHost/base/spider.py</key>
+		<data>
+		nrEh/OhS+Mwabzrdulp2AzR06k8=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/PyHost/host.py</key>
+		<data>
+		afZYrfDIEbMwN0ONyZcn8bLKcJI=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/WidgetCompat.js</key>
+		<data>
+		It8ChjMMuFcrT17Sr5t5xx3fuc8=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeDirectory</key>
+		<data>
+		Jeg+1JqctjKgjTfy8r0pZUSP5V4=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeRequirements</key>
+		<data>
+		OnX22wWFKRSOFN1+obRynMCeyXM=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeResources</key>
+		<data>
+		cz4639zcVEQVDuYGN+nZdXN3pak=
+		</data>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeSignature</key>
+		<data>
+		2jmj7l5rSw0yVb/vlWAYkK/YBwk=
+		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Info.plist</key>
 		<data>
 		OLA7OZIr9Pt74ivgVn6bHO+mugE=
+		</data>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/Pornhub_TuT.js</key>
+		<data>
+		Dr5CMnE4Vt5JOFw6ajCH0mZQ6lk=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/decrypted-config.json</key>
 		<data>
@@ -16,13 +52,25 @@
 		<data>
 		90L4li2MczhP7JNIGYp4KhONe6E=
 		</data>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/hongguo_local_fixed.py</key>
+		<data>
+		Ud7fDQmmKrMaQ/sDFZwA8ARJnXk=
+		</data>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/pyspider_probe.py</key>
+		<data>
+		SkscdSPS+/bvQqPCDnUJewDvUqw=
+		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/spider.js</key>
 		<data>
 		WFmpUdU+OS4xHdp57OK4khOMeVc=
 		</data>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/widget_probe.js</key>
+		<data>
+		D1Gj7iDs4TCaYun6lkIDqNB50qQ=
+		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<data>
-		a6/b1tMpS7G+oJ7MQt0l1kJUzbA=
+		tx2JXvtYbh1Af3LwGDeE6DQaXdM=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
 		<data>
@@ -30,7 +78,7 @@
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeResources</key>
 		<data>
-		RDYb7RHWJSX7R1aJoi+SwKSzGn4=
+		ksxOZr6BDUrTCSYzCmCE/C6b25Q=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>
 		<data>
@@ -39,11 +87,74 @@
 	</dict>
 	<key>files2</key>
 	<dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Info.plist</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			PkxRw8dWQuYNfS2uW3g5TlDNFpcXzB4AIUtOY7n3XmI=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/PyHost/base/spider.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			XvO++33ocJr0GbRSCWA49lPl3RPiHX2rdInf9jAUBck=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/PyHost/host.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			GO9+OvrEvN+DlWsIYEDY+MX+UDM8ocIj8aPO22mn4xI=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/WidgetCompat.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			fm3x3qLHjRyO8qDHXuLZlbFQaUZQ7fTOkVW3XRgZHU8=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeDirectory</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			lLJiOEeQTG2oxdbw4+Raj6mNVzJfz0xl6JgE/SoroFM=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeRequirements</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			mHkgkE6rZQ51eIwFSqCwUk5qgL/HGqMt+NI3phdD+YY=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeResources</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			jJSB0eA+Q4IOqT8rVkfBnMTgKUVmpyKa3CH1GebAOzE=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeSignature</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=
+			</data>
+		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Info.plist</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			+cEwT4nNt7m1oSphH0gEEKRxur4DZ3Oe2Xv7Hwwy26E=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/Pornhub_TuT.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			4+NXb4ZtU+dXpcgwOmDyUVk5ZUH18ahVQLaxKfQ9M7o=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/decrypted-config.json</key>
@@ -60,6 +171,20 @@
 			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
 			</data>
 		</dict>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/hongguo_local_fixed.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			SfVu1n2ETPjFd4hZjbp2+Nf0FUsMOG+u1/V1VT+mbTA=
+			</data>
+		</dict>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/pyspider_probe.py</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			kpcwmZ9aoN+GjhurzFHxZsxobok5fZYYTkQY+nRMcMw=
+			</data>
+		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/spider.js</key>
 		<dict>
 			<key>hash2</key>
@@ -67,11 +192,18 @@
 			7D9q6R7aVd87rcfsdusg3ELPnzq5ZeD8CqCLYhYMAB0=
 			</data>
 		</dict>
+		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/widget_probe.js</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Rs2xBDntiHA9+EpVdHV69AFJG+Tw5QaIw3BRCCyczpQ=
+			</data>
+		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			an5Y7tFbU3gShs27NwiOJ9cMAvQTqXYxSVqtSNzK4Wo=
+			dIVCu16/JWmQJ5TuxoofME6XHCyE9KqMPjnHY0OE59o=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
@@ -85,7 +217,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			t6v4B6wGli64sf27SozkQh0R96iwbP27COcCLRejLMc=
+			+Rv3cAOW0Thtg4b6qhFHip+LBq+708pEUDZerkzkRhE=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>

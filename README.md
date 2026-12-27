@@ -18,7 +18,7 @@ BENTV 重写版：自研 SwiftUI + SwiftData 影音壳子，替代「闭源 APTV
 - [ ] M3 EPG + 回看
 - [ ] M4 余项（预览图缓存、备选自动切换实装）
 - [ ] M5 打磨替换
-- [ ] M8 Python spider + webHome 桥
+- [x] **M8**：Python spider sidecar（python3 子进程 + base.spider 桌面桩 + 红果真实脚本验证）+ Widget 协议兼容层（Widget.http/html 迷你 cheerio + async Promise 泵送）；点播面三引擎（maccms/JS/Python/Widget）全通，单测 15/15
 
 ## 构建与安装
 

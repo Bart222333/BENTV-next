@@ -32,6 +32,23 @@ public final class JsSpiderRuntime {
         runtime = rt
         context = ctx
         installBridge(ctx)
+        // Widget 协议兼容层（WebHomeTV Widget 方言站源）：源里用到 Widget.* 才注入
+        if source.contains("WidgetMetadata") || source.contains("Widget.http")
+            || source.contains("Widget.html") {
+            if let compatURL = Bundle.module.url(forResource: "WidgetCompat", withExtension: "js",
+                                                 subdirectory: "Resources"),
+               let compatSource = try? String(contentsOf: compatURL, encoding: .utf8) {
+                let compatResult = compatSource.withCString { ptr in
+                    cj_eval(ctx, ptr, strlen(ptr), "<widget-compat>")
+                }
+                if cj_is_exception(compatResult) {
+                    let message = extractMessage(ctx, compatResult)
+                    cj_free_value(ctx, compatResult)
+                    throw SpiderError.evaluateFailed("Widget 兼容层加载失败：\(message)")
+                }
+                cj_free_value(ctx, compatResult)
+            }
+        }
         let result = source.withCString { ptr in
             cj_eval(ctx, ptr, strlen(ptr), "<spider>")
         }
@@ -48,23 +65,126 @@ public final class JsSpiderRuntime {
         if let runtime { cj_free_runtime(runtime) }
     }
 
-    /// 调用 spider 入口函数，返回其 JSON 字符串结果
+    /// 调用 spider 入口函数（__JS_SPIDER__ 约定），返回其 JSON 字符串结果
     public func call(_ name: String, arguments: [String] = []) throws -> String {
+        try invoke(name: name, arguments: arguments, fromGlobal: false)
+    }
+
+    /// 调用全局顶层函数（Widget 协议约定：loadHot/loadDetail/loadResource/search 等）
+    public func callGlobal(_ name: String, arguments: [String] = []) throws -> String {
+        try invoke(name: name, arguments: arguments, fromGlobal: true)
+    }
+
+    /// 调用全局 async 函数（Widget 协议函数均为 async，返回 Promise）：
+    /// 挂 then 捕获 → 泵送微任务直至 settled → 取回结果 JSON。
+    public func callAsyncGlobal(_ name: String, arguments: [String] = []) throws -> String {
+        try queue.sync {
+            guard let context, let runtime else {
+                throw SpiderError.callFailed("运行时已释放")
+            }
+            let ctx = context
+            let argumentsJSON = "[" + arguments.map { argument in
+                // 对象/数组形态参数按 JSON 原文注入（Widget 函数约定接收对象），其余转字符串字面量
+                let trimmed = argument.trimmingCharacters(in: .whitespacesAndNewlines)
+                if (trimmed.hasPrefix("{") || trimmed.hasPrefix("[")),
+                   (try? JSONSerialization.jsonObject(with: Data(trimmed.utf8))) != nil {
+                    return trimmed
+                }
+                return jsonEscape(argument)
+            }.joined(separator: ",") + "]"
+            let script = """
+            globalThis.__widgetDone = false;
+            globalThis.__widgetResult = null;
+            (function () {
+              var __fn = globalThis.\(name);
+              if (typeof __fn !== "function") {
+                __widgetDone = true;
+                __widgetResult = { __missing: true, error: "missing function \(name)" };
+                return;
+              }
+              Promise.resolve(__fn.apply(null, \(argumentsJSON))).then(
+                function (value) { __widgetResult = value; __widgetDone = true; },
+                function (error) {
+                  __widgetResult = { error: String((error && error.message) || error) };
+                  __widgetDone = true;
+                }
+              );
+            })();
+            """
+            let evaluated = script.withCString { ptr in
+                cj_eval(ctx, ptr, strlen(ptr), "<widget-async>")
+            }
+            if cj_is_exception(evaluated) {
+                let message = extractMessage(ctx, evaluated)
+                cj_free_value(ctx, evaluated)
+                throw SpiderError.callFailed(message)
+            }
+            cj_free_value(ctx, evaluated)
+            _ = cj_pump_jobs(runtime, ctx)
+
+            let global = cj_get_global(ctx)
+            defer { cj_free_value(ctx, global) }
+            let done = cj_get_property_str(ctx, global, "__widgetDone")
+            defer { cj_free_value(ctx, done) }
+            guard cj_is_true(ctx, done) else {
+                throw SpiderError.callFailed("\(name) 异步调用未在泵送上限内完成")
+            }
+            let result = cj_get_property_str(ctx, global, "__widgetResult")
+            defer { cj_free_value(ctx, result) }
+            if cj_is_object(result) {
+                let missing = cj_get_property_str(ctx, result, "__missing")
+                defer { cj_free_value(ctx, missing) }
+                if cj_is_true(ctx, missing) {
+                    let errorValue = cj_get_property_str(ctx, result, "error")
+                    defer { cj_free_value(ctx, errorValue) }
+                    let message: String = {
+                        guard cj_is_string(errorValue), let raw = cj_to_c_string(ctx, errorValue) else {
+                            return "未知错误"
+                        }
+                        defer { cj_free_c_string(ctx, raw) }
+                        return String(cString: raw)
+                    }()
+                    throw SpiderError.missingSpider(message)
+                }
+            }
+            if cj_is_string(result) {
+                guard let raw = cj_to_c_string(ctx, result) else {
+                    throw SpiderError.callFailed("字符串转换失败")
+                }
+                defer { cj_free_c_string(ctx, raw) }
+                return String(cString: raw)
+            }
+            let stringified = cj_json_stringify(ctx, result)
+            defer { cj_free_value(ctx, stringified) }
+            guard let raw = cj_to_c_string(ctx, stringified) else {
+                throw SpiderError.callFailed("序列化失败")
+            }
+            defer { cj_free_c_string(ctx, raw) }
+            return String(cString: raw)
+        }
+    }
+
+    private func invoke(name: String, arguments: [String], fromGlobal: Bool) throws -> String {
         try queue.sync {
             guard let context else { throw SpiderError.callFailed("运行时已释放") }
             let ctx = context
             let global = cj_get_global(ctx)
             defer { cj_free_value(ctx, global) }
-            let spider = cj_get_property_str(ctx, global, "__JS_SPIDER__")
-            defer { cj_free_value(ctx, spider) }
-            guard cj_is_object(spider) else { throw SpiderError.missingSpider(name) }
-            let funcValue = cj_get_property_str(ctx, spider, name)
+            let holder: JSValue
+            if fromGlobal {
+                holder = global
+            } else {
+                holder = cj_get_property_str(ctx, global, "__JS_SPIDER__")
+                defer { cj_free_value(ctx, holder) }
+                guard cj_is_object(holder) else { throw SpiderError.missingSpider(name) }
+            }
+            let funcValue = cj_get_property_str(ctx, holder, name)
             defer { cj_free_value(ctx, funcValue) }
             guard !cj_is_undefined(funcValue) else { throw SpiderError.missingSpider(name) }
 
             var argv = arguments.map { cj_new_string(ctx, $0) }
             let result = argv.withUnsafeMutableBufferPointer { buffer in
-                cj_call(ctx, funcValue, spider, Int32(arguments.count), buffer.baseAddress)
+                cj_call(ctx, funcValue, holder, Int32(arguments.count), buffer.baseAddress)
             }
             for value in argv { cj_free_value(ctx, value) }
 
@@ -196,6 +316,23 @@ private let bentvConsoleImpl: BentvCFunc = { ctx, thisValue, argc, argv, magic, 
         cj_free_c_string(ctx, raw)
     }
     return cj_undefined()
+}
+
+/// JSON 字符串字面量转义（callAsyncGlobal 参数内插用）
+private func jsonEscape(_ text: String) -> String {
+    var out = "\""
+    for character in text {
+        switch character {
+        case "\"": out += "\\\""
+        case "\\": out += "\\\\"
+        case "\n": out += "\\n"
+        case "\r": out += "\\r"
+        case "\t": out += "\\t"
+        default: out.append(character)
+        }
+    }
+    out += "\""
+    return out
 }
 
 private final class ConsoleLog: @unchecked Sendable {
