@@ -1,0 +1,11 @@
+Target dependency graph (4 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'BTCoreTests-product' in project 'BTCore'
+➜ Dependency on target 'BTCoreTests-product' in project 'BTCore' via transitive dependency through 'BTCoreTests-test-runner'
+➜ Explicit dependency on target 'BTCore-product' in project 'BTCore'
+➜ Explicit dependency on target 'BTCore' in project 'BTCore'
+Target 'BTCore-product' in project 'BTCore'
+➜ Explicit dependency on target 'BTCore' in project 'BTCore'
+Target 'BTCoreTests-product' in project 'BTCore'
+➜ Explicit dependency on target 'BTCore' in project 'BTCore'
+Target 'BTCore' in project 'BTCore' (no dependencies)

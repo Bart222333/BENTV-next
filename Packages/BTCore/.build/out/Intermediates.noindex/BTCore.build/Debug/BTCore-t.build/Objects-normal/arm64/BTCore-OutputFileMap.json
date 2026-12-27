@@ -16,6 +16,16 @@
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/M3UParser.swiftdeps",
     "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/M3UParser~partial.swiftmodule"
   },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Migration/LegacyMigration.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.dia",
+    "index-unit-output-path" : "/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/LegacyMigration~partial.swiftmodule"
+  },
   "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Models/Models.swift" : {
     "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/Models.swiftconstvalues",
     "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/Models.d",

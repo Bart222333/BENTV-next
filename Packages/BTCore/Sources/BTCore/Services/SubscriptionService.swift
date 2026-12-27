@@ -104,7 +104,8 @@ public enum SubscriptionService {
             guard let path = sub.sourcePath else { throw ServiceError.missingSource("本地文件路径缺失") }
             let result = try M3UParser.parseFile(URL(fileURLWithPath: path))
             apply(result, to: sub, context: context!)
-        case .singleChannel:
+        case .singleChannel, .legacy:
+            // 单频道与旧版迁移产物无远端/文件源可重拉
             return
         }
         sub.updatedAt = Date()

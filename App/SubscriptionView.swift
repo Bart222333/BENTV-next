@@ -8,6 +8,9 @@ struct SubscriptionView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @State private var showAdd = false
+    @State private var migrating = false
+    @State private var migrationResult: String?
+    @State private var migrationError: String?
 
     var body: some View {
         List {
@@ -19,6 +22,27 @@ struct SubscriptionView: View {
         .toolbar {
             ToolbarItem {
                 Button {
+                    migrating = true
+                    Task {
+                        defer { migrating = false }
+                        do {
+                            migrationResult = "迁移完成：\(try LegacyMigration.importLegacy(into: context)) 个频道"
+                        } catch {
+                            migrationError = String(describing: error)
+                        }
+                    }
+                } label: {
+                    if migrating {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Label("旧版迁移", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+                .disabled(migrating)
+                .help("从旧版 BENTV 库导入有效频道（Tools/old-db-channels-valid.json）")
+            }
+            ToolbarItem {
+                Button {
                     showAdd = true
                 } label: {
                     Label("添加订阅", systemImage: "plus")
@@ -27,6 +51,14 @@ struct SubscriptionView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddSubscriptionView()
+        }
+        .alert("旧版迁移", isPresented: .init(
+            get: { migrationResult != nil || migrationError != nil },
+            set: { if !$0 { migrationResult = nil; migrationError = nil } }
+        )) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(migrationResult ?? migrationError ?? "")
         }
         .overlay {
             if subscriptions.isEmpty {

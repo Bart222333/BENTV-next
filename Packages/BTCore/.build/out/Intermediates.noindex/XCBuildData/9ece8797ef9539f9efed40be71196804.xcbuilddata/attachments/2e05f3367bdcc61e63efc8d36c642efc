@@ -1,0 +1,4 @@
+module BTCore {
+header "BTCore-Swift.h"
+export *
+}

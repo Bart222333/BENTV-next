@@ -43,12 +43,15 @@ public final class Subscription {
         case localFile
         case remoteURL
         case singleChannel
+        /// 旧版 BENTV 库迁移产物（M2）
+        case legacy
 
         public var icon: String {
             switch self {
             case .localFile: "doc.text"
             case .remoteURL: "link"
             case .singleChannel: "plus.bubble"
+            case .legacy: "clock.arrow.circlepath"
             }
         }
 
@@ -57,6 +60,7 @@ public final class Subscription {
             case .localFile: "本地文件"
             case .remoteURL: "远程订阅"
             case .singleChannel: "单频道"
+            case .legacy: "旧版迁移"
             }
         }
     }

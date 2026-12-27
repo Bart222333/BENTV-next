@@ -145,6 +145,19 @@ public enum M3UParser {
 
     // MARK: - 内部工具
 
+    /// 批量同名同组合并（供解析器与旧库迁移共用）
+    public static func mergeAll(_ channels: [ParsedChannel]) -> M3UParseResult {
+        var result = M3UParseResult()
+        var working = channels
+        for channel in working {
+            result.rawCount += 1
+            var copy = channel
+            merge(&result, &copy)
+        }
+        result.groups = Array(Set(result.channels.compactMap(\.groupTitle))).sorted()
+        return result
+    }
+
     /// 同名同组合并：首条为主频道，其余进 alternatives（对齐 APTV「自动合并相同名称的频道」）
     private static func merge(_ result: inout M3UParseResult, _ channel: inout ParsedChannel) {
         let key = "\(channel.groupTitle ?? "")\u{1}\(channel.name)"
