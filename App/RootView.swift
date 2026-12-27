@@ -14,6 +14,8 @@ enum BentvSection: String, CaseIterable, Identifiable {
     // TVBox / webHome（WebHomeTV 形态）
     case vod = "点播"
     case websites = "网站"
+    // 设置（菜单栏入口的侧边栏等价物：详情区内嵌设置页）
+    case settings = "设置"
 
     var id: String { rawValue }
 
@@ -26,6 +28,7 @@ enum BentvSection: String, CaseIterable, Identifiable {
         case .subscriptions: "square.grid.2x2.fill"
         case .vod: "play.rectangle.fill"
         case .websites: "globe"
+        case .settings: "gearshape"
         }
     }
 
@@ -35,6 +38,7 @@ enum BentvSection: String, CaseIterable, Identifiable {
         case .live, .favorites, .recent, .subscriptions: "M1"
         case .allSources, .websites: "M4"
         case .vod: "M6"
+        case .settings: "M0"
         }
     }
 }
@@ -65,6 +69,9 @@ struct RootView: View {
                 WebSiteView()
             case .vod:
                 VodView()
+            case .settings:
+                // 侧边栏「设置」分区：内嵌设置页（窗口版经菜单/Cmd+, 仍可用）
+                SettingsRootView(inline: true)
             }
         }
         .navigationTitle("BENTV")

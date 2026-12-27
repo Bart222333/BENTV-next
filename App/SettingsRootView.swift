@@ -5,7 +5,10 @@ import BTUI
 
 /// 设置窗口：7 页签语义对齐现版 BENTV（通用/缓存/视频/频道/EPG/高级/软件更新）。
 /// 旧版最痛的工具栏 swizzle hack（bentv_compat.m）在此自然消失——标准 SwiftUI Settings。
+/// `inline: true` 时供主窗口侧边栏「设置」分区内嵌（去窗口固定尺寸）。
 struct SettingsRootView: View {
+    var inline: Bool = false
+
     var body: some View {
         TabView {
             GeneralSettingsPane()
@@ -23,7 +26,8 @@ struct SettingsRootView: View {
             AboutPane()
                 .tabItem { Label("软件更新", systemImage: "arrow.triangle.2.circlepath") }
         }
-        .frame(width: 640, height: 420)
+        .frame(width: inline ? .infinity : 640,
+               height: inline ? .infinity : 420)
     }
 }
 
