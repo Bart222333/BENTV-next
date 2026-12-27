@@ -12,10 +12,12 @@ BENTV 重写版：自研 SwiftUI + SwiftData 影音壳子，替代「闭源 APTV
 - [x] **M1 核心播放面**：m3u/m3u8/txt 解析器（8 项单测全绿：属性/EXTGRP/头指令/同名合并/txt/回看属性）、订阅管理（URL/文件/单频道 + 使用/启用/删除）、频道列表（配置选择/分组过滤/搜索/收藏/备选）、KSPlayer 播放（双内核 + 毛玻璃顶栏 + 错误提示）、收藏/最近播放（含清空）
 - [x] **M2 工具链**：旧库抽取/两段式探活/带头补查/回写清理全链路完成——23014 频道清理至 **10403 有效**（备份 `private.sqlite.bak-pre-clean`）；App 内「旧版迁移」按钮就绪（读 `Tools/old-db-channels-valid.json`，单测 10/10）
 - [ ] M2 收尾：App 内点击迁移按钮实测 + 播放偏好（audioTrack 等）搬迁
+- [x] **M4 部分**：聚合视图（全部来源）/网站源 webHome 内嵌浏览/设置 6 页签全量/订阅自动刷新调度（`9bcb71b` `4a70ede`）
+- [x] **M6 第一批**：TVBox 站源 type=1/2 苹果 CMS HTTP 站——配置导入（URL/文件）+ 站点选择 + 首页/分类网格分页 + 搜索 + 详情线路剧集 + KSPlayer 播放（BTvod 单测 5/5 活接口验证）
 - [ ] M3 EPG + 回看
-- [ ] M4 功能对齐（备选频道/自动刷新/聚合订阅/网站源/设置全量）
+- [ ] M4 余项（预览图缓存、备选自动切换实装）
 - [ ] M5 打磨替换
-- [ ] M6–M8 TVBox 站源（HTTP 站 → JS spider → Python spider + webHome 桥）
+- [ ] M7 JS spider / M8 Python spider + webHome 桥
 
 ## 构建与安装
 

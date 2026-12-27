@@ -5,10 +5,10 @@ import BTCore
 import BTUI
 import BTPlayer
 
-/// 播放目标：频道 + 实际地址（支持备选频道直播）。
+/// 播放目标：频道 + 实际地址（支持备选频道直播与点播无频道播放）。
 struct PlayTarget: Identifiable {
     let id = UUID()
-    let channel: Channel
+    let channel: Channel?
     let url: String
     let title: String
 }
@@ -164,8 +164,8 @@ struct ChannelListView: View {
         try? context.save()
         playing = PlayTarget(channel: channel, url: url, title: channel.name)
     }
-
-    private func touch(_ channel: Channel) {
+    private func touch(_ channel: Channel?) {
+        guard let channel else { return }
         channel.lastPlayedAt = Date()
         try? context.save()
     }

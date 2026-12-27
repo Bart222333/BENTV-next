@@ -63,7 +63,7 @@ struct RootView: View {
             case .websites:
                 WebSiteView()
             case .vod:
-                SectionPlaceholder(section: .vod)
+                VodView()
             }
         }
         .navigationTitle("BENTV")
