@@ -5,12 +5,13 @@ import BTCore
 import BTUI
 import BTPlayer
 
-/// 播放目标：频道 + 实际地址（支持备选频道直播与点播无频道播放）。
+/// 播放目标：频道 + 实际地址 + 站点头（历史遗留定义，播放统一走 PlayerWindowStore）
 struct PlayTarget: Identifiable {
     let id = UUID()
     let channel: Channel?
     let url: String
     let title: String
+    var headers: [String: String] = [:]
 }
 
 /// 直播频道列表（P0-3/P0-4）：配置选择 + 分组过滤 + 搜索 + 收藏/最近播放 + 播放。
@@ -19,13 +20,13 @@ struct ChannelListView: View {
     var allSources: Bool = false
 
     @Environment(\.modelContext) private var context
+    @Environment(\.openWindow) private var openWindow
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @Query(sort: \Channel.name) private var allChannels: [Channel]
 
     @State private var displayedSub: Subscription?
     @State private var search = ""
     @State private var groupFilter: String?
-    @State private var playing: PlayTarget?
 
     private var activeSub: Subscription? {
         if allSources { return nil }
@@ -122,13 +123,6 @@ struct ChannelListView: View {
             }
         }
         .searchable(text: $search, placement: .toolbar, prompt: "搜索频道")
-        .sheet(item: $playing) { target in
-            BTKSPlayerView(url: target.url, title: target.title) {
-                touch(target.channel)
-                playing = nil
-            }
-            .frame(minWidth: 720, minHeight: 420)
-        }
     }
 
     private var channelList: some View {
@@ -162,18 +156,16 @@ struct ChannelListView: View {
     private func play(_ channel: Channel, url: String) {
         channel.lastPlayedAt = Date()
         try? context.save()
-        playing = PlayTarget(channel: channel, url: url, title: channel.name)
-    }
-    private func touch(_ channel: Channel?) {
-        guard let channel else { return }
-        channel.lastPlayedAt = Date()
-        try? context.save()
+        PlayerWindowStore.shared.payload = BTPlayerPayload(
+            url: url, title: channel.name, headers: channel.httpHeaders)
+        openWindow(id: "player")
     }
 }
 
 /// 频道行（Infuse §6.2/§6.3 语义：logo + 名称 + 分组/徽标）
 struct ChannelRow: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.openWindow) private var openWindow
     let channel: Channel
     var sourceBadge: String? = nil
     let onPlay: () -> Void
@@ -228,10 +220,12 @@ struct ChannelRow: View {
                 Menu("备选频道") {
                     ForEach(Array(channel.alternatives.enumerated()), id: \.offset) { index, alternative in
                         Button("备选 \(index + 2)") {
-                            let target = PlayTarget(channel: channel, url: alternative, title: channel.name)
                             channel.lastPlayedAt = Date()
                             try? context.save()
-                            NotificationCenter.default.post(name: .bentvPlayTarget, object: target)
+                            PlayerWindowStore.shared.payload = BTPlayerPayload(
+                                url: alternative, title: channel.name,
+                                headers: channel.httpHeaders)
+                            openWindow(id: "player")
                         }
                     }
                 }
@@ -274,8 +268,4 @@ struct ChannelRow: View {
         }
         try? context.save()
     }
-}
-
-extension Notification.Name {
-    static let bentvPlayTarget = Notification.Name("bentv.playTarget")
 }

@@ -22,11 +22,11 @@ struct VodView: View {
     @State private var error: String?
     @State private var keyword = ""
     @State private var detail: VodDetailModel?
-    @State private var playing: PlayTarget?
     @State private var showManage = false
     @State private var jsRuntime: JsSpiderRuntime?
     @State private var pythonRuntime: PythonSpiderRuntime?
     @State private var widgetMode = false
+    @Environment(\.openWindow) private var openWindow
 
     private var enabledSites: [TvBoxSite] {
         configs.filter(\.enabled)
@@ -129,12 +129,6 @@ struct VodView: View {
                     Task { await playEpisode(model: model, episode: episode) }
                 }
                 .frame(minWidth: 560, minHeight: 480)
-            }
-            .sheet(item: $playing) { target in
-                BTKSPlayerView(url: target.url, title: target.title) {
-                    playing = nil
-                }
-                .frame(minWidth: 720, minHeight: 420)
             }
     }
 
@@ -473,33 +467,42 @@ struct VodView: View {
         }
     }
 
-    /// 剧集播放：JS spider 过 play()、Widget 过 loadResource()、Python 过 playerContent()
+    /// 剧集播放：JS spider 过 play()、Widget 过 loadResource()、Python 过 playerContent()；
+    /// 各引擎返回的站点头（UA/Referer 等）一并透传给播放器
     private func playEpisode(model: VodDetailModel, episode: VodEpisode) async {
         var url = episode.url
-        if let runtime = pythonRuntime, isPySite(site) {
-            if let json = try? runtime.call("playerContent",
-                                            arguments: [episode.sourceName, episode.url, "{}"]),
-               let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
-               let played = object["url"] as? String, !played.isEmpty {
-                url = played
-            }
+        var headers: [String: String] = [:]
+        if let runtime = pythonRuntime, isPySite(site),
+           let json = try? runtime.call("playerContent",
+                                        arguments: [episode.sourceName, episode.url, "{}"]),
+           let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
+            if let played = object["url"] as? String, !played.isEmpty { url = played }
+            headers = (object["headers"] as? [String: String]) ?? [:]
         } else if widgetMode, let runtime = jsRuntime {
             let params = ["id": model.id, "link": model.id, "title": model.name]
             if let paramJSON = try? JSONSerialization.data(withJSONObject: params),
                let paramText = String(data: paramJSON, encoding: .utf8),
                let json = try? runtime.callAsyncGlobal("loadResource", arguments: [paramText]),
                let sources = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]],
-               let played = sources.first?["url"] as? String, !played.isEmpty {
+               let first = sources.first,
+               let played = first["url"] as? String, !played.isEmpty {
                 url = played
+                headers = (first["customHeaders"] as? [String: String]) ?? [:]
             }
         } else if isJsSite(site), let runtime = jsRuntime,
                   let json = try? runtime.call("play", arguments: [model.id, episode.url, ""]),
-                  let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
-                  let played = object["url"] as? String, !played.isEmpty {
-            url = played
+                  let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] {
+            if let played = object["url"] as? String, !played.isEmpty { url = played }
+            if let dict = object["header"] as? [String: String] {
+                headers = dict
+            } else if let text = object["header"] as? String, !text.isEmpty,
+                      let parsed = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: String] {
+                headers = parsed
+            }
         }
-        playing = PlayTarget(channel: nil, url: url,
-                             title: "\(model.name) · \(episode.episodeName)")
+        PlayerWindowStore.shared.payload = BTPlayerPayload(
+            url: url, title: "\(model.name) · \(episode.episodeName)", headers: headers)
+        openWindow(id: "player")
     }
 
     // MARK: - Widget 协议适配

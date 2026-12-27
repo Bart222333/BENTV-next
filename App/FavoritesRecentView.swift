@@ -7,16 +7,18 @@ import BTPlayer
 /// 收藏（P0-5）：favoriteRank 非 nil 的频道，按收藏序排列。
 struct FavoritesView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.openWindow) private var openWindow
     @Query(filter: #Predicate<Channel> { $0.favoriteRank != nil },
            sort: \Channel.favoriteRank)
     private var favorites: [Channel]
-    @State private var playing: PlayTarget?
 
     var body: some View {
         List {
             ForEach(favorites) { channel in
                 ChannelRow(channel: channel) {
-                    playing = PlayTarget(channel: channel, url: channel.url, title: channel.name)
+                    PlayerWindowStore.shared.payload = BTPlayerPayload(
+                        url: channel.url, title: channel.name, headers: channel.httpHeaders)
+                    openWindow(id: "player")
                 }
             }
         }
@@ -35,26 +37,25 @@ struct FavoritesView: View {
                 }
             }
         }
-        .sheet(item: $playing) { target in
-            BTKSPlayerWrapperSheet(target: target)
-        }
     }
 }
 
 /// 最近播放（P0-5）：lastPlayedAt 倒序 + 一键清空。
 struct RecentView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.openWindow) private var openWindow
     @Query(filter: #Predicate<Channel> { $0.lastPlayedAt != nil },
            sort: \Channel.lastPlayedAt, order: .reverse)
     private var recents: [Channel]
-    @State private var playing: PlayTarget?
     @State private var confirmingClear = false
 
     var body: some View {
         List {
             ForEach(recents) { channel in
                 ChannelRow(channel: channel) {
-                    playing = PlayTarget(channel: channel, url: channel.url, title: channel.name)
+                    PlayerWindowStore.shared.payload = BTPlayerPayload(
+                        url: channel.url, title: channel.name, headers: channel.httpHeaders)
+                    openWindow(id: "player")
                 }
             }
         }
@@ -90,21 +91,5 @@ struct RecentView: View {
                 }
             }
         }
-        .sheet(item: $playing) { target in
-            BTKSPlayerWrapperSheet(target: target)
-        }
-    }
-}
-
-/// 收藏/最近播放共用的播放 sheet（与 ChannelListView 同形态）
-struct BTKSPlayerWrapperSheet: View {
-    let target: PlayTarget
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        BTKSPlayerView(url: target.url, title: target.title) {
-            dismiss()
-        }
-        .frame(minWidth: 720, minHeight: 420)
     }
 }
