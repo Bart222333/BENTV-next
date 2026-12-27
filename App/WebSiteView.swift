@@ -1,9 +1,31 @@
 import SwiftUI
 import SwiftData
 import WebKit
+import ObjectiveC
 import BTCore
 import BTUI
 import BTPlayer
+
+/// 混合内容放行（best-effort；WebKit 私有入口随 OS 版本漂移，探测式降级防崩溃）：
+/// - macOS ≤26：WKPreferences 私有 KVC 键 `allowMixedContent`（setter 或 ivar 路径）；
+/// - macOS 27+：该私有键被移除（实测 NSUnknownKeyException 崩），`_setEnabled:forFeature:`
+///   等 feature 入口亦无效，且无公开 API——保持系统默认（拦截 https 页内 http 子资源）。
+/// 影响面收敛：站点数据拉取多走 webhome 桥原生通道（fm.net.request，不受 WebCore
+/// 混合内容策略约束）；页面自身 fetch http 接口仍被拦时的绕行法 = 以 http:// 地址
+/// 添加站点（非安全源不触发混合内容策略）。
+private func applyMixedContentAllowance(to preferences: WKPreferences) {
+    let setter = Selector(("setAllowMixedContent:"))
+    if preferences.responds(to: setter) {
+        preferences.perform(setter, with: true)
+        return
+    }
+    let cls = object_getClass(preferences)!
+    if class_getInstanceVariable(cls, "_allowMixedContent") != nil {
+        // ivar 在而 setter 不在：KVC 走 ivar 直写路径，安全
+        preferences.setValue(true, forKey: "allowMixedContent")
+    }
+    // 其余版本：无入口，保持系统默认（勿再裸 setValue，否则 NSUnknownKeyException）
+}
 
 /// 网站源（P1-16 webHome）：启用开关 + 名称 + 网页地址 + 删除（对齐用户截图形态），
 /// 侧边栏「网站」分区内嵌 WKWebView 浏览；持久化 cookie/localStorage 保留站点登录态。
@@ -306,7 +328,7 @@ struct WebViewContainer: NSViewRepresentable {
         // 持久化数据store：cookie/localStorage 跨会话保留（站点登录态）
         configuration.websiteDataStore = .default()
         // 放行混合内容：部分聚合站 https 壳内拉 http API，默认会被 WKWebView 拦
-        configuration.preferences.setValue(true, forKey: "allowMixedContent")
+        applyMixedContentAllowance(to: configuration.preferences)
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.allowsBackForwardNavigationGestures = true
         // 桌面 UA：部分 SPA 站按 UA 分发不同版本/功能
