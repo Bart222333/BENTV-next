@@ -158,7 +158,7 @@ struct ChannelListView: View {
         try? context.save()
         Task {
             let payload = await PlayerLaunch.prepare(
-                url: url, title: channel.name, headers: channel.httpHeaders)
+                url: url, title: channel.name, headers: channel.effectivePlaybackHeaders)
             PlayerWindowStore.shared.payload = payload
             openWindow(id: "player")
         }
@@ -228,7 +228,7 @@ struct ChannelRow: View {
                             Task {
                                 let payload = await PlayerLaunch.prepare(
                                     url: alternative, title: channel.name,
-                                    headers: channel.httpHeaders)
+                                    headers: channel.effectivePlaybackHeaders)
                                 PlayerWindowStore.shared.payload = payload
                                 openWindow(id: "player")
                             }

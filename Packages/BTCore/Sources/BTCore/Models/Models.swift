@@ -95,6 +95,15 @@ public final class Channel {
     public var favoriteRank: Int?
     public var lastPlayedAt: Date?
 
+    /// 播放请求头：频道级优先、订阅级兜底合并。
+    /// 订阅级 User-Agent 等既用于 m3u 拉取也须用于频道播放——
+    /// 例：ottiptv（肥羊）流媒体按 UA 白名单放行，UA 不对回「测试源」公告视频
+    public var effectivePlaybackHeaders: [String: String] {
+        var merged = subscription?.httpHeaders ?? [:]
+        for (key, value) in httpHeaders { merged[key] = value }
+        return merged
+    }
+
     public var subscription: Subscription?
 
     public init() {}

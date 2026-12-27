@@ -24,7 +24,7 @@ struct FavoritesView: View {
                             Task {
                                 let payload = await PlayerLaunch.prepare(
                                     url: channel.url, title: channel.name,
-                                    headers: channel.httpHeaders)
+                                    headers: channel.effectivePlaybackHeaders)
                                 PlayerWindowStore.shared.payload = payload
                                 openWindow(id: "player")
                             }
@@ -133,7 +133,7 @@ struct RecentView: View {
             RecentItem(id: "ch-\(channel.persistentModelID.hashValue)",
                        title: channel.name,
                        subtitle: channel.subscription?.title ?? "直播",
-                       url: channel.url, headers: channel.httpHeaders,
+                       url: channel.url, headers: channel.effectivePlaybackHeaders,
                        at: channel.lastPlayedAt ?? .distantPast,
                        channel: channel)
         }
