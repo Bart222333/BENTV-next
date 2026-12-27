@@ -60,6 +60,8 @@ enum SidebarItem: Hashable {
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var selection: SidebarItem? = .live
+    /// 分组展开态（默认展开；点分组名收起——用户定 2026-12-27）
+    @State private var expanded: Set<String> = ["vod", "subs"]
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
     @Query(sort: \WebSite.sortOrder) private var websites: [WebSite]
 
@@ -90,35 +92,50 @@ struct RootView: View {
 
     private var sidebar: some View {
         List(selection: $selection) {
+            // 点播置顶（用户定 2026-12-27）；分组可收起：点分组名切换
+            groupHeader("点播", "play.rectangle.fill", key: "vod")
+            if expanded.contains("vod") {
+                ForEach(enabledSites) { site in
+                    Label(siteDisplayName(site), systemImage: siteRowSymbol(site))
+                        .tag(SidebarItem.vod(siteAPI: site.api))
+                        .padding(.leading, 16)
+                }
+                ForEach(websites.filter(\.enabled)) { site in
+                    Label(site.name, systemImage: "globe")
+                        .tag(SidebarItem.website(url: site.url))
+                        .padding(.leading, 16)
+                }
+            }
             Label("直播", systemImage: "play.tv.fill").tag(SidebarItem.live)
-            Label("全部来源", systemImage: "square.stack.3d.up.fill").tag(SidebarItem.allSources)
             Label("收藏", systemImage: "heart.fill").tag(SidebarItem.favorites)
             Label("最近播放", systemImage: "clock.fill").tag(SidebarItem.recent)
-
-            Label("订阅管理", systemImage: "square.grid.2x2.fill")
-            Label("订阅", systemImage: "doc.text")
-                .tag(SidebarItem.subscriptionList)
-                .padding(.leading, 16)
-            Label("站源", systemImage: "play.rectangle")
-                .tag(SidebarItem.sourceList)
-                .padding(.leading, 16)
-
-            // 网站并入点播：二级菜单同列站源与网站（用户定 2026-12-27）
-            Label("点播", systemImage: "play.rectangle.fill")
-            ForEach(enabledSites) { site in
-                Label(siteDisplayName(site), systemImage: siteRowSymbol(site))
-                    .tag(SidebarItem.vod(siteAPI: site.api))
+            groupHeader("订阅管理", "square.grid.2x2.fill", key: "subs")
+            if expanded.contains("subs") {
+                Label("订阅", systemImage: "doc.text")
+                    .tag(SidebarItem.subscriptionList)
+                    .padding(.leading, 16)
+                Label("站源", systemImage: "play.rectangle")
+                    .tag(SidebarItem.sourceList)
                     .padding(.leading, 16)
             }
-            ForEach(websites.filter(\.enabled)) { site in
-                Label(site.name, systemImage: "globe")
-                    .tag(SidebarItem.website(url: site.url))
-                    .padding(.leading, 16)
-            }
-
+            Label("全部来源", systemImage: "square.stack.3d.up.fill").tag(SidebarItem.allSources)
             Label("设置", systemImage: "gearshape.fill").tag(SidebarItem.settings)
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
+    }
+
+    /// 分组头：点名称收起/展开子项（无箭头符号，用户定 2026-12-27）
+    private func groupHeader(_ title: String, _ icon: String, key: String) -> some View {
+        Button {
+            if expanded.contains(key) { expanded.remove(key) }
+            else { expanded.insert(key) }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                Text(title)
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - 详情分区

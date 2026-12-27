@@ -6,6 +6,8 @@ import BTUI
 /// 设置窗口：7 页签语义对齐现版 BENTV（通用/缓存/视频/频道/EPG/高级/软件更新）。
 /// 旧版最痛的工具栏 swizzle hack（bentv_compat.m）在此自然消失——标准 SwiftUI Settings。
 /// `inline: true` 时供主窗口侧边栏「设置」分区内嵌（去窗口固定尺寸）。
+/// 视觉风格对齐参考 App「界面显示」：小灰分组标签 + 圆角卡片行 + 行下灰字说明
+///（用户定 2026-12-27）。
 struct SettingsRootView: View {
     var inline: Bool = false
 
@@ -31,6 +33,71 @@ struct SettingsRootView: View {
     }
 }
 
+// MARK: - 卡片行组件（参考 App「界面显示」风格）
+
+/// 设置卡片行：标签+控制上行、灰字说明下行、圆角卡片底。
+/// stacked=true 时控制控件整行置标签下方（radio/文本域等宽控件）。
+struct SettingsCardRow<Control: View>: View {
+    let label: String
+    var description: String? = nil
+    var stacked: Bool = false
+    @ViewBuilder var control: () -> Control
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if stacked {
+                Text(label).font(.system(size: 13))
+                control()
+            } else {
+                HStack(spacing: 10) {
+                    Text(label).font(.system(size: 13))
+                    Spacer(minLength: 8)
+                    control()
+                }
+            }
+            if let description, !description.isEmpty {
+                Text(description)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.primary.opacity(0.045))
+        )
+    }
+}
+
+/// 小灰分组标签（参考 App 的「窗口/动画」式小标签）
+struct SettingsGroupLabel: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11))
+            .foregroundStyle(.secondary)
+            .padding(.top, 4)
+    }
+}
+
+/// 设置卡片容器：滚动 + 限宽列 + 卡片间距
+struct SettingsCardList<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                content()
+            }
+            .padding(16)
+            .frame(maxWidth: 720, alignment: .leading)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
 // MARK: - 通用
 
 struct GeneralSettingsPane: View {
@@ -39,22 +106,27 @@ struct GeneralSettingsPane: View {
     @AppStorage("bentv.refreshIntervalMinutes") private var refreshIntervalMinutes = 60
 
     var body: some View {
-        Form {
-            Section("启动") {
-                Toggle("登录时启动 BENTV", isOn: $launchAtLogin)
+        SettingsCardList {
+            SettingsGroupLabel(text: "启动")
+            SettingsCardRow(label: "登录时启动 BENTV") {
+                Toggle("", isOn: $launchAtLogin)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
             }
-            Section("订阅自动刷新") {
-                Toggle("启用自动刷新", isOn: $autoRefreshConfigs)
-                Stepper("刷新间隔：\(refreshIntervalMinutes) 分钟",
-                        value: $refreshIntervalMinutes, in: 5...1440, step: 5)
+            SettingsGroupLabel(text: "订阅自动刷新")
+            SettingsCardRow(label: "启用自动刷新",
+                            description: "调度器每 60 秒巡检；仅对启用且开启自动刷新的远端订阅生效。") {
+                Toggle("", isOn: $autoRefreshConfigs)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            SettingsCardRow(label: "刷新间隔：\(refreshIntervalMinutes) 分钟",
+                            stacked: true) {
+                Stepper("", value: $refreshIntervalMinutes, in: 5...1440, step: 5)
+                    .labelsHidden()
                     .disabled(!autoRefreshConfigs)
-                Text("调度器每 60 秒巡检；仅对启用且开启自动刷新的远端订阅生效。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
     }
 }
 
@@ -71,23 +143,21 @@ struct CacheSettingsPane: View {
     }()
 
     var body: some View {
-        Form {
-            Section("预览图缓存") {
-                LabeledContent("当前占用", value: Self.formatter.string(fromByteCount: cacheBytes))
-                Toggle("自动刷新预览图", isOn: $autoRefreshPreview)
-                HStack {
-                    Button("清除预览图缓存") { clear() }
+        SettingsCardList {
+            SettingsGroupLabel(text: "预览图缓存")
+            SettingsCardRow(label: "当前占用：\(Self.formatter.string(fromByteCount: cacheBytes))",
+                            description: "目录：\(BTPaths.previewCache.path)") {
+                HStack(spacing: 8) {
+                    Button("清除") { clear() }
                     Button("重新统计") { measure() }
                 }
-                Text("目录：\(BTPaths.previewCache.path)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+            }
+            SettingsCardRow(label: "自动刷新预览图") {
+                Toggle("", isOn: $autoRefreshPreview)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
         .onAppear(perform: measure)
     }
 
@@ -111,25 +181,32 @@ struct VideoSettingsPane: View {
     @AppStorage("bentv.hlsAdblock") private var hlsAdblock = true
 
     var body: some View {
-        Form {
-            Section("播放内核（M5 接入 KSOptions）") {
-                Picker("内核策略", selection: $playerKernel) {
+        SettingsCardList {
+            SettingsGroupLabel(text: "播放内核")
+            SettingsCardRow(label: "内核策略",
+                            description: "自动 = 双内核切换；AVPlayer HLS 优先；FFmpeg 兼容优先。",
+                            stacked: true) {
+                Picker("", selection: $playerKernel) {
                     Text("自动（双内核切换）").tag("auto")
                     Text("AVPlayer（HLS 优先）").tag("avplayer")
                     Text("FFmpeg（兼容优先）").tag("ffmpeg")
                 }
                 .pickerStyle(.radioGroup)
-                Toggle("VideoToolbox 硬件解码", isOn: $videotoolbox)
+                .labelsHidden()
             }
-            Section("HLS 去广告") {
-                Toggle("本地代理过滤（m3u8）", isOn: $hlsAdblock)
-                Text("规则 + 启发式过滤 m3u8 流中的贴片/片头广告（移植自 Arcane 的 WebHTV 管线）。自定义规则：App Support/local.bart222.BENTV/Hls/rules.json（缺失时用内置默认）。")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            SettingsCardRow(label: "VideoToolbox 硬件解码") {
+                Toggle("", isOn: $videotoolbox)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            SettingsGroupLabel(text: "HLS 去广告")
+            SettingsCardRow(label: "本地代理过滤（m3u8）",
+                            description: "规则 + 启发式过滤 m3u8 流中的贴片/片头广告（移植自 Arcane 的 WebHTV 管线）。自定义规则：App Support/local.bart222.BENTV/Hls/rules.json（缺失时用内置默认）。") {
+                Toggle("", isOn: $hlsAdblock)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
     }
 }
 
@@ -141,19 +218,27 @@ struct ChannelSettingsPane: View {
     @AppStorage("bentv.hideEmptyGroups") private var hideEmptyGroups = false
 
     var body: some View {
-        Form {
-            Section("列表") {
-                Picker("排序", selection: $channelSort) {
+        SettingsCardList {
+            SettingsGroupLabel(text: "列表")
+            SettingsCardRow(label: "排序", stacked: true) {
+                Picker("", selection: $channelSort) {
                     Text("名称").tag("name")
                     Text("分组").tag("group")
                 }
                 .pickerStyle(.radioGroup)
-                Toggle("同名频道合并（主 + 备选）", isOn: $mergeDuplicates)
-                Toggle("隐藏空分组", isOn: $hideEmptyGroups)
+                .labelsHidden()
+            }
+            SettingsCardRow(label: "同名频道合并（主 + 备选）") {
+                Toggle("", isOn: $mergeDuplicates)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            SettingsCardRow(label: "隐藏空分组") {
+                Toggle("", isOn: $hideEmptyGroups)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
     }
 }
 
@@ -164,19 +249,20 @@ struct EPGSettingsPane: View {
     @AppStorage("bentv.epgIntervalHours") private var epgIntervalHours = 12
 
     var body: some View {
-        Form {
-            Section("节目单") {
-                Toggle("自动更新 EPG", isOn: $epgAutoUpdate)
-                Stepper("更新间隔：\(epgIntervalHours) 小时",
-                        value: $epgIntervalHours, in: 1...168)
+        SettingsCardList {
+            SettingsGroupLabel(text: "节目单")
+            SettingsCardRow(label: "自动更新 EPG",
+                            description: "EPG 地址在订阅内配置（M3 实装解析与节目单 UI）。") {
+                Toggle("", isOn: $epgAutoUpdate)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            SettingsCardRow(label: "更新间隔：\(epgIntervalHours) 小时", stacked: true) {
+                Stepper("", value: $epgIntervalHours, in: 1...168)
+                    .labelsHidden()
                     .disabled(!epgAutoUpdate)
-                Text("EPG 地址在订阅内配置（M3 实装解析与节目单 UI）。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
     }
 }
 
@@ -191,38 +277,47 @@ struct AdvancedSettingsPane: View {
     @AppStorage("bentv.tmdbApiKey") private var tmdbApiKey = ""
 
     var body: some View {
-        Form {
-            Section("代理") {
-                Picker("模式", selection: $proxyMode) {
+        SettingsCardList {
+            SettingsGroupLabel(text: "代理")
+            SettingsCardRow(label: "模式", stacked: true) {
+                Picker("", selection: $proxyMode) {
                     Text("跟随系统").tag("system")
                     Text("HTTP").tag("http")
                     Text("SOCKS5").tag("socks5")
                 }
                 .pickerStyle(.radioGroup)
-                if proxyMode != "system" {
-                    HStack {
+                .labelsHidden()
+            }
+            if proxyMode != "system" {
+                SettingsCardRow(label: "主机 / 端口", stacked: true) {
+                    HStack(spacing: 8) {
                         TextField("主机", text: $proxyHost)
+                            .textFieldStyle(.roundedBorder)
                         TextField("端口", text: $proxyPort)
+                            .textFieldStyle(.roundedBorder)
                             .frame(width: 80)
                     }
                 }
             }
-            Section("TMDB（Rex 官方站源）") {
-                TextField("API Key（v3）", text: $tmdbApiKey,
-                          prompt: Text("themoviedb.org 申请的 32 位 key"))
-                Text("「Rex TMDB 影视数据」模块拉取榜单/片单用；「动漫放送数据」无需 Key。修改后重新进入该站源即生效。")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            SettingsGroupLabel(text: "TMDB（Rex 官方站源）")
+            SettingsCardRow(label: "API Key（v3）",
+                            description: "「Rex TMDB 影视数据」模块拉取榜单/片单用；「动漫放送数据」无需 Key。修改后重新进入该站源即生效。",
+                            stacked: true) {
+                TextField("themoviedb.org 申请的 32 位 key", text: $tmdbApiKey)
+                    .textFieldStyle(.roundedBorder)
             }
-            Section("备选频道") {
-                Toggle("播放失败自动切换备选", isOn: $alternativeAutoSwitch)
-                Stepper("超时：\(alternativeTimeout) 秒",
-                        value: $alternativeTimeout, in: 5...120)
+            SettingsGroupLabel(text: "备选频道")
+            SettingsCardRow(label: "播放失败自动切换备选") {
+                Toggle("", isOn: $alternativeAutoSwitch)
+                    .toggleStyle(.switch)
+                    .labelsHidden()
+            }
+            SettingsCardRow(label: "超时：\(alternativeTimeout) 秒", stacked: true) {
+                Stepper("", value: $alternativeTimeout, in: 5...120)
+                    .labelsHidden()
                     .disabled(!alternativeAutoSwitch)
             }
         }
-        .formStyle(.grouped)
-        .padding(.top, 8)
     }
 }
 
