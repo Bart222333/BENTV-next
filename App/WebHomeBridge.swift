@@ -418,14 +418,18 @@ final class WebHomeBridge: NSObject, WKScriptMessageHandler {
     private func resolve(_ id: String, _ object: Any?) {
         var json = "null"
         if let object {
-            if let data = try? JSONSerialization.data(withJSONObject: object, options: []),
-               let text = String(data: data, encoding: .utf8) {
-                json = text
-            } else if let text = object as? String,
-                      let data = try? JSONSerialization.data(withJSONObject: [text],
-                                                             options: [.fragmentsAllowed]),
-                      var fragment = String(data: data, encoding: .utf8) {
-                // 字符串等碎片：包一层数组再剥壳，得到合法 JSON 字面量
+            // 任意合法 JSON 值包数组序列化（fragmentsAllowed）再剥壳：
+            // 顶层裸字符串/标量走 data(withJSONObject:options:[]) 会抛
+            // NSException——try? 抓不住 ObjC 异常（网关 resolve 闪退根因）
+            let jsonOK = object is [Any] || object is [String: Any] || object is String
+                || object is Int || object is Double || object is Bool
+                || object is NSNull
+            var sanitized: Any = object
+            if let d = object as? Double, d.isInfinite || d.isNaN { sanitized = NSNull() }
+            if jsonOK,
+               let data = try? JSONSerialization.data(withJSONObject: [sanitized],
+                                                      options: [.fragmentsAllowed]),
+               var fragment = String(data: data, encoding: .utf8) {
                 fragment.removeFirst()
                 fragment.removeLast()
                 json = fragment

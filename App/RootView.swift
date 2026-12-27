@@ -115,9 +115,6 @@ struct RootView: View {
                     .tag(SidebarItem.website(url: site.url))
                     .padding(.leading, 16)
             }
-            Label("选择站源…", systemImage: "ellipsis.circle")
-                .tag(SidebarItem.vod(siteAPI: nil))
-                .padding(.leading, 16)
             Label("网站列表…", systemImage: "list.bullet")
                 .tag(SidebarItem.website(url: nil))
                 .padding(.leading, 16)
@@ -147,7 +144,7 @@ struct RootView: View {
         case .vod(let siteAPI):
             VodView(presetSiteAPI: siteAPI)
         case .website(let url):
-            WebSiteView(presetURL: url)
+            WebSiteView(preset: url.map(WebsitePreset.select) ?? .clear)
         case .settings:
             // 侧边栏「设置」分区：内嵌设置页（窗口版经菜单/Cmd+, 仍可用）
             SettingsRootView(inline: true)

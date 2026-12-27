@@ -27,25 +27,39 @@ private func applyMixedContentAllowance(to preferences: WKPreferences) {
     // 其余版本：无入口，保持系统默认（勿再裸 setValue，否则 NSUnknownKeyException）
 }
 
+/// 网站 pane 预设态：keep=不动 / clear=回列表管理视图 / select=直开站点
+enum WebsitePreset: Hashable {
+    case keep, clear, select(String)
+}
+
 /// 网站源（P1-16 webHome）：启用开关 + 名称 + 网页地址 + 删除（对齐用户截图形态），
 /// 侧边栏「网站」分区内嵌 WKWebView 浏览；持久化 cookie/localStorage 保留站点登录态。
+/// 浏览态不显示页内站点竖栏（侧边栏已列站点，用户定 2026-12-27）；
+/// 列表管理视图仅经侧边栏「网站列表…」进入。
 struct WebSiteView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \WebSite.sortOrder) private var sites: [WebSite]
     @State private var selected: WebSite?
     @State private var showAdd = false
 
-    /// 侧边栏二级菜单预设站点（nil = 不预选）
-    var presetURL: String? = nil
+    var preset: WebsitePreset = .keep
 
     private var enabledSites: [WebSite] { sites.filter(\.enabled) }
 
     var body: some View {
-        HSplitView {
-            siteList
-                .frame(minWidth: 180, idealWidth: 200, maxWidth: 260)
-            browsePane
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        Group {
+            if selected == nil {
+                // 列表管理视图（侧边栏「网站列表…」进入）
+                HSplitView {
+                    siteList
+                        .frame(minWidth: 180, idealWidth: 200, maxWidth: 260)
+                    browsePane
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else {
+                // 浏览视图：站点选择走侧边栏，页内竖栏不再显示
+                browsePane
+            }
         }
         .navigationTitle("网站")
         .toolbar {
@@ -60,11 +74,17 @@ struct WebSiteView: View {
         .sheet(isPresented: $showAdd) {
             AddWebSiteView()
         }
-        // 侧边栏二级菜单跳转：预设站点 → 直接打开浏览
-        .task(id: presetURL) {
-            guard let presetURL else { return }
-            if selected?.url != presetURL {
-                selected = sites.first(where: { $0.url == presetURL })
+        // 侧边栏二级菜单跳转：直开站点 / 回列表管理视图
+        .task(id: preset) {
+            switch preset {
+            case .keep:
+                break
+            case .clear:
+                selected = nil
+            case .select(let url):
+                if selected?.url != url {
+                    selected = sites.first(where: { $0.url == url })
+                }
             }
         }
     }
