@@ -1,8 +1,9 @@
 import SwiftUI
+import SwiftData
+import BTCore
 import BTUI
 
 /// 设置窗口：7 页签语义对齐现版 BENTV（通用/缓存/视频/频道/EPG/高级/软件更新）。
-/// M0 为骨架：通用与关于实装占位，其余页签 M4 对齐旧版表单。
 /// 旧版最痛的工具栏 swizzle hack（bentv_compat.m）在此自然消失——标准 SwiftUI Settings。
 struct SettingsRootView: View {
     var body: some View {
@@ -26,23 +27,25 @@ struct SettingsRootView: View {
     }
 }
 
-// MARK: - 通用（M0 即有真实设置项）
+// MARK: - 通用
 
 struct GeneralSettingsPane: View {
     @AppStorage("bentv.launchAtLogin") private var launchAtLogin = false
     @AppStorage("bentv.autoRefreshConfigs") private var autoRefreshConfigs = true
+    @AppStorage("bentv.refreshIntervalMinutes") private var refreshIntervalMinutes = 60
 
     var body: some View {
         Form {
             Section("启动") {
                 Toggle("登录时启动 BENTV", isOn: $launchAtLogin)
             }
-            Section("订阅") {
-                Toggle("自动刷新订阅配置", isOn: $autoRefreshConfigs)
-            }
-            Section {
-                Text("其余设置项于 M4 对齐旧版（缓存/视频/频道/EPG/高级页签同步实装）。")
-                    .font(.callout)
+            Section("订阅自动刷新") {
+                Toggle("启用自动刷新", isOn: $autoRefreshConfigs)
+                Stepper("刷新间隔：\(refreshIntervalMinutes) 分钟",
+                        value: $refreshIntervalMinutes, in: 5...1440, step: 5)
+                    .disabled(!autoRefreshConfigs)
+                Text("调度器每 60 秒巡检；仅对启用且开启自动刷新的远端订阅生效。")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -51,45 +54,157 @@ struct GeneralSettingsPane: View {
     }
 }
 
-// MARK: - 占位页签（M4 实装）
+// MARK: - 缓存
 
-struct PlaceholderSettingsPane: View {
-    let title: String
-    let milestone: String
+struct CacheSettingsPane: View {
+    @AppStorage("bentv.autoRefreshPreview") private var autoRefreshPreview = false
+    @State private var cacheBytes: Int64 = 0
+
+    private static let formatter: ByteCountFormatter = {
+        let f = ByteCountFormatter()
+        f.countStyle = .file
+        return f
+    }()
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "hammer")
-                .font(.system(size: 32, weight: .light))
-                .foregroundStyle(BENTVTheme.accent)
-            Text(title)
-                .font(.headline)
-            Text("\(milestone) 里程碑实装，语义对齐现版 BENTV 对应页签")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+        Form {
+            Section("预览图缓存") {
+                LabeledContent("当前占用", value: Self.formatter.string(fromByteCount: cacheBytes))
+                Toggle("自动刷新预览图", isOn: $autoRefreshPreview)
+                HStack {
+                    Button("清除预览图缓存") { clear() }
+                    Button("重新统计") { measure() }
+                }
+                Text("目录：\(BTPaths.previewCache.path)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .formStyle(.grouped)
+        .padding(.top, 8)
+        .onAppear(perform: measure)
+    }
+
+    private func measure() {
+        cacheBytes = BTPaths.directorySize(BTPaths.previewCache)
+    }
+
+    private func clear() {
+        let dir = BTPaths.previewCache
+        try? FileManager.default.removeItem(at: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        measure()
     }
 }
 
-struct CacheSettingsPane: View {
-    var body: some View { PlaceholderSettingsPane(title: "缓存", milestone: "M4") }
-}
+// MARK: - 视频
 
 struct VideoSettingsPane: View {
-    var body: some View { PlaceholderSettingsPane(title: "视频", milestone: "M4") }
+    @AppStorage("bentv.playerKernel") private var playerKernel = "auto"
+    @AppStorage("bentv.videotoolbox") private var videotoolbox = true
+
+    var body: some View {
+        Form {
+            Section("播放内核（M5 接入 KSOptions）") {
+                Picker("内核策略", selection: $playerKernel) {
+                    Text("自动（双内核切换）").tag("auto")
+                    Text("AVPlayer（HLS 优先）").tag("avplayer")
+                    Text("FFmpeg（兼容优先）").tag("ffmpeg")
+                }
+                .pickerStyle(.radioGroup)
+                Toggle("VideoToolbox 硬件解码", isOn: $videotoolbox)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.top, 8)
+    }
 }
+
+// MARK: - 频道
 
 struct ChannelSettingsPane: View {
-    var body: some View { PlaceholderSettingsPane(title: "频道", milestone: "M4") }
+    @AppStorage("bentv.channelSort") private var channelSort = "name"
+    @AppStorage("bentv.mergeDuplicates") private var mergeDuplicates = true
+    @AppStorage("bentv.hideEmptyGroups") private var hideEmptyGroups = false
+
+    var body: some View {
+        Form {
+            Section("列表") {
+                Picker("排序", selection: $channelSort) {
+                    Text("名称").tag("name")
+                    Text("分组").tag("group")
+                }
+                .pickerStyle(.radioGroup)
+                Toggle("同名频道合并（主 + 备选）", isOn: $mergeDuplicates)
+                Toggle("隐藏空分组", isOn: $hideEmptyGroups)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.top, 8)
+    }
 }
+
+// MARK: - EPG
 
 struct EPGSettingsPane: View {
-    var body: some View { PlaceholderSettingsPane(title: "EPG", milestone: "M3") }
+    @AppStorage("bentv.epgAutoUpdate") private var epgAutoUpdate = true
+    @AppStorage("bentv.epgIntervalHours") private var epgIntervalHours = 12
+
+    var body: some View {
+        Form {
+            Section("节目单") {
+                Toggle("自动更新 EPG", isOn: $epgAutoUpdate)
+                Stepper("更新间隔：\(epgIntervalHours) 小时",
+                        value: $epgIntervalHours, in: 1...168)
+                    .disabled(!epgAutoUpdate)
+                Text("EPG 地址在订阅内配置（M3 实装解析与节目单 UI）。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.top, 8)
+    }
 }
 
+// MARK: - 高级
+
 struct AdvancedSettingsPane: View {
-    var body: some View { PlaceholderSettingsPane(title: "高级", milestone: "M4") }
+    @AppStorage("bentv.proxyMode") private var proxyMode = "system"
+    @AppStorage("bentv.proxyHost") private var proxyHost = ""
+    @AppStorage("bentv.proxyPort") private var proxyPort = ""
+    @AppStorage("bentv.alternativeAutoSwitch") private var alternativeAutoSwitch = true
+    @AppStorage("bentv.alternativeTimeoutSeconds") private var alternativeTimeout = 15
+
+    var body: some View {
+        Form {
+            Section("代理") {
+                Picker("模式", selection: $proxyMode) {
+                    Text("跟随系统").tag("system")
+                    Text("HTTP").tag("http")
+                    Text("SOCKS5").tag("socks5")
+                }
+                .pickerStyle(.radioGroup)
+                if proxyMode != "system" {
+                    HStack {
+                        TextField("主机", text: $proxyHost)
+                        TextField("端口", text: $proxyPort)
+                            .frame(width: 80)
+                    }
+                }
+            }
+            Section("备选频道") {
+                Toggle("播放失败自动切换备选", isOn: $alternativeAutoSwitch)
+                Stepper("超时：\(alternativeTimeout) 秒",
+                        value: $alternativeTimeout, in: 5...120)
+                    .disabled(!alternativeAutoSwitch)
+            }
+        }
+        .formStyle(.grouped)
+        .padding(.top, 8)
+    }
 }
 
 // MARK: - 软件更新 / 关于
@@ -102,7 +217,7 @@ struct AboutPane: View {
                 .foregroundStyle(BENTVTheme.accent)
             Text("BENTV")
                 .font(.title.bold())
-            Text("版本 0.1.0（1）· 重写版 M0 骨架")
+            Text("版本 0.1.0（1）· 重写版")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             GroupBox {

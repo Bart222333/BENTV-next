@@ -67,7 +67,12 @@ struct RootView: View {
             }
         }
         .navigationTitle("BENTV")
+        .task {
+            SubscriptionRefreshScheduler.shared.start(context: context)
+        }
     }
+
+    @Environment(\.modelContext) private var context
 }
 
 /// 未实装分区占位页。

@@ -26,6 +26,8 @@ public final class Subscription {
     public var enabled: Bool = true
     /// 当前使用配置（排他，对应旧版 selectConfigId）
     public var isSelected: Bool = false
+    /// 自动刷新上次执行时间（调度器判据）
+    public var lastRefreshedAt: Date?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
 

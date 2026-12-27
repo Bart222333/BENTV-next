@@ -103,11 +103,19 @@ struct SubscriptionRow: View {
             }
             Spacer()
             Toggle("", isOn: Binding(
+                get: { sub.autoRefresh },
+                set: { sub.autoRefresh = $0; try? context.save() }
+            ))
+            .toggleStyle(.switch)
+            .labelsHidden()
+            .help("自动刷新（远端订阅）")
+            Toggle("", isOn: Binding(
                 get: { sub.enabled },
                 set: { sub.enabled = $0; try? context.save() }
             ))
             .toggleStyle(.switch)
             .labelsHidden()
+            .help("启用")
             if !sub.isSelected {
                 Button("使用") {
                     try? SubscriptionService.select(sub, in: context)
