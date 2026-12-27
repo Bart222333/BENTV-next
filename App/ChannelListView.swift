@@ -14,7 +14,10 @@ struct PlayTarget: Identifiable {
 }
 
 /// 直播频道列表（P0-3/P0-4）：配置选择 + 分组过滤 + 搜索 + 收藏/最近播放 + 播放。
+/// `allSources: true` 时为「全部来源」聚合视图（P1-15）：合并所有启用配置的频道，行内标注来源。
 struct ChannelListView: View {
+    var allSources: Bool = false
+
     @Environment(\.modelContext) private var context
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @Query(sort: \Channel.name) private var allChannels: [Channel]
@@ -25,12 +28,25 @@ struct ChannelListView: View {
     @State private var playing: PlayTarget?
 
     private var activeSub: Subscription? {
-        displayedSub ?? subscriptions.first(where: \.isSelected) ?? subscriptions.first(where: { $0.enabled })
+        if allSources { return nil }
+        return displayedSub ?? subscriptions.first(where: \.isSelected) ?? subscriptions.first(where: { $0.enabled })
+    }
+
+    private var scopeSubs: [Subscription] {
+        if allSources { return subscriptions.filter(\.enabled) }
+        return activeSub.map { [$0] } ?? []
+    }
+
+    private var sourceTitles: [PersistentIdentifier: String] {
+        Dictionary(uniqueKeysWithValues: subscriptions.map { ($0.id, $0.title) })
     }
 
     private var subChannels: [Channel] {
-        guard let sub = activeSub else { return [] }
-        return allChannels.filter { $0.subscription?.id == sub.id }
+        let ids = Set(scopeSubs.map(\.id))
+        return allChannels.filter { channel in
+            guard let sid = channel.subscription?.id else { return false }
+            return ids.contains(sid)
+        }
     }
 
     private var groups: [String] {
@@ -57,25 +73,27 @@ struct ChannelListView: View {
                 channelList
             }
         }
-        .navigationTitle(activeSub?.title ?? "直播")
+        .navigationTitle(allSources ? "全部来源" : activeSub?.title ?? "直播")
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    ForEach(subscriptions.filter { $0.enabled }) { sub in
-                        Button {
-                            displayedSub = sub
-                            groupFilter = nil
-                        } label: {
-                            HStack {
-                                Text(sub.title)
-                                if sub.id == activeSub?.id {
-                                    Image(systemName: "checkmark")
+            if !allSources {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        ForEach(subscriptions.filter { $0.enabled }) { sub in
+                            Button {
+                                displayedSub = sub
+                                groupFilter = nil
+                            } label: {
+                                HStack {
+                                    Text(sub.title)
+                                    if sub.id == activeSub?.id {
+                                        Image(systemName: "checkmark")
+                                    }
                                 }
                             }
                         }
+                    } label: {
+                        Label("配置", systemImage: "slider.horizontal.3")
                     }
-                } label: {
-                    Label("配置", systemImage: "slider.horizontal.3")
                 }
             }
             ToolbarItem(placement: .primaryAction) {
@@ -116,7 +134,12 @@ struct ChannelListView: View {
     private var channelList: some View {
         List {
             ForEach(filtered) { channel in
-                ChannelRow(channel: channel) {
+                ChannelRow(
+                    channel: channel,
+                    sourceBadge: allSources
+                        ? (channel.subscription?.id).flatMap { sourceTitles[$0] }
+                        : nil
+                ) {
                     play(channel, url: channel.url)
                 }
             }
@@ -129,7 +152,7 @@ struct ChannelListView: View {
             Image(systemName: "dot.radiowaves.left.and.right")
                 .font(.system(size: 40, weight: .light))
                 .foregroundStyle(BENTVTheme.accent)
-            Text("没有可用配置").font(.title2)
+            Text(allSources ? "没有启用的配置" : "没有可用配置").font(.title2)
             Text("到「订阅管理」添加 m3u 订阅后回到这里")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -152,6 +175,7 @@ struct ChannelListView: View {
 struct ChannelRow: View {
     @Environment(\.modelContext) private var context
     let channel: Channel
+    var sourceBadge: String? = nil
     let onPlay: () -> Void
 
     var body: some View {
@@ -166,6 +190,14 @@ struct ChannelRow: View {
                             Text(group)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                        }
+                        if let sourceBadge, !sourceBadge.isEmpty {
+                            Text(sourceBadge)
+                                .font(.caption2)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(Capsule().fill(BENTVTheme.accent.opacity(0.16)))
+                                .foregroundStyle(BENTVTheme.accent)
                         }
                         if channel.favoriteRank != nil {
                             Image(systemName: "heart.fill")

@@ -173,7 +173,7 @@ public enum SubscriptionService {
     }
 
     /// 无 scheme 的地址补 https://（用户常直接粘贴 host:port/path）
-    nonisolated static func normalizeAddress(_ value: String) -> String {
+    public nonisolated static func normalizeAddress(_ value: String) -> String {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.contains("://") ? trimmed : "https://\(trimmed)"
     }

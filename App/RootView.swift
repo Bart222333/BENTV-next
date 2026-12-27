@@ -52,14 +52,18 @@ struct RootView: View {
             switch selection ?? .live {
             case .live:
                 ChannelListView()
+            case .allSources:
+                ChannelListView(allSources: true)
             case .favorites:
                 FavoritesView()
             case .recent:
                 RecentView()
             case .subscriptions:
                 SubscriptionView()
-            case .allSources, .vod, .websites:
-                SectionPlaceholder(section: selection ?? .live)
+            case .websites:
+                WebSiteView()
+            case .vod:
+                SectionPlaceholder(section: .vod)
             }
         }
         .navigationTitle("BENTV")
