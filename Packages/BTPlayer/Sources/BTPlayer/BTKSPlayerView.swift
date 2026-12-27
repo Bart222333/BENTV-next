@@ -27,6 +27,9 @@ public struct BTKSPlayerView: View {
     @State private var coordinator = KSVideoPlayer.Coordinator()
     @State private var currentTitle: String
     @State private var errorMessage: String?
+    /// 进度条拖拽态（拖拽中只更新草稿值，松手才 commit seek）
+    @State private var scrubbing = false
+    @State private var scrubValue: Double = 0
 
     public init(url: String, title: String, headers: [String: String] = [:],
                 onClose: @escaping () -> Void) {
@@ -51,7 +54,7 @@ public struct BTKSPlayerView: View {
     }
 
     public var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack {
             if let parsed = URL(string: url), !url.isEmpty {
                 KSCorePlayerView(config: coordinator, url: parsed, options: makeOptions(),
                                  title: $currentTitle, subtitleDataSource: nil)
@@ -77,6 +80,12 @@ public struct BTKSPlayerView: View {
                 Spacer()
             }
             .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+            // M5 起实装：底部控制排（播放/暂停 + ±10s + 时间 + 进度条）
+            if let parsed = URL(string: url), !url.isEmpty {
+                controlBar
+            }
 
             if let errorMessage {
                 VStack {
@@ -87,9 +96,9 @@ public struct BTKSPlayerView: View {
                         .padding(.vertical, 8)
                         .background(Capsule().fill(.ultraThinMaterial))
                         .foregroundStyle(.white)
-                        .padding(.bottom, 48)
+                        .padding(.bottom, 76)
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
             }
         }
         .background(Color.black)
@@ -103,6 +112,97 @@ public struct BTKSPlayerView: View {
                 break
             }
         }
+    }
+
+    // MARK: - 控制排
+
+    private var isPlaying: Bool { coordinator.state.isPlaying }
+
+    private func togglePlay() {
+        guard let layer = coordinator.playerLayer else { return }
+        if coordinator.state.isPlaying { layer.pause() } else { layer.play() }
+    }
+
+    private var controlBar: some View {
+        HStack(spacing: 10) {
+            Button(action: togglePlay) {
+                Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                    .font(.system(size: 24))
+            }
+            .buttonStyle(.plain)
+            .help(isPlaying ? "暂停" : "播放")
+
+            Button(action: { coordinator.skip(interval: -10) }) {
+                Image(systemName: "gobackward.10")
+                    .font(.system(size: 15))
+            }
+            .buttonStyle(.plain)
+            .help("后退 10 秒")
+
+            Button(action: { coordinator.skip(interval: 10) }) {
+                Image(systemName: "goforward.10")
+                    .font(.system(size: 15))
+            }
+            .buttonStyle(.plain)
+            .help("快进 10 秒")
+
+            Text(timeLabel)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.85))
+                .fixedSize()
+
+            seekSlider
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 24)
+        .padding(.bottom, 18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private var durationSeconds: Double {
+        Double(coordinator.timemodel.totalTime)
+    }
+
+    /// 直播/未知时长（totalTime ≤ 1）时进度条禁用降透明
+    private var seekSlider: some View {
+        Slider(
+            value: Binding(
+                get: {
+                    scrubbing ? scrubValue : Double(coordinator.timemodel.currentTime)
+                },
+                set: { newValue in
+                    if scrubbing {
+                        scrubValue = newValue
+                    } else {
+                        coordinator.seek(time: newValue)
+                    }
+                }
+            ),
+            in: 0...max(durationSeconds, 1),
+            onEditingChanged: { editing in
+                scrubbing = editing
+                if !editing { coordinator.seek(time: scrubValue) }
+            }
+        )
+        .disabled(durationSeconds <= 1)
+        .opacity(durationSeconds <= 1 ? 0.4 : 1)
+    }
+
+    private var timeLabel: String {
+        func format(_ seconds: Int) -> String {
+            let hours = seconds / 3600
+            let minutes = (seconds % 3600) / 60
+            let secs = seconds % 60
+            if hours > 0 { return String(format: "%d:%02d:%02d", hours, minutes, secs) }
+            return String(format: "%02d:%02d", minutes, secs)
+        }
+        let current = coordinator.timemodel.currentTime
+        let total = coordinator.timemodel.totalTime
+        if total > 1 { return "\(format(current)) / \(format(total))" }
+        return format(current)
     }
 
     private var invalidAddressView: some View {

@@ -24,10 +24,12 @@ public final class JsSpiderRuntime {
     private let context: OpaquePointer?
     private let queue: DispatchQueue
 
-    public init(source: String) throws {
+    public init(source: String, memoryLimitBytes: Int = 256 * 1024 * 1024) throws {
+        // 256MB：64MB 时 Pornhub 详情页（整页 HTML 数 MB + regex/cheerio 解析）
+        // 会 out of memory（网络探针实证）；上限非预分配，按实际用量计
         queue = DispatchQueue(label: "btvod.js-spider")
         let rt = cj_new_runtime()
-        cj_set_memory_limit(rt, 64 * 1024 * 1024)
+        cj_set_memory_limit(rt, memoryLimitBytes)
         let ctx = cj_new_context(rt)
         runtime = rt
         context = ctx

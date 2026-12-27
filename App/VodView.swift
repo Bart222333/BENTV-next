@@ -572,6 +572,11 @@ struct VodView: View {
             error = "该站源为数据型模块（仅浏览榜单，无详情/播放链路）"
             return nil
         }
+        // loadDetail 抛错（Cloudflare 拦截/堆超限等）：把真实原因亮出来，避免空 sheet
+        if let detailError = object["error"] as? String, !detailError.isEmpty {
+            error = "详情拉取失败：\(detailError)"
+            return nil
+        }
         var playURL = ""
         if let videoURL = object["videoUrl"] as? String, !videoURL.isEmpty {
             playURL = "HD$" + videoURL

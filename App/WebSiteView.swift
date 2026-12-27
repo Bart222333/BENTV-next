@@ -213,10 +213,13 @@ struct WebBrowseView: View {
             WebViewContainer(url: url, coordinator: coordinator, errorBox: errorBox,
                              uiState: uiState, siteName: title, siteURL: url.absoluteString,
                              historyProvider: historyItems) { playURL, playTitle, headers in
-                // 与直播/点播同一单实例播放窗口（坑集 #1）
-                PlayerWindowStore.shared.payload = BTPlayerPayload(
-                    url: playURL, title: playTitle, headers: headers)
-                openWindow(id: "player")
+                // 与直播/点播同一单实例播放窗口 + 统一播放入口（HLS 去广告在此收口）
+                Task {
+                    let payload = await PlayerLaunch.prepare(
+                        url: playURL, title: playTitle, headers: headers)
+                    PlayerWindowStore.shared.payload = payload
+                    openWindow(id: "player")
+                }
             }
                 .overlay { errorOverlay }
                 .overlay { toastOverlay }
