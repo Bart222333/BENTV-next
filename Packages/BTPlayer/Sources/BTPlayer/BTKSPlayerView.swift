@@ -59,25 +59,9 @@ public struct BTKSPlayerView: View {
                 invalidAddressView
             }
 
-            // Infuse §6.5：圆形毛玻璃浮钮 + 标题
-            HStack(spacing: 10) {
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain)
-                .background(Circle().fill(.ultraThinMaterial))
-                .help("关闭")
-                Text(currentTitle.isEmpty ? displayName : currentTitle)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .shadow(color: .black.opacity(0.6), radius: 2)
-                Spacer()
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // 页内顶栏已撤（用户定 2026-12-27）：大叉号与页内标题不要——
+            // 窗口标题栏由 KSCorePlayerView .navigationTitle 承担，保留；
+            // 关闭走窗口红绿灯按钮。
 
             // M5 起实装：底部控制排（播放/暂停 + ±10s + 时间 + 进度条）
             if let parsed = URL(string: url), !url.isEmpty {
