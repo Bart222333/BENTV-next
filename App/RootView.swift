@@ -60,7 +60,6 @@ enum SidebarItem: Hashable {
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var selection: SidebarItem? = .live
-    @State private var expanded: Set<String> = []
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
     @Query(sort: \WebSite.sortOrder) private var websites: [WebSite]
 
@@ -87,7 +86,7 @@ struct RootView: View {
         }
     }
 
-    // MARK: - 侧边栏（三组可展开二级菜单）
+    // MARK: - 侧边栏（分组头不可点；子项缩进常驻；网站并入点播）
 
     private var sidebar: some View {
         List(selection: $selection) {
@@ -96,52 +95,36 @@ struct RootView: View {
             Label("收藏", systemImage: "heart.fill").tag(SidebarItem.favorites)
             Label("最近播放", systemImage: "clock.fill").tag(SidebarItem.recent)
 
-            group("订阅管理", "square.grid.2x2.fill", key: "subs") {
-                Label("订阅", systemImage: "doc.text").tag(SidebarItem.subscriptionList)
-                Label("站源", systemImage: "play.rectangle").tag(SidebarItem.sourceList)
+            Label("订阅管理", systemImage: "square.grid.2x2.fill")
+            Label("订阅", systemImage: "doc.text")
+                .tag(SidebarItem.subscriptionList)
+                .padding(.leading, 16)
+            Label("站源", systemImage: "play.rectangle")
+                .tag(SidebarItem.sourceList)
+                .padding(.leading, 16)
+
+            // 网站并入点播：二级菜单同列站源与网站（用户定 2026-12-27）
+            Label("点播", systemImage: "play.rectangle.fill")
+            ForEach(enabledSites) { site in
+                Label(site.name, systemImage: "curlybraces")
+                    .tag(SidebarItem.vod(siteAPI: site.api))
+                    .padding(.leading, 16)
             }
-            group("点播", "play.rectangle.fill", key: "vod") {
-                ForEach(enabledSites) { site in
-                    Label(site.name, systemImage: "curlybraces").tag(SidebarItem.vod(siteAPI: site.api))
-                }
-                Label("选择站源…", systemImage: "ellipsis.circle")
-                    .tag(SidebarItem.vod(siteAPI: nil))
+            ForEach(websites.filter(\.enabled)) { site in
+                Label(site.name, systemImage: "globe")
+                    .tag(SidebarItem.website(url: site.url))
+                    .padding(.leading, 16)
             }
-            group("网站", "globe", key: "web") {
-                ForEach(websites.filter(\.enabled)) { site in
-                    Label(site.name, systemImage: "globe").tag(SidebarItem.website(url: site.url))
-                }
-                Label("网站列表…", systemImage: "ellipsis.circle")
-                    .tag(SidebarItem.website(url: nil))
-            }
+            Label("选择站源…", systemImage: "ellipsis.circle")
+                .tag(SidebarItem.vod(siteAPI: nil))
+                .padding(.leading, 16)
+            Label("网站列表…", systemImage: "list.bullet")
+                .tag(SidebarItem.website(url: nil))
+                .padding(.leading, 16)
 
             Label("设置", systemImage: "gearshape").tag(SidebarItem.settings)
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
-    }
-
-    /// 可展开分组：header 按钮切换展开，子项可选
-    private func group(_ title: String, _ icon: String, key: String,
-                       @ViewBuilder children: () -> some View) -> some View {
-        Section {
-            if expanded.contains(key) {
-                children()
-            }
-        } header: {
-            Button {
-                if expanded.contains(key) { expanded.remove(key) }
-                else { expanded.insert(key) }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: expanded.contains(key) ? "chevron.down" : "chevron.right")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
-                    Image(systemName: icon)
-                    Text(title)
-                }
-            }
-            .buttonStyle(.plain)
-        }
     }
 
     // MARK: - 详情分区
@@ -177,15 +160,9 @@ struct RootView: View {
         case .allSources: selection = .allSources
         case .favorites: selection = .favorites
         case .recent: selection = .recent
-        case .subscriptions:
-            selection = .subscriptionList
-            expanded.insert("subs")
-        case .vod:
-            selection = .vod(siteAPI: nil)
-            expanded.insert("vod")
-        case .websites:
-            selection = .website(url: nil)
-            expanded.insert("web")
+        case .subscriptions: selection = .subscriptionList
+        case .vod: selection = .vod(siteAPI: nil)
+        case .websites: selection = .website(url: nil)
         case .settings: selection = .settings
         }
     }
