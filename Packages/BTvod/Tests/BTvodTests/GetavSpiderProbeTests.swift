@@ -33,4 +33,17 @@ final class GetavSpiderProbeTests: XCTestCase {
         let resource = try await runtime.callAsyncGlobal("loadResource", arguments: [paramsJSON])
         print("[getav] loadResource: \(resource.prefix(240))")
     }
+
+    /// App 侧精确参数形态：category 常量注入 + page（VodView injectParamDefaults 产物）
+    func testGetavWithAppShapedParams() async throws {
+        let path = "/Volumes/E/telegram/getav.js"
+        try XCTSkipIf(!FileManager.default.fileExists(atPath: path))
+        let source = try String(contentsOfFile: path, encoding: .utf8)
+        let runtime = try JsSpiderRuntime(source: source)
+        _ = try? await runtime.call("init", arguments: ["{}"])
+        let json = try await runtime.callAsyncGlobal(
+            "loadList",
+            arguments: ["{\"page\":1,\"category\":\"latest?sort=uploadDate\"}"])
+        print("[getav] app-shaped loadList: \(json.count)B head=\(json.prefix(160))")
+    }
 }

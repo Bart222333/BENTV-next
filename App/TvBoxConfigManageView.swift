@@ -21,9 +21,12 @@ struct TvBoxConfigManageView: View {
             Text("TVBox 站源管理").font(.title3.bold())
                 .frame(maxWidth: .infinity, alignment: .center)
 
-            // 导入配置：标签独立成行，输入框整行宽度（长地址不裁切）
-            VStack(alignment: .leading, spacing: 6) {
-                Text("导入 TVBox JSON 配置").font(.subheadline.bold())
+            // 两个导入块同节奏：标题行（内建动作右靠）→ 输入+动作行 → 说明
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    Text("导入 TVBox JSON 配置").font(.subheadline.bold())
+                    Spacer()
+                }
                 HStack(spacing: 8) {
                     TextField("JSON 订阅地址（https://…/tvbox.json）", text: $configURL)
                         .textFieldStyle(.roundedBorder)
@@ -35,17 +38,16 @@ struct TvBoxConfigManageView: View {
                 }
             }
 
-            // Rex 模块：按钮行 + 独立 URL 输入行 + 说明全文
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Rex 模块（Widget 协议）").font(.subheadline.bold())
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
+                    Text("Rex 模块（Widget 协议）").font(.subheadline.bold())
+                    Spacer()
                     Button("Rex TMDB 影视数据") {
                         importRex(named: "rex-tmdb", title: "Rex TMDB")
                     }
                     Button("动漫放送数据") {
                         importRex(named: "rex-bangumi", title: "动漫放送数据")
                     }
-                    Spacer()
                 }
                 HStack(spacing: 8) {
                     TextField("模块 URL（https://…/xxx.js）", text: $moduleURL)
