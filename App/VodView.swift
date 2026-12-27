@@ -466,13 +466,15 @@ struct VodView: View {
             if widgetMode {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
                 if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any] {
-                    if let modules = metadata["modules"] as? [[String: Any]] {
-                        categories = modules.compactMap { module in
+                    let modules = (metadata["modules"] as? [[String: Any]]) ?? []
+                    // stream/subtitle/danmu 为资源型入口而非可浏览列表：
+                    // getav 首模块即 loadResource(stream)——不过滤则默认列表空
+                    categories = modules.filter { $0["id"] != nil && isListWidgetModule($0) }
+                        .compactMap { module in
                             guard let id = module["id"] as? String,
                                   let name = module["title"] as? String else { return nil }
                             return (id: id, name: name)
                         }
-                    }
                     // 详情缓存 TTL 取模块声明（detailCacheDuration 秒；上限 1h）
                     if let seconds = (metadata["detailCacheDuration"] as? NSNumber)?.doubleValue,
                        seconds > 0 {
@@ -519,10 +521,14 @@ struct VodView: View {
                 }
             } else if widgetMode, let runtime = jsRuntime {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
-                let functionName = widgetFunctionName(metadataJSON: metadataJSON,
-                                                      moduleId: tid, keyword: keyword)
+                let metadata = (try? JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)))
+                    as? [String: Any] ?? [:]
+                let module = widgetModuleForCall(metadata: metadata, moduleId: tid,
+                                                 keyword: keyword)
+                let functionName = (module?["functionName"] as? String) ?? "loadHot"
                 var params: [String: Any] = ["page": page]
                 if !keyword.isEmpty { params["keyword"] = keyword }
+                injectParamDefaults(&params, from: module, metadata: metadata)
                 let paramJSON = String(data: try JSONSerialization.data(withJSONObject: params),
                                        encoding: .utf8) ?? "{}"
                 let json = try await runtime.callAsyncGlobal(functionName, arguments: [paramJSON])
@@ -660,23 +666,56 @@ struct VodView: View {
 
     // MARK: - Widget 协议适配
 
-    private func widgetFunctionName(metadataJSON: String, moduleId: String?,
-                                    keyword: String) -> String {
-        guard let metadata = try? JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any] else {
-            return "loadHot"
-        }
+    /// 资源型模块（stream/subtitle/danmu）不可作列表浏览入口
+    private func isListWidgetModule(_ module: [String: Any]) -> Bool {
+        guard let type = module["type"] as? String else { return true }
+        return !["stream", "subtitle", "danmu"].contains(type)
+    }
+
+    /// 选列表/搜索模块：keyword 非空走顶层 search 声明；否则按分类 id；
+    /// 缺省取首个列表型模块（getav 首模块为 stream 线路，直取 first 会空列表）
+    private func widgetModuleForCall(metadata: [String: Any], moduleId: String?,
+                                     keyword: String) -> [String: Any]? {
+        let modules = (metadata["modules"] as? [[String: Any]]) ?? []
         if !keyword.isEmpty,
            let search = metadata["search"] as? [String: Any],
-           let functionName = search["functionName"] as? String {
-            return functionName
+           search["functionName"] != nil {
+            return search
         }
-        let modules = (metadata["modules"] as? [[String: Any]]) ?? []
         if let moduleId,
-           let module = modules.first(where: { $0["id"] as? String == moduleId }),
-           let functionName = module["functionName"] as? String {
-            return functionName
+           let module = modules.first(where: { $0["id"] as? String == moduleId }) {
+            return module
         }
-        return (modules.first?["functionName"] as? String) ?? "loadHot"
+        return modules.first(where: { isListWidgetModule($0) })
+    }
+
+    /// Rex 约定参数注入：调用方未给的项按声明默认值补（value / enum 首项 / 占位首项）。
+    /// getav 列表模块的 category 常量参数即靠此注入（否则各分类内容串味）
+    private func injectParamDefaults(_ params: inout [String: Any],
+                                     from module: [String: Any]?,
+                                     metadata: [String: Any]?) {
+        for source in [metadata?["globalParams"], module?["params"]] {
+            guard let entries = source as? [[String: Any]] else { continue }
+            for entry in entries {
+                guard let name = entry["name"] as? String, !name.isEmpty,
+                      params[name] == nil else { continue }
+                if let value = entry["value"] as? String, !value.isEmpty {
+                    params[name] = value
+                    continue
+                }
+                if let enums = entry["enumOptions"] as? [[String: Any]],
+                   let first = enums.first, let value = first["value"] as? String,
+                   !value.isEmpty {
+                    params[name] = value
+                    continue
+                }
+                if let placeholders = entry["placeholders"] as? [[String: Any]],
+                   let first = placeholders.first, let value = first["value"] as? String,
+                   !value.isEmpty {
+                    params[name] = value
+                }
+            }
+        }
     }
 
     /// Widget 列表项（id/title/coverUrl/link…）→ maccms Item 形状
