@@ -1,0 +1,236 @@
+import SwiftUI
+import SwiftData
+import BTCore
+import BTUI
+
+/// 订阅管理（P0-1）：列表 + 启用/使用/删除 + 添加（URL/文件/单频道）。
+struct SubscriptionView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
+    @State private var showAdd = false
+
+    var body: some View {
+        List {
+            ForEach(subscriptions) { sub in
+                SubscriptionRow(sub: sub)
+            }
+        }
+        .listStyle(.inset)
+        .toolbar {
+            ToolbarItem {
+                Button {
+                    showAdd = true
+                } label: {
+                    Label("添加订阅", systemImage: "plus")
+                }
+            }
+        }
+        .sheet(isPresented: $showAdd) {
+            AddSubscriptionView()
+        }
+        .overlay {
+            if subscriptions.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "square.grid.2x2")
+                        .font(.system(size: 40, weight: .light))
+                        .foregroundStyle(BENTVTheme.accent)
+                    Text("还没有订阅").font(.title2)
+                    Text("添加 m3u 地址、本地文件或单频道即可开始")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+struct SubscriptionRow: View {
+    @Environment(\.modelContext) private var context
+    let sub: Subscription
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: sub.kind.icon)
+                .foregroundStyle(BENTVTheme.accent)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(sub.title).font(.body)
+                    if sub.isSelected {
+                        Text("使用中")
+                            .font(.caption2)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(BENTVTheme.accent.opacity(0.18)))
+                            .foregroundStyle(BENTVTheme.accent)
+                    }
+                }
+                Text(sub.summaryLine)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { sub.enabled },
+                set: { sub.enabled = $0; try? context.save() }
+            ))
+            .toggleStyle(.switch)
+            .labelsHidden()
+            if !sub.isSelected {
+                Button("使用") {
+                    try? SubscriptionService.select(sub, in: context)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            Button(role: .destructive) {
+                try? SubscriptionService.remove(sub, from: context)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.plain)
+            .help("删除（频道级联删除）")
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// 添加订阅：URL / 本地文件 / 单频道 三模式。
+struct AddSubscriptionView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+
+    enum Mode: String, CaseIterable, Identifiable {
+        case remoteURL = "URL"
+        case localFile = "文件"
+        case singleChannel = "单频道"
+        var id: String { rawValue }
+    }
+
+    @State private var mode: Mode = .remoteURL
+    @State private var title = ""
+    @State private var remoteURL = ""
+    @State private var username = ""
+    @State private var password = ""
+    @State private var filePath: String?
+    @State private var singleName = ""
+    @State private var singleURL = ""
+    @State private var singleGroup = ""
+    @State private var busy = false
+    @State private var error: String?
+    @State private var showFileImporter = false
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("添加订阅").font(.title3.bold())
+            Picker("", selection: $mode) {
+                ForEach(Mode.allCases) { m in
+                    Text(m.rawValue).tag(m)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+
+            Form {
+                TextField("名称（可选，留空自动取）", text: $title)
+
+                switch mode {
+                case .remoteURL:
+                    TextField("订阅地址（m3u/m3u8）", text: $remoteURL, prompt: Text("http://…/playlist.m3u8"))
+                    HStack {
+                        TextField("用户名（可选）", text: $username)
+                        SecureField("密码（可选）", text: $password)
+                    }
+                case .localFile:
+                    HStack {
+                        Text(filePath.map { ($0 as NSString).lastPathComponent } ?? "未选择文件")
+                            .foregroundStyle(filePath == nil ? .secondary : .primary)
+                            .lineLimit(1)
+                        Spacer()
+                        Button("选择…") { showFileImporter = true }
+                    }
+                case .singleChannel:
+                    TextField("频道名称（可选）", text: $singleName)
+                    TextField("频道地址", text: $singleURL, prompt: Text("http://…"))
+                    TextField("分组（可选）", text: $singleGroup)
+                }
+            }
+            .formStyle(.grouped)
+
+            if let error {
+                Text(error)
+                    .font(.callout)
+                    .foregroundStyle(.red)
+            }
+
+            HStack {
+                Button("取消") { dismiss() }
+                Spacer()
+                Button {
+                    submit()
+                } label: {
+                    if busy { ProgressView().controlSize(.small) } else { Text("添加") }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(busy || !canSubmit)
+            }
+        }
+        .padding(20)
+        .frame(width: 480)
+        .fileImporter(isPresented: $showFileImporter,
+                      allowedContentTypes: [.item, .plainText],
+                      allowsMultipleSelection: false) { result in
+            if case .success(let urls) = result, let url = urls.first {
+                filePath = url.path
+                if title.isEmpty {
+                    title = url.deletingPathExtension().lastPathComponent
+                }
+            }
+        }
+    }
+
+    private var canSubmit: Bool {
+        switch mode {
+        case .remoteURL: return !remoteURL.trimmingCharacters(in: .whitespaces).isEmpty
+        case .localFile: return filePath != nil
+        case .singleChannel: return !singleURL.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+    }
+
+    private func submit() {
+        busy = true
+        error = nil
+        Task {
+            defer { busy = false }
+            do {
+                switch mode {
+                case .remoteURL:
+                    _ = try await SubscriptionService.addRemote(
+                        title: title, urlString: remoteURL,
+                        username: username.isEmpty ? nil : username,
+                        password: password.isEmpty ? nil : password,
+                        into: context)
+                case .localFile:
+                    if let filePath {
+                        _ = try SubscriptionService.addFile(title: title, path: filePath, into: context)
+                    }
+                case .singleChannel:
+                    _ = try SubscriptionService.addSingleChannel(
+                        name: singleName, url: singleURL,
+                        group: singleGroup.isEmpty ? nil : singleGroup,
+                        into: context)
+                }
+                dismiss()
+            } catch {
+                self.error = (error as? ServiceErrorDescription)?.description ?? String(describing: error)
+            }
+        }
+    }
+}
+
+/// 错误文案桥接（避免 App 层直接耦合 BTCore 错误类型）
+protocol ServiceErrorDescription {
+    var description: String { get }
+}
+
+extension SubscriptionService.ServiceError: ServiceErrorDescription {}

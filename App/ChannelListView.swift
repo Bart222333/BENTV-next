@@ -1,0 +1,249 @@
+import SwiftUI
+import AppKit
+import SwiftData
+import BTCore
+import BTUI
+import BTPlayer
+
+/// 播放目标：频道 + 实际地址（支持备选频道直播）。
+struct PlayTarget: Identifiable {
+    let id = UUID()
+    let channel: Channel
+    let url: String
+    let title: String
+}
+
+/// 直播频道列表（P0-3/P0-4）：配置选择 + 分组过滤 + 搜索 + 收藏/最近播放 + 播放。
+struct ChannelListView: View {
+    @Environment(\.modelContext) private var context
+    @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
+    @Query(sort: \Channel.name) private var allChannels: [Channel]
+
+    @State private var displayedSub: Subscription?
+    @State private var search = ""
+    @State private var groupFilter: String?
+    @State private var playing: PlayTarget?
+
+    private var activeSub: Subscription? {
+        displayedSub ?? subscriptions.first(where: \.isSelected) ?? subscriptions.first(where: { $0.enabled })
+    }
+
+    private var subChannels: [Channel] {
+        guard let sub = activeSub else { return [] }
+        return allChannels.filter { $0.subscription?.id == sub.id }
+    }
+
+    private var groups: [String] {
+        Array(Set(subChannels.compactMap(\.groupTitle))).sorted()
+    }
+
+    private var filtered: [Channel] {
+        var result = subChannels
+        if let groupFilter {
+            result = result.filter { $0.groupTitle == groupFilter }
+        }
+        let query = search.trimmingCharacters(in: .whitespaces)
+        if !query.isEmpty {
+            result = result.filter { $0.name.localizedCaseInsensitiveContains(query) }
+        }
+        return result
+    }
+
+    var body: some View {
+        Group {
+            if activeSub == nil {
+                emptyState
+            } else {
+                channelList
+            }
+        }
+        .navigationTitle(activeSub?.title ?? "直播")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    ForEach(subscriptions.filter { $0.enabled }) { sub in
+                        Button {
+                            displayedSub = sub
+                            groupFilter = nil
+                        } label: {
+                            HStack {
+                                Text(sub.title)
+                                if sub.id == activeSub?.id {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                        }
+                    }
+                } label: {
+                    Label("配置", systemImage: "slider.horizontal.3")
+                }
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Button {
+                        groupFilter = nil
+                    } label: {
+                        HStack {
+                            Text("全部分组")
+                            if groupFilter == nil { Image(systemName: "checkmark") }
+                        }
+                    }
+                    ForEach(groups, id: \.self) { group in
+                        Button {
+                            groupFilter = group
+                        } label: {
+                            HStack {
+                                Text(group)
+                                if groupFilter == group { Image(systemName: "checkmark") }
+                            }
+                        }
+                    }
+                } label: {
+                    Label("分组", systemImage: "square.stack.3d.up")
+                }
+            }
+        }
+        .searchable(text: $search, placement: .toolbar, prompt: "搜索频道")
+        .sheet(item: $playing) { target in
+            BTKSPlayerView(url: target.url, title: target.title) {
+                touch(target.channel)
+                playing = nil
+            }
+            .frame(minWidth: 720, minHeight: 420)
+        }
+    }
+
+    private var channelList: some View {
+        List {
+            ForEach(filtered) { channel in
+                ChannelRow(channel: channel) {
+                    play(channel, url: channel.url)
+                }
+            }
+        }
+        .listStyle(.inset)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "dot.radiowaves.left.and.right")
+                .font(.system(size: 40, weight: .light))
+                .foregroundStyle(BENTVTheme.accent)
+            Text("没有可用配置").font(.title2)
+            Text("到「订阅管理」添加 m3u 订阅后回到这里")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func play(_ channel: Channel, url: String) {
+        channel.lastPlayedAt = Date()
+        try? context.save()
+        playing = PlayTarget(channel: channel, url: url, title: channel.name)
+    }
+
+    private func touch(_ channel: Channel) {
+        channel.lastPlayedAt = Date()
+        try? context.save()
+    }
+}
+
+/// 频道行（Infuse §6.2/§6.3 语义：logo + 名称 + 分组/徽标）
+struct ChannelRow: View {
+    @Environment(\.modelContext) private var context
+    let channel: Channel
+    let onPlay: () -> Void
+
+    var body: some View {
+        Button(action: onPlay) {
+            HStack(spacing: 10) {
+                logoView
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(channel.name)
+                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        if let group = channel.groupTitle, !group.isEmpty {
+                            Text(group)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        if channel.favoriteRank != nil {
+                            Image(systemName: "heart.fill")
+                                .font(.caption2)
+                                .foregroundStyle(BENTVTheme.accent)
+                        }
+                        if !channel.alternatives.isEmpty {
+                            Text("\(channel.alternatives.count + 1) 源")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Spacer()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button(channel.favoriteRank == nil ? "收藏" : "取消收藏") {
+                toggleFavorite()
+            }
+            Button("拷贝链接") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(channel.url, forType: .string)
+            }
+            if !channel.alternatives.isEmpty {
+                Menu("备选频道") {
+                    ForEach(Array(channel.alternatives.enumerated()), id: \.offset) { index, alternative in
+                        Button("备选 \(index + 2)") {
+                            let target = PlayTarget(channel: channel, url: alternative, title: channel.name)
+                            channel.lastPlayedAt = Date()
+                            try? context.save()
+                            NotificationCenter.default.post(name: .bentvPlayTarget, object: target)
+                        }
+                    }
+                }
+            }
+            Button("播放") { onPlay() }
+        }
+    }
+
+    @ViewBuilder
+    private var logoView: some View {
+        if let logo = channel.tvgLogo, !logo.isEmpty, let url = URL(string: logo) {
+            AsyncImage(url: url) { image in
+                image.resizable().aspectRatio(contentMode: .fit)
+            } placeholder: {
+                placeholder
+            }
+            .frame(width: 32, height: 32)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+        } else {
+            placeholder
+        }
+    }
+
+    private var placeholder: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(BENTVTheme.accent.opacity(0.15))
+            Image(systemName: "tv.fill")
+                .font(.system(size: 14))
+                .foregroundStyle(BENTVTheme.accent)
+        }
+        .frame(width: 32, height: 32)
+    }
+
+    private func toggleFavorite() {
+        if channel.favoriteRank == nil {
+            channel.favoriteRank = 0
+        } else {
+            channel.favoriteRank = nil
+        }
+        try? context.save()
+    }
+}
+
+extension Notification.Name {
+    static let bentvPlayTarget = Notification.Name("bentv.playTarget")
+}

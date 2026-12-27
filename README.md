@@ -9,8 +9,8 @@ BENTV 重写版：自研 SwiftUI + SwiftData 影音壳子，替代「闭源 APTV
 ## 当前进度
 
 - [x] **M0 骨架**：SPM 多 target 工程、SwiftData 数据模型、鼠尾草绿主题、主窗口分区壳、设置 7 页签壳、构建/安装脚本
-- [ ] M1 m3u 解析 + 订阅管理 + 频道列表 + KSPlayer 播放 + 收藏/最近播放
-- [ ] M2 旧库数据迁移
+- [x] **M1 核心播放面**：m3u/m3u8/txt 解析器（8 项单测全绿：属性/EXTGRP/头指令/同名合并/txt/回看属性）、订阅管理（URL/文件/单频道 + 使用/启用/删除）、频道列表（配置选择/分组过滤/搜索/收藏/备选）、KSPlayer 播放（双内核 + 毛玻璃顶栏 + 错误提示）、收藏/最近播放（含清空）
+- [ ] M2 旧库数据迁移（23014 频道 BLOB 反归档）
 - [ ] M3 EPG + 回看
 - [ ] M4 功能对齐（备选频道/自动刷新/聚合订阅/网站源/设置全量）
 - [ ] M5 打磨替换
@@ -22,6 +22,8 @@ BENTV 重写版：自研 SwiftUI + SwiftData 影音壳子，替代「闭源 APTV
 ./Scripts/build.sh      # xcodegen generate + xcodebuild Release
 ./Scripts/install.sh    # 构建 + 装到 /Applications/BENTV-next.app + 启动
 ```
+
+UI 冒烟用样例：`Samples/示例-直播源.m3u`（从旧库 BLOB 抽的 40 个真地址），订阅管理 → 添加 → 文件 即可导入试播。
 
 ## 工程结构
 

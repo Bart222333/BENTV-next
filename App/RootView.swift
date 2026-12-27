@@ -31,8 +31,8 @@ enum BentvSection: String, CaseIterable, Identifiable {
     /// 实装里程碑（技术方案 §七）
     var milestone: String {
         switch self {
-        case .live, .allSources, .favorites, .recent, .subscriptions: "M1"
-        case .websites: "M4"
+        case .live, .favorites, .recent, .subscriptions: "M1"
+        case .allSources, .websites: "M4"
         case .vod: "M6"
         }
     }
@@ -49,13 +49,24 @@ struct RootView: View {
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
         } detail: {
-            SectionPlaceholder(section: selection ?? .live)
+            switch selection ?? .live {
+            case .live:
+                ChannelListView()
+            case .favorites:
+                FavoritesView()
+            case .recent:
+                RecentView()
+            case .subscriptions:
+                SubscriptionView()
+            case .allSources, .vod, .websites:
+                SectionPlaceholder(section: selection ?? .live)
+            }
         }
         .navigationTitle("BENTV")
     }
 }
 
-/// M0 占位详情页：各分区在对应里程碑实装。
+/// 未实装分区占位页。
 struct SectionPlaceholder: View {
     let section: BentvSection
 

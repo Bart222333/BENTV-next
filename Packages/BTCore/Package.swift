@@ -9,5 +9,6 @@ let package = Package(
     ],
     targets: [
         .target(name: "BTCore"),
+        .testTarget(name: "BTCoreTests", dependencies: ["BTCore"]),
     ]
 )

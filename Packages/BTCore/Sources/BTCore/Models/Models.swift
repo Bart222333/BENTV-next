@@ -24,6 +24,8 @@ public final class Subscription {
     public var refreshIntervalMinutes: Int = 60
     public var autoRefreshPreview: Bool = false
     public var enabled: Bool = true
+    /// 当前使用配置（排他，对应旧版 selectConfigId）
+    public var isSelected: Bool = false
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
 
@@ -40,6 +42,34 @@ public final class Subscription {
     public enum Kind: String, Codable, CaseIterable {
         case localFile
         case remoteURL
+        case singleChannel
+
+        public var icon: String {
+            switch self {
+            case .localFile: "doc.text"
+            case .remoteURL: "link"
+            case .singleChannel: "plus.bubble"
+            }
+        }
+
+        public var label: String {
+            switch self {
+            case .localFile: "本地文件"
+            case .remoteURL: "远程订阅"
+            case .singleChannel: "单频道"
+            }
+        }
+    }
+
+    /// 订阅管理列表副标题行
+    public var summaryLine: String {
+        var parts = [kind.label, "\(channels.count) 频道"]
+        if let address = remoteURL ?? remoteURLs.first {
+            parts.append(address)
+        } else if let path = sourcePath {
+            parts.append((path as NSString).lastPathComponent)
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
