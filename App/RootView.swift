@@ -106,9 +106,13 @@ struct RootView: View {
             // 网站并入点播：二级菜单同列站源与网站（用户定 2026-12-27）
             Label("点播", systemImage: "play.rectangle.fill")
             ForEach(enabledSites) { site in
-                Label(site.name, systemImage: "curlybraces")
-                    .tag(SidebarItem.vod(siteAPI: site.api))
-                    .padding(.leading, 16)
+                HStack(spacing: 8) {
+                    SiteIconView(site: site, size: 20)
+                    Text(site.name)
+                        .lineLimit(1)
+                }
+                .tag(SidebarItem.vod(siteAPI: site.api))
+                .padding(.leading, 16)
             }
             ForEach(websites.filter(\.enabled)) { site in
                 Label(site.name, systemImage: "globe")

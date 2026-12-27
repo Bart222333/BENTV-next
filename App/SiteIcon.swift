@@ -98,9 +98,11 @@ final class SiteIconManager: ObservableObject {
     }
 }
 
-/// 站源行图标：favicon 优先（异步探活后显示），未解析/失败回落类型通用图标
+/// 站源行图标：favicon 优先（异步探活后显示），未解析/失败回落类型通用图标。
+/// size 可缩（侧边栏 20pt 小芯片 / 选择站源页 36pt）
 struct SiteIconView: View {
     let site: TvBoxSite
+    var size: CGFloat = 36
     @ObservedObject private var manager = SiteIconManager.shared
 
     var body: some View {
@@ -115,15 +117,16 @@ struct SiteIconView: View {
                 fallback
             }
         }
-        .frame(width: 36, height: 36)
+        .frame(width: size, height: size)
         .onAppear { manager.resolveIfNeeded(for: site) }
     }
 
     private var fallback: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(BENTVTheme.accent.opacity(0.12))
+            RoundedRectangle(cornerRadius: size * 0.22)
+                .fill(BENTVTheme.accent.opacity(0.12))
             Image(systemName: genericSymbol)
-                .font(.system(size: 15))
+                .font(.system(size: size * 0.42, weight: .medium))
                 .foregroundStyle(BENTVTheme.accent)
         }
     }
@@ -131,7 +134,7 @@ struct SiteIconView: View {
     private var genericSymbol: String {
         let api = site.api.lowercased()
         if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
-        if api.hasSuffix(".js") { return "curlybraces" }
+        if api.hasSuffix(".js") { return "function" }  // ƒ 比大括号秀气（用户定 2026-12-27）
         return "globe"
     }
 }
