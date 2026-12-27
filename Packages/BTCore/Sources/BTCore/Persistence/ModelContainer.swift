@@ -13,6 +13,7 @@ public enum BTStore {
         TvBoxSite.self,
         ProxyConfig.self,
         EPGProgram.self,
+        PlayRecord.self,
     ])
 
     public static func makeContainer() throws -> ModelContainer {

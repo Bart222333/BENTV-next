@@ -175,6 +175,7 @@ struct AddWebSiteView: View {
 struct WebBrowseView: View {
     let url: URL
     let title: String
+    @Environment(\.modelContext) private var context
     @State private var coordinator = Coordinator()
     @StateObject private var errorBox = WebLoadErrorBox()
     @StateObject private var uiState = WebHomeUIState()
@@ -215,6 +216,15 @@ struct WebBrowseView: View {
                              historyProvider: historyItems) { playURL, playTitle, headers in
                 // 与直播/点播同一单实例播放窗口 + 统一播放入口（HLS 去广告在此收口）
                 Task {
+                    // 播放历史入库（网站面）
+                    let record = PlayRecord()
+                    record.title = playTitle
+                    record.url = playURL
+                    record.sourceLabel = "网站·\(title)"
+                    record.headers = headers
+                    record.playedAt = Date()
+                    context.insert(record)
+                    try? context.save()
                     let payload = await PlayerLaunch.prepare(
                         url: playURL, title: playTitle, headers: headers)
                     PlayerWindowStore.shared.payload = payload

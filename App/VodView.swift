@@ -53,7 +53,7 @@ struct VodView: View {
     }
 
     private var refreshKey: String {
-        "\(site?.api ?? "")|\(page)|\(tid ?? "")|\(keyword)|\(jsRuntime != nil)"
+        "\(site?.api ?? "")|\(page)|\(tid ?? "")|\(keyword)|\(jsRuntime != nil)|\(widgetMode)"
     }
 
     var body: some View {
@@ -338,12 +338,15 @@ struct VodView: View {
                 source = try String(contentsOfFile: candidate.api, encoding: .utf8)
             }
             let runtime = try JsSpiderRuntime(source: source)
+            // 状态先于任何 await 同步落定：jsRuntime 与 widgetMode 必须同一主线程
+            // 轮次生效，否则 .task(id: refreshKey) 先看到 jsRuntime 变化、以旧
+            // widgetMode 跑 load()（竞态：Widget 源被当 drpy 走 homeVod 分支报错）
+            widgetMode = source.contains("WidgetMetadata")
             jsRuntime = runtime
             _ = try? await runtime.call("init", arguments: [candidate.ext ?? "{}"])
 
             // Widget 协议（WebHomeTV 方言）：分类来自 WidgetMetadata.modules
-            if source.contains("WidgetMetadata") {
-                widgetMode = true
+            if widgetMode {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
                 if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any],
                    let modules = metadata["modules"] as? [[String: Any]] {
@@ -355,7 +358,6 @@ struct VodView: View {
                 }
                 return
             }
-            widgetMode = false
             let homeJSON = try await runtime.call("home")
             if let home = try JSONSerialization.jsonObject(with: Data(homeJSON.utf8)) as? [String: Any],
                let classArray = home["class"] as? [[String: Any]] {
@@ -500,6 +502,16 @@ struct VodView: View {
                 headers = parsed
             }
         }
+        // 播放历史入库（点播面；headers 同存供重播复现站点头）
+        let record = PlayRecord()
+        record.title = "\(model.name) · \(episode.episodeName)"
+        record.url = url
+        record.sourceLabel = site?.name ?? "点播"
+        record.headers = headers
+        record.playedAt = Date()
+        context.insert(record)
+        try? context.save()
+
         let payload = await PlayerLaunch.prepare(
             url: url, title: "\(model.name) · \(episode.episodeName)", headers: headers)
         PlayerWindowStore.shared.payload = payload

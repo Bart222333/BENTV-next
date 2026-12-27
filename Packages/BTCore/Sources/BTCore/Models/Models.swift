@@ -168,3 +168,17 @@ public final class EPGProgram {
 
     public init() {}
 }
+
+/// 播放历史记录（点播/网站面；直播频道沿用 Channel.lastPlayedAt）。
+/// headers 随记录保存——最近播放一键重播可复现站点头（CDN 403 防护）。
+@Model
+public final class PlayRecord {
+    public var title: String = ""
+    public var url: String = ""
+    /// 来源标签（站源名 / 「网站·站点名」），列表副标题展示
+    public var sourceLabel: String = ""
+    public var headers: [String: String] = [:]
+    public var playedAt: Date = Date()
+
+    public init() {}
+}
