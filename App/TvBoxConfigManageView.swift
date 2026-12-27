@@ -14,6 +14,7 @@ struct TvBoxConfigManageView: View {
     @State private var moduleURL = ""
     @State private var busy = false
     @State private var error: String?
+    @State private var infoMessage: String?
 
     var body: some View {
         VStack(spacing: 14) {
@@ -56,6 +57,9 @@ struct TvBoxConfigManageView: View {
 
             if let error {
                 Text(error).font(.callout).foregroundStyle(.red)
+            }
+            if let infoMessage {
+                Text(infoMessage).font(.callout).foregroundStyle(BENTVTheme.accent)
             }
 
             List {
@@ -166,7 +170,11 @@ struct TvBoxConfigManageView: View {
             guard let url = URL(string: normalized) else {
                 throw SubscriptionService.ServiceError.invalidAddress(normalized)
             }
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, response) = try await URLSession.shared.data(from: url)
+            if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+                throw SubscriptionService.ServiceError.downloadFailed(
+                    "服务器返回 HTTP \(http.statusCode)（地址有误或服务宕机）")
+            }
             guard !data.isEmpty else {
                 throw SubscriptionService.ServiceError.downloadFailed("下载内容为空")
             }
@@ -198,14 +206,42 @@ struct TvBoxConfigManageView: View {
     private func importRemote() async {
         busy = true
         error = nil
+        infoMessage = nil
         defer { busy = false }
         let normalized = SubscriptionService.normalizeAddress(configURL)
         do {
-            let (data, _) = try await URLSession.shared.data(from: URL(string: normalized)!)
-            _ = try persist(data: try TvBoxConfigDecrypt.decryptIfEncrypted(data),
-                            sourceURL: normalized, title: nil)
+            guard let url = URL(string: normalized) else {
+                throw SubscriptionService.ServiceError.invalidAddress(normalized)
+            }
+            let (data, response) = try await URLSession.shared.data(from: url)
+            if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+                throw SubscriptionService.ServiceError.downloadFailed(
+                    "服务器返回 HTTP \(http.statusCode)（服务可能宕机或地址有误）")
+            }
+            guard !data.isEmpty else {
+                throw SubscriptionService.ServiceError.downloadFailed("下载内容为空（服务器回了空 body）")
+            }
+            let decrypted = try TvBoxConfigDecrypt.decryptIfEncrypted(data)
+            // m3u/txt 订阅智能分流进站源管理（免猜入口）
+            let head = String(decoding: decrypted.prefix(4096), as: UTF8.self)
+            if head.contains("#EXTINF") || head.contains("#EXTM3U") {
+                let dest = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("bentv-sub-\(Int(Date().timeIntervalSince1970)).m3u")
+                try decrypted.write(to: dest)
+                _ = try SubscriptionService.addFile(
+                    title: url.host() ?? "订阅", path: dest.path, into: context)
+                configURL = ""
+                infoMessage = "已按 m3u/txt 导入为订阅——到「订阅管理 → 订阅」查看"
+                return
+            }
+            _ = try persist(data: decrypted, sourceURL: normalized, title: nil)
+            configURL = ""
+        } catch let decoding as DecodingError {
+            self.error = "不是合法 TVBox JSON 配置（\(decoding.localizedDescription)）——"
+                + "m3u/txt 订阅请确认地址内容；JS/Python spider 走下方模块导入"
         } catch {
-            self.error = String(describing: error)
+            self.error = (error as? ServiceErrorDescription)?.description
+                ?? String(describing: error)
         }
     }
 
