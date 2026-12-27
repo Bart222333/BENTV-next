@@ -133,57 +133,76 @@ struct SubscriptionView: View {
     }
 }
 
+/// 站源行：与订阅行同风格（用户定 2026-12-27 深夜——控件贴近标题、
+/// 摘要 chevron 收起；此前控件甩最右/摘要常展为遗留②）
 struct TvBoxConfigRow: View {
     @Environment(\.modelContext) private var context
     let config: TvBoxConfig
     var onEdit: (() -> Void)? = nil
+    /// 摘要行默认收起（订阅行同款）
+    @State private var expanded = false
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Image(systemName: "play.rectangle")
                 .foregroundStyle(BENTVTheme.accent)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(config.title).font(.body)
+                    Text(config.title).font(.body).lineLimit(1)
                     Text("站源 · \(config.sites.count) 站")
                         .font(.caption2)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(BENTVTheme.accent.opacity(0.18)))
                         .foregroundStyle(BENTVTheme.accent)
+                    Button {
+                        expanded.toggle()
+                    } label: {
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(expanded ? "收起摘要" : "展开摘要")
                 }
-                Text(config.sourceURL ?? config.sourcePath ?? "")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if expanded {
+                    Text(config.sourceURL ?? config.sourcePath ?? "")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
             }
-            Spacer()
-            if let onEdit {
-                Button {
-                    onEdit()
+            // 动作/开关贴近标题（订阅行同款，无大 Spacer 间隙）
+            HStack(spacing: 6) {
+                Text("启用").font(.caption2).foregroundStyle(.secondary)
+                Toggle("", isOn: Binding(
+                    get: { config.enabled },
+                    set: { config.enabled = $0; try? context.save() }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .labelsHidden()
+                if let onEdit {
+                    Button {
+                        onEdit()
+                    } label: {
+                        Image(systemName: "pencil")
+                            .font(.system(size: 14, weight: .medium))
+                    }
+                    .buttonStyle(.plain)
+                    .help("编辑（名称/站点/启用）")
+                }
+                Button(role: .destructive) {
+                    context.delete(config)
+                    try? context.save()
                 } label: {
-                    Image(systemName: "pencil")
-                        .font(.system(size: 15, weight: .medium))
+                    Image(systemName: "trash")
+                        .font(.system(size: 14, weight: .medium))
                 }
                 .buttonStyle(.plain)
-                .help("编辑（名称/站点/启用）")
+                .help("删除（站点级联删除）")
             }
-            Toggle("", isOn: Binding(
-                get: { config.enabled },
-                set: { config.enabled = $0; try? context.save() }
-            ))
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .labelsHidden()
-            .help("启用")
-            Button(role: .destructive) {
-                context.delete(config)
-                try? context.save()
-            } label: {
-                Image(systemName: "trash")
-            }
-            .buttonStyle(.plain)
-            .help("删除（站点级联删除）")
         }
         .padding(.vertical, 4)
     }
