@@ -14,6 +14,8 @@ struct BENTVApp: App {
         } catch {
             fatalError("SwiftData 初始化失败：\(error)")
         }
+        // 内置中文字幕字体（Noto Sans CJK SC → KSOptions 双路注入，幂等）
+        BTPlayerFonts.registerBundledSubtitleFont()
     }
 
     var body: some Scene {
