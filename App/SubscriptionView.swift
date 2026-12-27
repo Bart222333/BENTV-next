@@ -3,19 +3,33 @@ import SwiftData
 import BTCore
 import BTUI
 
-/// 订阅管理（P0-1）：列表 + 启用/使用/删除 + 添加（URL/文件/单频道）。
+/// 订阅管理（P0-1）：订阅 + 站源两个分节列表（.js/.py 导入进站源，此处统一可见）
 struct SubscriptionView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
+    @Query(sort: \TvBoxConfig.title) private var tvBoxConfigs: [TvBoxConfig]
     @State private var showAdd = false
     @State private var migrating = false
     @State private var migrationResult: String?
     @State private var migrationError: String?
+    @State private var infoAlert: String?
 
     var body: some View {
         List {
-            ForEach(subscriptions) { sub in
-                SubscriptionRow(sub: sub)
+            Section("订阅（m3u / 文件频道列表）") {
+                ForEach(subscriptions) { sub in
+                    SubscriptionRow(sub: sub)
+                }
+            }
+            Section("站源（TVBox / JS / Python spider）") {
+                ForEach(tvBoxConfigs) { config in
+                    TvBoxConfigRow(config: config)
+                }
+                if tvBoxConfigs.isEmpty {
+                    Text("暂无站源——添加 .js/.py 文件或 TVBox JSON 配置后会出现在这里")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .listStyle(.inset)
@@ -50,7 +64,17 @@ struct SubscriptionView: View {
             }
         }
         .sheet(isPresented: $showAdd) {
-            AddSubscriptionView()
+            AddSubscriptionView(onImported: { message in
+                infoAlert = message
+            })
+        }
+        .alert("导入结果", isPresented: .init(
+            get: { infoAlert != nil },
+            set: { if !$0 { infoAlert = nil } }
+        )) {
+            Button("好", role: .cancel) {}
+        } message: {
+            Text(infoAlert ?? "")
         }
         .alert("旧版迁移", isPresented: .init(
             get: { migrationResult != nil || migrationError != nil },
@@ -61,18 +85,63 @@ struct SubscriptionView: View {
             Text(migrationResult ?? migrationError ?? "")
         }
         .overlay {
-            if subscriptions.isEmpty {
+            if subscriptions.isEmpty && tvBoxConfigs.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "square.grid.2x2")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(BENTVTheme.accent)
                     Text("还没有订阅").font(.title2)
-                    Text("添加 m3u 地址、本地文件或单频道即可开始")
+                    Text("添加 m3u 订阅、.js/.py 站源或单频道即可开始")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
             }
         }
+    }
+}
+
+struct TvBoxConfigRow: View {
+    @Environment(\.modelContext) private var context
+    let config: TvBoxConfig
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "play.rectangle")
+                .foregroundStyle(BENTVTheme.accent)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(config.title).font(.body)
+                    Text("站源 · \(config.sites.count) 站")
+                        .font(.caption2)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(BENTVTheme.accent.opacity(0.18)))
+                        .foregroundStyle(BENTVTheme.accent)
+                }
+                Text(config.sourceURL ?? config.sourcePath ?? "")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { config.enabled },
+                set: { config.enabled = $0; try? context.save() }
+            ))
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            .help("启用")
+            Button(role: .destructive) {
+                context.delete(config)
+                try? context.save()
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.plain)
+            .help("删除（站点级联删除）")
+        }
+        .padding(.vertical, 4)
     }
 }
 
@@ -141,9 +210,12 @@ struct SubscriptionRow: View {
 }
 
 /// 添加订阅：URL / 本地文件 / 单频道 三模式。
+/// .js/.py 自动分流进站源；导入完成后经 onImported 回调告知去向。
 struct AddSubscriptionView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+
+    var onImported: ((String) -> Void)? = nil
 
     enum Mode: String, CaseIterable, Identifiable {
         case remoteURL = "URL"
@@ -261,20 +333,24 @@ struct AddSubscriptionView: View {
                     if SubscriptionService.spiderFileKind(pathOrURL: normalized) {
                         _ = try SubscriptionService.addSpiderSource(title: title, path: nil,
                                                                     url: normalized, into: context)
+                        onImported?("已导入为站源：到「点播」→ 站点菜单选择浏览")
                     } else {
                         _ = try await SubscriptionService.addRemote(
                             title: title, urlString: remoteURL,
                             username: username.isEmpty ? nil : username,
                             password: password.isEmpty ? nil : password,
                             into: context)
+                        onImported?("已导入为订阅：到「直播」查看频道")
                     }
                 case .localFile:
                     if let filePath {
                         if SubscriptionService.spiderFileKind(pathOrURL: filePath) {
                             _ = try SubscriptionService.addSpiderSource(title: title, path: filePath,
                                                                         url: nil, into: context)
+                            onImported?("已导入为站源：到「点播」→ 站点菜单选择浏览")
                         } else {
                             _ = try SubscriptionService.addFile(title: title, path: filePath, into: context)
+                            onImported?("已导入为订阅：到「直播」查看频道")
                         }
                     }
                 case .singleChannel:
@@ -282,6 +358,7 @@ struct AddSubscriptionView: View {
                         name: singleName, url: singleURL,
                         group: singleGroup.isEmpty ? nil : singleGroup,
                         into: context)
+                    onImported?("已添加单频道：到「直播」查看")
                 }
                 dismiss()
             } catch {
