@@ -14,6 +14,7 @@ struct SubscriptionView: View {
     @Query(sort: \TvBoxConfig.title) private var tvBoxConfigs: [TvBoxConfig]
     @State private var showAdd = false
     @State private var showManage = false
+    @State private var editingConfig: TvBoxConfig?
     @State private var editingSub: Subscription?
     @State private var migrating = false
     @State private var migrationResult: String?
@@ -31,7 +32,7 @@ struct SubscriptionView: View {
             } else {
                 Section("站源（TVBox / JS / Python spider）") {
                     ForEach(tvBoxConfigs) { config in
-                        TvBoxConfigRow(config: config)
+                        TvBoxConfigRow(config: config, onEdit: { editingConfig = config })
                     }
                     if tvBoxConfigs.isEmpty {
                         Text("暂无站源——添加 .js/.py 文件或 TVBox JSON 配置后会出现在这里")
@@ -94,6 +95,9 @@ struct SubscriptionView: View {
         .sheet(item: $editingSub) { sub in
             EditSubscriptionView(sub: sub)
         }
+        .sheet(item: $editingConfig) { config in
+            EditSiteSourceView(config: config)
+        }
         .alert("导入结果", isPresented: .init(
             get: { infoAlert != nil },
             set: { if !$0 { infoAlert = nil } }
@@ -132,6 +136,7 @@ struct SubscriptionView: View {
 struct TvBoxConfigRow: View {
     @Environment(\.modelContext) private var context
     let config: TvBoxConfig
+    var onEdit: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -153,6 +158,15 @@ struct TvBoxConfigRow: View {
                     .lineLimit(1)
             }
             Spacer()
+            if let onEdit {
+                Button {
+                    onEdit()
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .buttonStyle(.plain)
+                .help("编辑（名称/站点/启用）")
+            }
             Toggle("", isOn: Binding(
                 get: { config.enabled },
                 set: { config.enabled = $0; try? context.save() }
@@ -171,6 +185,69 @@ struct TvBoxConfigRow: View {
             .help("删除（站点级联删除）")
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// 站源编辑 sheet：配置改名 + 每站点 名称/地址/启用/删除（就地写模型）
+struct EditSiteSourceView: View {
+    @Environment(\.dismiss) private var dismiss
+    let config: TvBoxConfig
+    @State private var title: String
+
+    init(config: TvBoxConfig) {
+        self.config = config
+        _title = State(initialValue: config.title)
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text("编辑站源").font(.title3.bold())
+                .frame(maxWidth: .infinity, alignment: .center)
+            TextField("站源名称", text: $title)
+                .textFieldStyle(.roundedBorder)
+            List {
+                ForEach(config.sites.sorted(by: { $0.sortOrder < $1.sortOrder })) { site in
+                    VStack(alignment: .leading, spacing: 6) {
+                        TextField("站点名称", text: Binding(
+                            get: { site.name },
+                            set: { site.name = $0 }
+                        ))
+                        TextField("api 地址", text: Binding(
+                            get: { site.api },
+                            set: { site.api = $0 }
+                        ))
+                        HStack {
+                            Toggle("启用", isOn: Binding(
+                                get: { site.enabled },
+                                set: { site.enabled = $0 }
+                            ))
+                            Spacer()
+                            Button(role: .destructive) {
+                                config.modelContext?.delete(site)
+                                try? config.modelContext?.save()
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.plain)
+                            .help("删除该站点")
+                        }
+                        .font(.caption)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+            HStack {
+                Spacer()
+                Button("完成") {
+                    config.title = title
+                    try? config.modelContext?.save()
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 540, height: 500)
     }
 }
 
