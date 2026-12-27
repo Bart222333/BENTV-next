@@ -34,10 +34,13 @@ public final class JsSpiderRuntime {
         installBridge(ctx)
         // Widget 协议兼容层（WebHomeTV Widget 方言站源）：源里用到 Widget.* 才注入
         if source.contains("WidgetMetadata") || source.contains("Widget.http")
-            || source.contains("Widget.html") {
+            || source.contains("Widget.html") || source.contains("Widget.tmdb") {
             if let compatURL = Bundle.module.url(forResource: "WidgetCompat", withExtension: "js",
                                                  subdirectory: "Resources"),
-               let compatSource = try? String(contentsOf: compatURL, encoding: .utf8) {
+               var compatSource = try? String(contentsOf: compatURL, encoding: .utf8) {
+                // TMDB API Key 注入（设置→高级；Widget.tmdb.get 消费）
+                let tmdbKey = UserDefaults.standard.string(forKey: "bentv.tmdbApiKey") ?? ""
+                compatSource = "globalThis.__tmdbApiKey = " + jsonEscape(tmdbKey) + ";\n" + compatSource
                 let compatResult = compatSource.withCString { ptr in
                     cj_eval(ctx, ptr, strlen(ptr), "<widget-compat>")
                 }

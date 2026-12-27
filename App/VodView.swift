@@ -535,8 +535,9 @@ struct VodView: View {
             var entry: [String: Any] = [:]
             entry["vod_id"] = (item["id"] as? String) ?? (item["id"] as? Int).map(String.init) ?? ""
             entry["vod_name"] = item["title"] as? String ?? ""
-            entry["vod_pic"] = item["coverUrl"] as? String ?? ""
-            entry["vod_remarks"] = item["durationText"] as? String ?? ""
+            entry["vod_pic"] = widgetCover(item)
+            entry["vod_remarks"] = (item["durationText"] as? String)
+                ?? (item["releaseDate"] as? String) ?? ""
             return entry
         }
         guard let data = try? JSONSerialization.data(withJSONObject: ["list": mapped]) else {
@@ -545,9 +546,29 @@ struct VodView: View {
         return try? JSONDecoder().decode(MaccmsListResponse.self, from: data)
     }
 
+    /// Widget 封面：coverUrl 原样；Rex 模块的 posterPath/backdropPath 为 TMDB 相对路径，补图床前缀
+    private func widgetCover(_ item: [String: Any]) -> String {
+        if let cover = item["coverUrl"] as? String, !cover.isEmpty {
+            return cover
+        }
+        for key in ["posterPath", "backdropPath"] {
+            if let path = item[key] as? String, !path.isEmpty {
+                return path.hasPrefix("http")
+                    ? path
+                    : "https://image.tmdb.org/t/p/w342" + (path.hasPrefix("/") ? path : "/\(path)")
+            }
+        }
+        return ""
+    }
+
     /// Widget loadDetail 对象 → MaccmsDetailResponse 形状
     private func widgetDetailJSON(_ json: String, id: String) -> MaccmsDetailResponse? {
         guard let object = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else {
+            return nil
+        }
+        // 数据型模块（Rex 官方等）无 loadDetail：给明确指引而非空详情
+        if object["__missing"] as? Bool == true {
+            error = "该站源为数据型模块（仅浏览榜单，无详情/播放链路）"
             return nil
         }
         var playURL = ""

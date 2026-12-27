@@ -177,6 +177,7 @@ struct AdvancedSettingsPane: View {
     @AppStorage("bentv.proxyPort") private var proxyPort = ""
     @AppStorage("bentv.alternativeAutoSwitch") private var alternativeAutoSwitch = true
     @AppStorage("bentv.alternativeTimeoutSeconds") private var alternativeTimeout = 15
+    @AppStorage("bentv.tmdbApiKey") private var tmdbApiKey = ""
 
     var body: some View {
         Form {
@@ -194,6 +195,13 @@ struct AdvancedSettingsPane: View {
                             .frame(width: 80)
                     }
                 }
+            }
+            Section("TMDB（Rex 官方站源）") {
+                TextField("API Key（v3）", text: $tmdbApiKey,
+                          prompt: Text("themoviedb.org 申请的 32 位 key"))
+                Text("「Rex TMDB 影视数据」模块拉取榜单/片单用；「动漫放送数据」无需 Key。修改后重新进入该站源即生效。")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
             Section("备选频道") {
                 Toggle("播放失败自动切换备选", isOn: $alternativeAutoSwitch)

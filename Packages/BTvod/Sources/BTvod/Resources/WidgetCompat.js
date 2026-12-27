@@ -1,7 +1,10 @@
-// Widget 兼容层（WebHomeTV「Widget」协议站源，如 Pornhub ForwardWidget）。
+// Widget 兼容层（WebHomeTV「Widget」协议站源，如 Pornhub ForwardWidget / Rex 官方模块）。
 // 在 FongMi __JS_SPIDER__ 之外提供第三种方言的最小运行时：
-// - Widget.http.get/post：复用原生 req 桥（同步返回；await 普通对象立即 resolve）
-// - Widget.html.load：迷你 cheerio（tag / tag.class / tag[attr='val'] 选择器 + text/attr/html/first/eq/find/length/each）
+// - Widget.http.get/post：复用原生 req 桥（同步返回；JSON 响应自动解析为对象）
+// - Widget.tmdb.get：TMDB API v3 封装（api_key 经 globalThis.__tmdbApiKey 注入，
+//   来源：设置→高级→TMDB API Key；参照 Arcane「TMDB Key」设置项）
+// - Widget.html.load：迷你 cheerio（tag / .class / 多段 [attr] / [attr=val] 选择器，
+//   可迭代、可 $(node) 重包——对齐真实 cheerio 的 for...of + $(el) 用法）
 (function () {
   function escapeRegExp(text) {
     return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -17,75 +20,181 @@
       .replace(/&nbsp;/gi, " ");
   }
 
-  function miniCheerio(html) {
-    var root = String(html == null ? "" : html);
+  // ---------------------------------------------------------------------------
+  // 迷你 cheerio
+  // ---------------------------------------------------------------------------
 
-    function matchSelector(selector) {
-      selector = String(selector).trim();
-      var parsed = selector.match(
-        /^([A-Za-z][A-Za-z0-9]*)?(?:\.([A-Za-z0-9_-]+))?(?:\[([^\]=]+)=["']?([^\]"']*)["']?\])?$/
-      );
-      if (!parsed) return [];
-      var tag = (parsed[1] || "").toLowerCase();
-      var cssClass = parsed[2];
-      var attrKey = parsed[3];
-      var attrValue = parsed[4];
-      var pattern = /<([A-Za-z][A-Za-z0-9]*)(\s[^>]*)?>/gi;
-      var nodes = [];
-      var match;
-      while ((match = pattern.exec(root)) !== null) {
-        var start = match.index;
-        var tagName = (match[1] || "").toLowerCase();
-        var attrs = match[2] || "";
-        if (tag && tagName !== tag) continue;
-        if (cssClass) {
-          var classRe = new RegExp(
-            "\\bclass\\s*=\\s*[\"'][^\"']*\\b" + escapeRegExp(cssClass) + "\\b[^\"']*[\"']", "i"
-          );
-          if (!classRe.test(attrs)) continue;
-        }
-        if (attrKey) {
-          var attrRe = new RegExp(
-            "\\b" + escapeRegExp(attrKey) + "\\s*=\\s*[\"']" + escapeRegExp(attrValue || "") + "[\"']", "i"
-          );
-          if (!attrRe.test(attrs)) continue;
-        }
-        var closeIndex = root.indexOf("</" + tagName, start);
-        var endIndex = closeIndex > 0 ? closeIndex : Math.min(start + 800, root.length);
-        var inner = root.slice(start, endIndex);
-        nodes.push({
-          attrs: attrs,
-          inner: inner,
-          text: stripEntities(inner.replace(/<[^>]*>/g, " ")).trim()
-        });
-      }
-      return nodes;
+  function parseNodes(root) {
+    var nodes = [];
+    var pattern = /<([A-Za-z][A-Za-z0-9]*)(\s[^>]*)?>/gi;
+    var match;
+    while ((match = pattern.exec(root)) !== null) {
+      var start = match.index;
+      var tagName = match[1].toLowerCase();
+      var attrs = match[2] || "";
+      var closeIndex = root.indexOf("</" + tagName, start);
+      var endIndex = closeIndex > 0 ? closeIndex : Math.min(start + 800, root.length);
+      var inner = root.slice(start, endIndex);
+      nodes.push({
+        tag: tagName,
+        attrs: attrs,
+        inner: inner,
+        text: stripEntities(inner.replace(/<[^>]*>/g, " ")).trim()
+      });
     }
+    return nodes;
+  }
 
-    function wrap(nodes) {
-      return {
-        length: nodes.length,
-        text: function () { return nodes.length ? nodes[0].text : ""; },
-        html: function () { return nodes.length ? nodes[0].inner : ""; },
-        attr: function (name) {
-          if (!nodes.length) return null;
-          var re = new RegExp("\\b" + escapeRegExp(name) + "\\s*=\\s*[\"']([^\"']*)[\"']", "i");
-          var found = nodes[0].attrs.match(re);
-          return found ? found[1] : null;
-        },
-        first: function () { return wrap(nodes.slice(0, 1)); },
-        eq: function (index) { return wrap(nodes.slice(index, index + 1)); },
-        find: function (selector) { return wrap(matchSelector(selector)); },
-        each: function (callback) {
-          for (var index = 0; index < nodes.length; index += 1) {
-            callback(index, nodes[index].text);
+  // 选择器解析：tag? .class? ([name] | [name=val] | [name='val'] | [name="val"])*
+  function parseSelector(selector) {
+    var rest = String(selector == null ? "" : selector).trim();
+    var tag = "";
+    var tagMatch = rest.match(/^[A-Za-z][A-Za-z0-9]*/);
+    if (tagMatch) {
+      tag = tagMatch[0].toLowerCase();
+      rest = rest.slice(tagMatch[0].length);
+    }
+    var cssClass = "";
+    var classMatch = rest.match(/^\.([A-Za-z0-9_-]+)/);
+    if (classMatch) {
+      cssClass = classMatch[1];
+      rest = rest.slice(classMatch[0].length);
+    }
+    var attrs = [];
+    while (rest.length > 0) {
+      var attrMatch = rest.match(
+        /^\[\s*([A-Za-z0-9_:.-]+)\s*(?:=\s*("([^"]*)"|'([^']*)'|([^\]\s]*))\s*)?\]/
+      );
+      if (!attrMatch) return null;
+      var value = attrMatch[3] !== undefined ? attrMatch[3]
+        : attrMatch[4] !== undefined ? attrMatch[4]
+        : attrMatch[5] !== undefined ? attrMatch[5]
+        : null; // null = 仅存在性检查
+      attrs.push({ name: attrMatch[1].toLowerCase(), value: value });
+      rest = rest.slice(attrMatch[0].length);
+    }
+    if (!tag && !cssClass && attrs.length === 0) return null;
+    return { tag: tag, cssClass: cssClass, attrs: attrs };
+  }
+
+  function nodeMatches(parsed, node) {
+    if (parsed.tag && node.tag !== parsed.tag) return false;
+    if (parsed.cssClass) {
+      var classRe = new RegExp(
+        "\\bclass\\s*=\\s*[\"'][^\"']*\\b" + escapeRegExp(parsed.cssClass) + "\\b[^\"']*[\"']", "i"
+      );
+      if (!classRe.test(node.attrs)) return false;
+    }
+    for (var index = 0; index < parsed.attrs.length; index += 1) {
+      var clause = parsed.attrs[index];
+      var attrRe = new RegExp(
+        "\\b" + escapeRegExp(clause.name) + "\\s*=\\s*[\"']([^\"']*)[\"']", "i"
+      );
+      var found = node.attrs.match(attrRe);
+      if (clause.value === null) {
+        if (!found) return false;
+      } else if (!found || found[1] !== clause.value) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function wrap(nodes) {
+    var result = {
+      length: nodes.length,
+      text: function () { return nodes.length ? nodes[0].text : ""; },
+      html: function () { return nodes.length ? nodes[0].inner : ""; },
+      attr: function (name) {
+        if (!nodes.length) return null;
+        var re = new RegExp("\\b" + escapeRegExp(name) + "\\s*=\\s*[\"']([^\"']*)[\"']", "i");
+        var found = nodes[0].attrs.match(re);
+        return found ? found[1] : null;
+      },
+      first: function () { return wrap(nodes.slice(0, 1)); },
+      eq: function (index) { return wrap(nodes.slice(index)); },
+      find: function (selector) {
+        var parsed = parseSelector(selector);
+        if (!parsed) return wrap([]);
+        var found = [];
+        for (var index = 0; index < nodes.length; index += 1) {
+          var inner = nodes[index].inner;
+          var pattern = /<([A-Za-z][A-Za-z0-9]*)(\s[^>]*)?>/gi;
+          var match;
+          while ((match = pattern.exec(inner)) !== null) {
+            var start = match.index;
+            var tagName = match[1].toLowerCase();
+            var attrs = match[2] || "";
+            var closeIndex = inner.indexOf("</" + tagName, start);
+            var endIndex = closeIndex > 0 ? closeIndex : Math.min(start + 800, inner.length);
+            var child = {
+              tag: tagName,
+              attrs: attrs,
+              inner: inner.slice(start, endIndex),
+              text: stripEntities(inner.slice(start, endIndex).replace(/<[^>]*>/g, " ")).trim()
+            };
+            if (nodeMatches(parsed, child)) found.push(child);
           }
-          return this;
         }
+        return wrap(found);
+      },
+      // each 回调收节点对象（真实 cheerio 传元素；$(node) 可重包）
+      each: function (callback) {
+        for (var index = 0; index < nodes.length; index += 1) {
+          callback(index, nodes[index]);
+        }
+        return this;
+      }
+    };
+    // for...of 迭代（rex 官方模块用法：for (const item of $(sel))）
+    if (typeof Symbol !== "undefined" && Symbol.iterator) {
+      result[Symbol.iterator] = function () {
+        var index = 0;
+        return {
+          next: function () {
+            if (index < nodes.length) return { done: false, value: nodes[index++] };
+            return { done: true, value: undefined };
+          }
+        };
       };
     }
+    return result;
+  }
 
-    return function (selector) { return wrap(matchSelector(selector)); };
+  function htmlLoad(html) {
+    var nodes = parseNodes(String(html == null ? "" : html));
+    return function (input) {
+      // $(node) 重包：cheerio 的 $(element) 语义
+      if (input && typeof input === "object") {
+        if (input.attrs !== undefined) return wrap([input]);
+        if (input.length !== undefined && typeof input.text === "function") return input;
+        return wrap([]);
+      }
+      var parsed = parseSelector(input);
+      if (!parsed) return wrap([]);
+      var found = [];
+      for (var index = 0; index < nodes.length; index += 1) {
+        if (nodeMatches(parsed, nodes[index])) found.push(nodes[index]);
+      }
+      return wrap(found);
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // JSON 自动解析（rex 模块约定：JSON 端点 .data 为对象，HTML 端点为字符串）
+  // ---------------------------------------------------------------------------
+
+  function maybeParseJson(text) {
+    if (typeof text !== "string") return text;
+    var trimmed = text.trim();
+    if (trimmed.length === 0) return text;
+    var first = trimmed.charAt(0);
+    if (first !== "{" && first !== "[") return text;
+    try {
+      return JSON.parse(trimmed);
+    } catch (error) {
+      return text;
+    }
   }
 
   globalThis.Widget = globalThis.Widget || {
@@ -96,7 +205,7 @@
           headers: (options && options.headers) || {}
         });
         return {
-          data: response.content,
+          data: maybeParseJson(response.content),
           status: response.statusCode,
           headers: response.headers || {},
           ok: response.statusCode >= 200 && response.statusCode < 300
@@ -110,14 +219,42 @@
           body: settings.body || settings.data || ""
         });
         return {
-          data: response.content,
+          data: maybeParseJson(response.content),
           status: response.statusCode,
           headers: response.headers || {},
           ok: response.statusCode >= 200 && response.statusCode < 300
         };
       }
     },
-    html: { load: miniCheerio },
+    tmdb: {
+      // Widget.tmdb.get(api, {params}) → TMDB API v3 JSON（rex.tmdb 模块依赖）
+      get: function (api, options) {
+        var settings = options || {};
+        var key = String(globalThis.__tmdbApiKey || "");
+        if (!key) {
+          throw new Error("缺少 TMDB API Key——设置→高级→TMDB API Key（themoviedb.org 免费申请 v3 key）");
+        }
+        var path = String(api == null ? "" : api).replace(/^\/+/, "");
+        var query = ["api_key=" + encodeURIComponent(key)];
+        var params = settings.params || {};
+        for (var name in params) {
+          if (!Object.prototype.hasOwnProperty.call(params, name)) continue;
+          var value = params[name];
+          if (value === null || value === undefined || value === "") continue;
+          query.push(encodeURIComponent(name) + "=" + encodeURIComponent(String(value)));
+        }
+        var response = req("https://api.tmdb.org/3/" + path + "?" + query.join("&"), {
+          headers: settings.headers || {}
+        });
+        if (response.statusCode < 200 || response.statusCode >= 300) return null;
+        try {
+          return JSON.parse(response.content);
+        } catch (error) {
+          return null;
+        }
+      }
+    },
+    html: { load: htmlLoad },
     cache: { get: function () { return null; }, set: function () {} }
   };
 

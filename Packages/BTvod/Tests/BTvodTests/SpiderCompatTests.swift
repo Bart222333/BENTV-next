@@ -32,6 +32,32 @@ final class WidgetCompatTests: XCTestCase {
         XCTAssertEqual(object["page"] as? Int, 3)
     }
 
+    /// Rex 官方模块用法：多属性选择器 + 迭代 + $(node) 重包 + each 节点对象
+    func testEnhancedCheerioSelectors() throws {
+        let runtime = try runtime()
+        let json = try runtime.callGlobal("probeEnhanced")
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(object["count"] as? Int, 2)
+        XCTAssertEqual(object["iterated"] as? Int, 2)
+        let hrefs = try XCTUnwrap(object["hrefs"] as? [String])
+        XCTAssertEqual(hrefs, ["/movie/11", "/tv/22"])
+        XCTAssertEqual(object["eachText"] as? String, "AB")
+    }
+
+    /// 无 TMDB Key：Widget.tmdb.get 抛错且信息可指引（设置→高级）
+    func testTmdbRequiresApiKey() throws {
+        let runtime = try runtime()
+        let json = try runtime.callGlobal("probeTmdbNoKey")
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        XCTAssertEqual(object["ok"] as? Bool, false)
+        let error = try XCTUnwrap(object["error"] as? String)
+        XCTAssertTrue(error.contains("TMDB"), "错误信息应可指引：\(error)")
+    }
+
     func testMissingGlobalFunctionThrows() throws {
         let runtime = try runtime()
         XCTAssertThrowsError(try runtime.callAsyncGlobal("nope"))

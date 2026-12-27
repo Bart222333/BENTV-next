@@ -30,6 +30,19 @@ struct TvBoxConfigManageView: View {
                         Button("文件…") { pickConfigFile() }
                     }
                 }
+                Section("官方推荐站源（Rex）") {
+                    HStack {
+                        Button("Rex TMDB 影视数据") {
+                            importRex(named: "rex-tmdb", title: "Rex TMDB")
+                        }
+                        Button("动漫放送数据") {
+                            importRex(named: "rex-bangumi", title: "动漫放送数据")
+                        }
+                    }
+                    Text("内置官方 Widget 模块：TMDB 榜单/片单/地区剧综 + 动漫每日放送表。Rex TMDB 需在「设置→高级」填 TMDB API Key；动漫放送表无需 Key。")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
             .formStyle(.grouped)
 
@@ -113,6 +126,25 @@ struct TvBoxConfigManageView: View {
         panel.canChooseFiles = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
         Task { await importFile(url) }
+    }
+
+    /// Rex 官方模块一键入站源：内置资源 → App Support/Rex → 单站点配置
+    ///（Widget 协议由 VodView 按 WidgetMetadata 自动识别）
+    private func importRex(named: String, title: String) {
+        do {
+            let path = try BTResources.installRexModule(named: named)
+            let duplicated = configs.contains { config in
+                config.sites.contains { $0.api == path }
+            }
+            if duplicated {
+                error = "「\(title)」已导入"
+                return
+            }
+            try SubscriptionService.addSpiderSource(title: title, path: path, url: nil,
+                                                    into: context)
+        } catch {
+            self.error = String(describing: error)
+        }
     }
 
     private func importRemote() async {
