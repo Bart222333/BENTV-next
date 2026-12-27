@@ -5,10 +5,15 @@ import BTUI
 
 /// 订阅管理（P0-1）：订阅 + 站源两个分节列表（.js/.py 导入进站源，此处统一可见）
 struct SubscriptionView: View {
+    /// 侧边栏二级菜单：订阅 / 站源 两个独立面板
+    enum Pane { case subscriptions, sources }
+    var mode: Pane = .subscriptions
+
     @Environment(\.modelContext) private var context
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @Query(sort: \TvBoxConfig.title) private var tvBoxConfigs: [TvBoxConfig]
     @State private var showAdd = false
+    @State private var showManage = false
     @State private var editingSub: Subscription?
     @State private var migrating = false
     @State private var migrationResult: String?
@@ -17,50 +22,64 @@ struct SubscriptionView: View {
 
     var body: some View {
         List {
-            Section("订阅（m3u / 文件频道列表）") {
-                ForEach(subscriptions) { sub in
-                    SubscriptionRow(sub: sub, onEdit: { editingSub = sub })
+            if mode == .subscriptions {
+                Section("订阅（m3u / 文件频道列表）") {
+                    ForEach(subscriptions) { sub in
+                        SubscriptionRow(sub: sub, onEdit: { editingSub = sub })
+                    }
                 }
-            }
-            Section("站源（TVBox / JS / Python spider）") {
-                ForEach(tvBoxConfigs) { config in
-                    TvBoxConfigRow(config: config)
-                }
-                if tvBoxConfigs.isEmpty {
-                    Text("暂无站源——添加 .js/.py 文件或 TVBox JSON 配置后会出现在这里")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            } else {
+                Section("站源（TVBox / JS / Python spider）") {
+                    ForEach(tvBoxConfigs) { config in
+                        TvBoxConfigRow(config: config)
+                    }
+                    if tvBoxConfigs.isEmpty {
+                        Text("暂无站源——添加 .js/.py 文件或 TVBox JSON 配置后会出现在这里")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
         .listStyle(.inset)
+        .navigationTitle(mode == .subscriptions ? "订阅管理" : "站源")
         .toolbar {
-            ToolbarItem {
-                Button {
-                    migrating = true
-                    Task {
-                        defer { migrating = false }
-                        do {
-                            migrationResult = "迁移完成：\(try LegacyMigration.importLegacy(into: context)) 个频道"
-                        } catch {
-                            migrationError = String(describing: error)
+            if mode == .subscriptions {
+                ToolbarItem {
+                    Button {
+                        migrating = true
+                        Task {
+                            defer { migrating = false }
+                            do {
+                                migrationResult = "迁移完成：\(try LegacyMigration.importLegacy(into: context)) 个频道"
+                            } catch {
+                                migrationError = String(describing: error)
+                            }
+                        }
+                    } label: {
+                        if migrating {
+                            ProgressView().controlSize(.small)
+                        } else {
+                            Label("旧版迁移", systemImage: "clock.arrow.circlepath")
                         }
                     }
-                } label: {
-                    if migrating {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Label("旧版迁移", systemImage: "clock.arrow.circlepath")
+                    .disabled(migrating)
+                    .help("从旧版 BENTV 库导入有效频道（Tools/old-db-channels-valid.json）")
+                }
+                ToolbarItem {
+                    Button {
+                        showAdd = true
+                    } label: {
+                        Label("添加订阅", systemImage: "plus")
                     }
                 }
-                .disabled(migrating)
-                .help("从旧版 BENTV 库导入有效频道（Tools/old-db-channels-valid.json）")
-            }
-            ToolbarItem {
-                Button {
-                    showAdd = true
-                } label: {
-                    Label("添加订阅", systemImage: "plus")
+            } else {
+                ToolbarItem {
+                    Button {
+                        showManage = true
+                    } label: {
+                        Label("站源管理…", systemImage: "slider.horizontal.3")
+                    }
                 }
             }
         }
@@ -68,6 +87,9 @@ struct SubscriptionView: View {
             AddSubscriptionView(onImported: { message in
                 infoAlert = message
             })
+        }
+        .sheet(isPresented: $showManage) {
+            TvBoxConfigManageView()
         }
         .sheet(item: $editingSub) { sub in
             EditSubscriptionView(sub: sub)
@@ -89,13 +111,16 @@ struct SubscriptionView: View {
             Text(migrationResult ?? migrationError ?? "")
         }
         .overlay {
-            if subscriptions.isEmpty && tvBoxConfigs.isEmpty {
+            if (mode == .subscriptions && subscriptions.isEmpty)
+                || (mode == .sources && tvBoxConfigs.isEmpty) {
                 VStack(spacing: 10) {
-                    Image(systemName: "square.grid.2x2")
+                    Image(systemName: mode == .subscriptions ? "square.grid.2x2" : "play.rectangle")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(BENTVTheme.accent)
-                    Text("还没有订阅").font(.title2)
-                    Text("添加 m3u 订阅、.js/.py 站源或单频道即可开始")
+                    Text(mode == .subscriptions ? "还没有订阅" : "还没有站源").font(.title2)
+                    Text(mode == .subscriptions
+                         ? "添加 m3u 订阅、.js/.py 站源或单频道即可开始"
+                         : "站源管理里导入 .js/.py 文件或 TVBox JSON 配置")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

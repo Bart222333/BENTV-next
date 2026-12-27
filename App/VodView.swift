@@ -14,6 +14,9 @@ struct VodView: View {
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
     @Query private var vodFavorites: [VodFavorite]
 
+    /// 侧边栏二级菜单预设站源（nil = 站源选择页）
+    var presetSiteAPI: String? = nil
+
     @State private var site: TvBoxSite?
     @State private var page = 1
     @State private var tid: String?
@@ -137,6 +140,14 @@ struct VodView: View {
             }
             .task(id: refreshKey) {
                 await load()
+            }
+            // 侧边栏二级菜单跳转：预设站源 → 选中并浏览
+            .task(id: presetSiteAPI) {
+                guard let presetSiteAPI else { return }
+                if site?.api != presetSiteAPI,
+                   let candidate = enabledSites.first(where: { $0.api == presetSiteAPI }) {
+                    selectSite(candidate)
+                }
             }
             // 收藏跳转移除：FavoritesView 写入 pendingOpen → 本 pane 出现/收到导航通知时消费
             .onAppear {
@@ -467,9 +478,15 @@ struct VodView: View {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")
                 if let metadata = try JSONSerialization.jsonObject(with: Data(metadataJSON.utf8)) as? [String: Any] {
                     let modules = (metadata["modules"] as? [[String: Any]]) ?? []
-                    // stream/subtitle/danmu 为资源型入口而非可浏览列表：
-                    // getav 首模块即 loadResource(stream)——不过滤则默认列表空
-                    categories = modules.filter { $0["id"] != nil && isListWidgetModule($0) }
+                    // stream/subtitle/danmu 为资源型入口而非可浏览列表；
+                    // 搜索模块走搜索框不进分类菜单（getav 首模块即 stream 线路、
+                    // search 模块 type 缺省——两者不过滤则默认列表/菜单皆乱）
+                    let searchFn = (metadata["search"] as? [String: Any])?["functionName"] as? String
+                    categories = modules.filter {
+                            $0["id"] != nil
+                            && isListWidgetModule($0)
+                            && ($0["functionName"] as? String) != searchFn
+                        }
                         .compactMap { module in
                             guard let id = module["id"] as? String,
                                   let name = module["title"] as? String else { return nil }
@@ -686,7 +703,15 @@ struct VodView: View {
            let module = modules.first(where: { $0["id"] as? String == moduleId }) {
             return module
         }
-        return modules.first(where: { isListWidgetModule($0) })
+        // 缺省列表：首个列表型模块；keyword 为空时排除搜索型模块
+        //（searchVideos 空 keyword 返回空数组——getav 的 search 模块
+        // type 缺省会混进列表型，顶在 latest 前面致默认列表空）
+        let searchFn = (metadata["search"] as? [String: Any])?["functionName"] as? String
+        return modules.first(where: { module in
+            isListWidgetModule(module)
+                && (keyword.isEmpty
+                    || (module["functionName"] as? String) != searchFn)
+        }) ?? modules.first(where: { isListWidgetModule($0) })
     }
 
     /// Rex 约定参数注入：调用方未给的项按声明默认值补（value / enum 首项 / 占位首项）。

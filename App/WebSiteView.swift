@@ -35,6 +35,9 @@ struct WebSiteView: View {
     @State private var selected: WebSite?
     @State private var showAdd = false
 
+    /// 侧边栏二级菜单预设站点（nil = 不预选）
+    var presetURL: String? = nil
+
     private var enabledSites: [WebSite] { sites.filter(\.enabled) }
 
     var body: some View {
@@ -56,6 +59,13 @@ struct WebSiteView: View {
         }
         .sheet(isPresented: $showAdd) {
             AddWebSiteView()
+        }
+        // 侧边栏二级菜单跳转：预设站点 → 直接打开浏览
+        .task(id: presetURL) {
+            guard let presetURL else { return }
+            if selected?.url != presetURL {
+                selected = sites.first(where: { $0.url == presetURL })
+            }
         }
     }
 
