@@ -102,20 +102,25 @@ struct SubscriptionRow: View {
                     .lineLimit(1)
             }
             Spacer()
-            Toggle("", isOn: Binding(
-                get: { sub.autoRefresh },
-                set: { sub.autoRefresh = $0; try? context.save() }
-            ))
-            .toggleStyle(.switch)
-            .labelsHidden()
-            .help("自动刷新（远端订阅）")
-            Toggle("", isOn: Binding(
-                get: { sub.enabled },
-                set: { sub.enabled = $0; try? context.save() }
-            ))
-            .toggleStyle(.switch)
-            .labelsHidden()
-            .help("启用")
+            HStack(spacing: 4) {
+                Text("启用").font(.caption2).foregroundStyle(.secondary)
+                Toggle("", isOn: Binding(
+                    get: { sub.enabled },
+                    set: { sub.enabled = $0; try? context.save() }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+                Text("自动刷新").font(.caption2).foregroundStyle(.secondary)
+                Toggle("", isOn: Binding(
+                    get: { sub.autoRefresh },
+                    set: { sub.autoRefresh = $0; try? context.save() }
+                ))
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .labelsHidden()
+                .help("仅远端订阅有效")
+            }
             if !sub.isSelected {
                 Button("使用") {
                     try? SubscriptionService.select(sub, in: context)
@@ -245,14 +250,25 @@ struct AddSubscriptionView: View {
             do {
                 switch mode {
                 case .remoteURL:
-                    _ = try await SubscriptionService.addRemote(
-                        title: title, urlString: remoteURL,
-                        username: username.isEmpty ? nil : username,
-                        password: password.isEmpty ? nil : password,
-                        into: context)
+                    let normalized = SubscriptionService.normalizeAddress(remoteURL)
+                    if SubscriptionService.spiderFileKind(pathOrURL: normalized) {
+                        _ = try SubscriptionService.addSpiderSource(title: title, path: nil,
+                                                                    url: normalized, into: context)
+                    } else {
+                        _ = try await SubscriptionService.addRemote(
+                            title: title, urlString: remoteURL,
+                            username: username.isEmpty ? nil : username,
+                            password: password.isEmpty ? nil : password,
+                            into: context)
+                    }
                 case .localFile:
                     if let filePath {
-                        _ = try SubscriptionService.addFile(title: title, path: filePath, into: context)
+                        if SubscriptionService.spiderFileKind(pathOrURL: filePath) {
+                            _ = try SubscriptionService.addSpiderSource(title: title, path: filePath,
+                                                                        url: nil, into: context)
+                        } else {
+                            _ = try SubscriptionService.addFile(title: title, path: filePath, into: context)
+                        }
                     }
                 case .singleChannel:
                     _ = try SubscriptionService.addSingleChannel(

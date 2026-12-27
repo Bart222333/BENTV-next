@@ -178,6 +178,35 @@ public enum SubscriptionService {
         return trimmed.contains("://") ? trimmed : "https://\(trimmed)"
     }
 
+    /// .js/.py 为 spider 站源文件（非 m3u 订阅）：导入时应进站源而非订阅
+    public nonisolated static func spiderFileKind(pathOrURL: String) -> Bool {
+        let lower = pathOrURL.lowercased()
+        return lower.hasSuffix(".js") || lower.hasSuffix(".py")
+    }
+
+    /// 导入 spider 站源（.js/.py 文件或 URL）为单站点 TVBox 配置
+    @discardableResult
+    public static func addSpiderSource(title: String, path: String?, url: String?,
+                                       into context: ModelContext) throws -> TvBoxConfig {
+        let config = TvBoxConfig()
+        config.title = title.isEmpty
+            ? (((path ?? url) ?? "") as NSString).lastPathComponent
+            : title
+        config.sourcePath = path
+        config.sourceURL = url
+        context.insert(config)
+        let site = TvBoxSite()
+        site.key = config.title
+        site.name = config.title
+        site.type = 3
+        site.api = url ?? path ?? ""
+        site.sortOrder = 0
+        site.config = config
+        context.insert(site)
+        try context.save()
+        return config
+    }
+
     private static func defaultName(forURL url: String) -> String {
         let base = url.split(whereSeparator: { $0 == "?" || $0 == "#" }).first.map(String.init) ?? url
         return (base as NSString).lastPathComponent
