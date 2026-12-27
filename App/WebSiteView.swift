@@ -152,13 +152,12 @@ struct WebBrowseView: View {
     let url: URL
     let title: String
     @State private var coordinator = Coordinator()
-    @State private var loadError: String?
+    @StateObject private var errorBox = WebLoadErrorBox()
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button {
-                    loadError = nil
                     coordinator.reload()
                 } label: {
                     Image(systemName: "arrow.clockwise")
@@ -181,52 +180,58 @@ struct WebBrowseView: View {
             .background(.bar)
 
             Divider()
-            ZStack {
-                WebViewContainer(url: url, coordinator: coordinator) { message in
-                    loadError = message
+            WebViewContainer(url: url, coordinator: coordinator, errorBox: errorBox)
+                .overlay { errorOverlay }
+        }
+    }
+
+    @ViewBuilder
+    private var errorOverlay: some View {
+        let message = errorBox.message
+        VStack(spacing: 8) {
+            Image(systemName: "wifi.exclamationmark")
+                .font(.system(size: 30, weight: .light))
+                .foregroundStyle(.orange)
+            Text(message ?? "")
+                .font(.callout)
+                .multilineTextAlignment(.center)
+            Text("源站可能不可达或被 UA/混合内容拦截——重试、换网络代理，或浏览器打开")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                Button("重试") {
+                    coordinator.reload()
                 }
-                if let loadError {
-                    VStack(spacing: 8) {
-                        Image(systemName: "wifi.exclamationmark")
-                            .font(.system(size: 30, weight: .light))
-                            .foregroundStyle(.orange)
-                        Text(loadError)
-                            .font(.callout)
-                            .multilineTextAlignment(.center)
-                        Text("源站可能不可达或被 UA/混合内容拦截——重试、换网络代理，或浏览器打开")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        HStack(spacing: 10) {
-                            Button("重试") {
-                                loadError = nil
-                                coordinator.reload()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            Button("浏览器打开") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
-                    }
-                    .padding(20)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(.ultraThinMaterial))
-                    .padding(30)
+                .buttonStyle(.borderedProminent)
+                Button("浏览器打开") {
+                    NSWorkspace.shared.open(url)
                 }
             }
         }
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 12).fill(.ultraThinMaterial))
+        .padding(30)
+        .opacity(message == nil ? 0 : 1)
+        .allowsHitTesting(message != nil)
     }
 
     @MainActor
     final class Coordinator: ObservableObject {
         var webView: WKWebView?
-        var delegate: WebViewContainer.NavigationDelegate?
         func reload() { webView?.reload() }
     }
+}
+
+/// 加载失败状态盒（独立 ObservableObject，避开视图 @State 嵌套闭包写入）
+@MainActor
+final class WebLoadErrorBox: ObservableObject {
+    @Published var message: String?
 }
 
 struct WebViewContainer: NSViewRepresentable {
     let url: URL
     let coordinator: WebBrowseView.Coordinator
-    var onFailure: ((String) -> Void)? = nil
+    let errorBox: WebLoadErrorBox
 
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
@@ -240,8 +245,7 @@ struct WebViewContainer: NSViewRepresentable {
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
             + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
         coordinator.webView = webView
-        let delegate = NavigationDelegate(onFailure: onFailure)
-        coordinator.delegate = delegate
+        let delegate = NavigationDelegate(errorBox: errorBox)
         webView.navigationDelegate = delegate
         webView.load(URLRequest(url: url))
         return webView
@@ -252,11 +256,14 @@ struct WebViewContainer: NSViewRepresentable {
     }
 
     final class NavigationDelegate: NSObject, WKNavigationDelegate {
-        let onFailure: ((String) -> Void)?
-        init(onFailure: ((String) -> Void)?) { self.onFailure = onFailure }
+        let errorBox: WebLoadErrorBox
+        init(errorBox: WebLoadErrorBox) { self.errorBox = errorBox }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
                      withError error: Error) {
-            onFailure?(error.localizedDescription)
+            let message = error.localizedDescription
+            MainActor.assumeIsolated {
+                errorBox.message = message
+            }
         }
     }
 }

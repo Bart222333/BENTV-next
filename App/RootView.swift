@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import BTUI
 
 /// 主窗口分区。结构参照 参考源码/tvbox-silicon/App/RootView.swift 的 AppSection 模式
