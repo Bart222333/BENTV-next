@@ -141,16 +141,7 @@ struct VodView: View {
     @ViewBuilder
     private var content: some View {
         if site == nil {
-            VStack(spacing: 10) {
-                Image(systemName: "play.rectangle")
-                    .font(.system(size: 40, weight: .light))
-                    .foregroundStyle(BENTVTheme.accent)
-                Text("尚未选择站点").font(.title2)
-                Text("到「站源管理」导入 TVBox JSON 配置，再回这里选站浏览")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            sitePicker
         } else if loading {
             ProgressView("加载中…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -165,6 +156,80 @@ struct VodView: View {
         } else {
             grid
         }
+    }
+
+    /// 未选站源时的中央选择列表（不再藏进右上角菜单）；单站源时自动选中
+    private var sitePicker: some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                Image(systemName: "play.rectangle")
+                    .font(.system(size: 36, weight: .light))
+                    .foregroundStyle(BENTVTheme.accent)
+                Text("选择站源").font(.title2.bold())
+                if enabledSites.isEmpty {
+                    Text("还没有站源——到「订阅管理」添加 .js/.py 文件或 TVBox JSON 配置")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("点播内容来自站源 spider")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    ForEach(enabledSites) { candidate in
+                        Button {
+                            selectSite(candidate)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: siteIcon(candidate))
+                                    .font(.title3)
+                                    .foregroundStyle(BENTVTheme.accent)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(candidate.name).font(.body)
+                                    Text(siteSubtitle(candidate))
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .fill(BENTVTheme.accent.opacity(0.08))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 640)
+            .frame(maxWidth: .infinity)
+        }
+        .task {
+            // 单站源自动选中，省一次点击
+            if enabledSites.count == 1 {
+                selectSite(enabledSites[0])
+            }
+        }
+    }
+
+    private func siteIcon(_ site: TvBoxSite) -> String {
+        if isPyUrl(site.api) { return "chevron.left.forwardslash.chevron.right" }
+        if isJsUrl(site.api) { return "curlybraces" }
+        return "globe"
+    }
+
+    private func siteSubtitle(_ site: TvBoxSite) -> String {
+        let kind: String
+        if isPyUrl(site.api) { kind = "Python spider" }
+        else if isJsUrl(site.api) { kind = "JS spider" }
+        else { kind = "HTTP API" }
+        let source = site.api
+        return "\(kind) · \(source)"
     }
 
     private var grid: some View {
