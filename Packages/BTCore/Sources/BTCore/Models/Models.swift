@@ -171,6 +171,8 @@ public final class EPGProgram {
 
 /// 播放历史记录（点播/网站面；直播频道沿用 Channel.lastPlayedAt）。
 /// headers 随记录保存——最近播放一键重播可复现站点头（CDN 403 防护）。
+/// siteAPI/vodID/picURL/seriesTitle 为点播回定位信息——最近播放行收藏用
+///（旧记录为空 → 不显示收藏菜单；网站面记录无 vodID 同样不显示）。
 @Model
 public final class PlayRecord {
     public var title: String = ""
@@ -179,6 +181,12 @@ public final class PlayRecord {
     public var sourceLabel: String = ""
     public var headers: [String: String] = [:]
     public var playedAt: Date = Date()
+    /// 站源 api（本地路径或 URL）——收藏回跳定位键
+    public var siteAPI: String = ""
+    public var vodID: String = ""
+    public var picURL: String = ""
+    /// 纯作品名（title 为「作品 · 集名」；收藏标题用纯作品名）
+    public var seriesTitle: String = ""
 
     public init() {}
 }

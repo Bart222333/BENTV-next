@@ -103,6 +103,8 @@ struct FavoritesView: View {
 
 /// 最近播放（P0-5）：直播频道（Channel.lastPlayedAt）+ 点播/网站（PlayRecord）
 /// 合并时间线倒序 + 一键清空；点击行重播（headers 随记录复现站点头）。
+/// 行右键收藏：直播频道切 favoriteRank；点播记录（有 vodID）转存 VodFavorite
+///（旧记录/网站记录无 vodID → 不显示收藏菜单）。
 struct RecentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openWindow) private var openWindow
@@ -111,6 +113,7 @@ struct RecentView: View {
     private var recents: [Channel]
     @Query(sort: \PlayRecord.playedAt, order: .reverse)
     private var playRecords: [PlayRecord]
+    @Query private var vodFavorites: [VodFavorite]
     @State private var confirmingClear = false
 
     private struct RecentItem: Identifiable {
@@ -120,6 +123,9 @@ struct RecentView: View {
         let url: String
         let headers: [String: String]
         let at: Date
+        /// 来源模型引用（右键收藏用；二选一非 nil）
+        var channel: Channel? = nil
+        var record: PlayRecord? = nil
     }
 
     private var merged: [RecentItem] {
@@ -128,13 +134,15 @@ struct RecentView: View {
                        title: channel.name,
                        subtitle: channel.subscription?.title ?? "直播",
                        url: channel.url, headers: channel.httpHeaders,
-                       at: channel.lastPlayedAt ?? .distantPast)
+                       at: channel.lastPlayedAt ?? .distantPast,
+                       channel: channel)
         }
         let records = playRecords.map { record in
             RecentItem(id: "pr-\(record.persistentModelID.hashValue)",
                        title: record.title, subtitle: record.sourceLabel,
                        url: record.url, headers: record.headers,
-                       at: record.playedAt)
+                       at: record.playedAt,
+                       record: record)
         }
         return (channels + records).sorted { $0.at > $1.at }
     }
@@ -164,9 +172,26 @@ struct RecentView: View {
                                 .lineLimit(1)
                         }
                         Spacer()
+                        if isFavorited(item) {
+                            Image(systemName: "heart.fill")
+                                .font(.caption2)
+                                .foregroundStyle(BENTVTheme.accent)
+                        }
                     }
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    if let channel = item.channel {
+                        Button(channel.favoriteRank == nil ? "收藏" : "取消收藏") {
+                            toggleChannelFavorite(channel)
+                        }
+                    }
+                    if let record = item.record, !record.vodID.isEmpty {
+                        Button(favoriteFor(record) == nil ? "收藏" : "取消收藏") {
+                            toggleRecordFavorite(record)
+                        }
+                    }
+                }
             }
         }
         .listStyle(.inset)
@@ -200,5 +225,43 @@ struct RecentView: View {
                 }
             }
         }
+    }
+
+    // MARK: - 行右键收藏
+
+    private func isFavorited(_ item: RecentItem) -> Bool {
+        if let channel = item.channel { return channel.favoriteRank != nil }
+        if let record = item.record, !record.vodID.isEmpty {
+            return favoriteFor(record) != nil
+        }
+        return false
+    }
+
+    private func toggleChannelFavorite(_ channel: Channel) {
+        // 与 ChannelRow 同逻辑：0 ↔ nil
+        channel.favoriteRank = channel.favoriteRank == nil ? 0 : nil
+        try? context.save()
+    }
+
+    private func favoriteFor(_ record: PlayRecord) -> VodFavorite? {
+        vodFavorites.first { $0.siteAPI == record.siteAPI && $0.vodID == record.vodID }
+    }
+
+    /// 播放记录 → 收藏：纯作品名 + 海报 + (siteAPI, vodID) 回跳键（已收藏则移除）
+    private func toggleRecordFavorite(_ record: PlayRecord) {
+        if let existing = favoriteFor(record) {
+            context.delete(existing)
+        } else {
+            let favorite = VodFavorite()
+            favorite.title = record.seriesTitle.isEmpty ? record.title : record.seriesTitle
+            favorite.picURL = record.picURL
+            favorite.remarks = record.sourceLabel
+            favorite.siteName = record.sourceLabel
+            favorite.siteAPI = record.siteAPI
+            favorite.vodID = record.vodID
+            favorite.favoritedAt = Date()
+            context.insert(favorite)
+        }
+        try? context.save()
     }
 }

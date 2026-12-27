@@ -602,12 +602,17 @@ struct VodView: View {
                 headers = parsed
             }
         }
-        // 播放历史入库（点播面；headers 同存供重播复现站点头）
+        // 播放历史入库（点播面；headers 同存供重播复现站点头；
+        // siteAPI/vodID/picURL/seriesTitle 供最近播放行收藏回跳）
         let record = PlayRecord()
         record.title = "\(model.name) · \(episode.episodeName)"
         record.url = url
         record.sourceLabel = site?.name ?? "点播"
         record.headers = headers
+        record.siteAPI = site?.api ?? ""
+        record.vodID = model.id
+        record.picURL = model.picURL?.absoluteString ?? ""
+        record.seriesTitle = model.name
         record.playedAt = Date()
         context.insert(record)
         try? context.save()
