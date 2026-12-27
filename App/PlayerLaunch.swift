@@ -28,6 +28,9 @@ enum PlayerLaunch {
     /// 生成播放载荷（含去广告预处理）；调用方随后设 payload + openWindow(id: "player")
     static func prepare(url: String, title: String,
                         headers: [String: String] = [:]) async -> BTPlayerPayload {
+        print("[launch] \(title) headers="
+              + headers.sorted { $0.key < $1.key }
+                  .map { "\($0.key)=\($0.value)" }.joined(separator: ","))
         var finalURL = url
         if adblockEnabled, looksLikeHLS(url), let rulesData = BTResources.hlsRulesData() {
             // 监听器首启含信号量等待（≤5s），离开主 actor 执行
@@ -39,6 +42,7 @@ enum PlayerLaunch {
                 finalURL = filtered
             }
         }
+        print("[launch] proxied=\(finalURL != url) final=\(finalURL.prefix(110))")
         return BTPlayerPayload(url: finalURL, title: title, headers: headers)
     }
 }

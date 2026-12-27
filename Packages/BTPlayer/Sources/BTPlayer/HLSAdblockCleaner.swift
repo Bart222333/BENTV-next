@@ -40,6 +40,14 @@ enum HLSAdblockCleaner {
 
     // MARK: - 解析
 
+    /// 行尾归一：\r\n 与裸 \r（个别源站清单为 CR-only 行尾）统一为 \n。
+    /// 不归一时整份清单按 split("\n") 只算一行——rewrite/规则匹配全部失明
+    /// （ottiptv CCTV 流实测踩中：变体行不被改写 → 播放器回源代理 404）
+    static func normalizeLineEndings(_ text: String) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+    }
+
     /// m3u8 文本 → 节点流（对齐 JS parse()；EXTINF 非法即 throw → fail-open）
     static func parse(_ text: String) throws -> [HLSManifestNode] {
         var nodes: [HLSManifestNode] = []
@@ -55,8 +63,7 @@ enum HLSAdblockCleaner {
             for line in drained { nodes.append(HLSManifestNode(line: line)) }
         }
 
-        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
-            .replacingOccurrences(of: "\r", with: "\n")
+        let normalized = normalizeLineEndings(text)
         for line in normalized.split(separator: "\n", omittingEmptySubsequences: false) {
             let raw = String(line)
             let trim = raw.trimmingCharacters(in: .whitespaces)
@@ -256,7 +263,7 @@ enum HLSAdblockCleaner {
         let hasExoticTags = HLSRegex.matches(
             try? NSRegularExpression(pattern: #"#EXT-X-(BYTERANGE|SKIP|PART|PRELOAD-HINT)(:|\n)"#), text) ?? false
         if text.utf16.count > maxManifestBytes
-            || text.split(separator: "\n", omittingEmptySubsequences: false).count > maxManifestLines
+            || normalizeLineEndings(text).split(separator: "\n", omittingEmptySubsequences: false).count > maxManifestLines
             || hasExoticTags {
             unchanged.didFallback = true
             return unchanged

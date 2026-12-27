@@ -403,7 +403,8 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
             pattern: #"^#EXT-X-(MEDIA|I-FRAME-STREAM-INF|RENDITION-REPORT):"#)
         var variant = false
         var output: [String] = []
-        for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
+        let normalized = HLSAdblockCleaner.normalizeLineEndings(text)
+        for line in normalized.split(separator: "\n", omittingEmptySubsequences: false) {
             let raw = String(line)
             let trim = raw.trimmingCharacters(in: .whitespaces)
             if trim.isEmpty {
