@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.min
 
 /**
- * 本地 HTTP 解码代理（127.0.0.1 随机端口，零第三方依赖，对齐 macOS HLSAdblockProxy 的 /bentv/hj/* 路由）：
+ * 本地 HTTP 解码代理（127.0.0.1 随机端口，零第三方依赖，对齐 macOS HLSAdblockProxy 的 /bentv/hj/ 路由）：
  * - /bentv/hj/img?url=...        海角自定义 Base64 封面图解码（含 data:URI 二次解包与魔数嗅探）
  * - /bentv/hj/key?k=...&m=...    海角 AES-128 密钥与 .jpg Base64 材料按字节 XOR 还原
  * - /bentv/hj/m3u8?url=...       海角 m3u8 清单拉取与 #EXT-X-KEY URI / 相对分片地址改写
