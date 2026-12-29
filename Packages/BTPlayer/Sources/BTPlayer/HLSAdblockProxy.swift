@@ -108,6 +108,11 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
 
     // MARK: - 公开入口
 
+    /// 确保本地代理已监听并返回端口（供 JS Widget 构造 `/bentv/hj/*` 解码代理地址）
+    public func ensureLocalPort() -> UInt16? {
+        ensureListener()
+    }
+
     /// 为 m3u8 地址开一个过滤会话，返回本地代理地址；nil = 不过滤（fail-open）
     public func filteredURL(for urlString: String, headers: [String: String],
                             rulesData: Data?) -> String? {
@@ -283,6 +288,11 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
     }
 
     private func route(_ box: ConnectionBox, request: HTTPRequest) async {
+        // 海角本地解码代理（图片自定义 base64 / AES-XOR 密钥 / m3u8 重写）
+        if request.path.hasPrefix("/bentv/hj/") {
+            await routeHaiJiao(box, request: request)
+            return
+        }
         // /bentv/hls/media/<token>/<handle>（句柄段剥离 query 再查表）
         let components = request.path.split(separator: "/").map(String.init)
         guard components.count >= 5, components[0] == "bentv", components[1] == "hls",
@@ -454,6 +464,176 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
             output.append(raw)
         }
         return output.joined(separator: "\n")
+    }
+
+    // MARK: - 海角本地解码代理（/bentv/hj/{img,key,m3u8}）
+
+    private static let hjAlphabet = Array("ABCD*EFGHIJKLMNOPQRSTUVWX#YZabcdefghijklmnopqrstuvwxyz1234567890")
+    private static let hjLookup: [UInt8: Int] = {
+        var map: [UInt8: Int] = [:]
+        for (i, ch) in hjAlphabet.enumerated() {
+            if let ascii = ch.asciiValue { map[ascii] = i }
+        }
+        return map
+    }()
+    private static let hjHeaders: [String: String] = [
+        "Referer": "https://haijiao.com/",
+        "Origin": "https://haijiao.com",
+        "User-Agent": defaultUA,
+    ]
+
+    private func routeHaiJiao(_ box: ConnectionBox, request: HTTPRequest) async {
+        guard let urlComponents = URLComponents(string: "http://127.0.0.1" + request.path) else {
+            send(box.connection, status: 400, headers: [:], body: Data(), headOnly: request.method == "HEAD")
+            return
+        }
+        let path = urlComponents.path
+        let query = Dictionary(uniqueKeysWithValues: (urlComponents.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        let headOnly = request.method == "HEAD"
+
+        do {
+            if path == "/bentv/hj/img" {
+                guard let raw = query["url"], let upstream = URL(string: raw) else {
+                    send(box.connection, status: 400, headers: [:], body: Data(), headOnly: headOnly)
+                    return
+                }
+                var req = URLRequest(url: upstream, timeoutInterval: 20)
+                for (k, v) in Self.hjHeaders { req.setValue(v, forHTTPHeaderField: k) }
+                let (data, _) = try await URLSession.shared.data(for: req)
+                let text = String(decoding: data, as: UTF8.self)
+                var decoded = Self.hjCustomBase64Decode(text)
+                var contentType = "application/octet-stream"
+                if let s1 = String(data: decoded, encoding: .utf8), s1.hasPrefix("data:"),
+                   let comma = s1.firstIndex(of: ",") {
+                    let mime = s1[s1.index(s1.startIndex, offsetBy: 5)..<comma].lowercased()
+                    let payload = String(s1[s1.index(after: comma)...])
+                    if let inner = Data(base64Encoded: payload, options: .ignoreUnknownCharacters) {
+                        decoded = inner
+                    }
+                    contentType = mime.contains("png") ? "image/png" : (mime.contains("gif") ? "image/gif" : "image/jpeg")
+                } else if decoded.count > 3 {
+                    let b0 = decoded[0], b1 = decoded[1], b2 = decoded[2]
+                    if b0 == 0xFF && b1 == 0xD8 { contentType = "image/jpeg" }
+                    else if b0 == 0x89 && b1 == 0x50 { contentType = "image/png" }
+                    else if b0 == 0x47 && b1 == 0x49 && b2 == 0x46 { contentType = "image/gif" }
+                }
+                send(box.connection, status: 200,
+                     headers: ["Content-Type": contentType, "Cache-Control": "public, max-age=86400"],
+                     body: decoded, headOnly: headOnly)
+                return
+            }
+
+            if path == "/bentv/hj/key" {
+                guard let kRaw = query["k"], let kURL = URL(string: kRaw),
+                      let mRaw = query["m"], let mURL = URL(string: mRaw) else {
+                    send(box.connection, status: 400, headers: [:], body: Data(), headOnly: headOnly)
+                    return
+                }
+                var kReq = URLRequest(url: kURL, timeoutInterval: 20)
+                var mReq = URLRequest(url: mURL, timeoutInterval: 20)
+                for (k, v) in Self.hjHeaders {
+                    kReq.setValue(v, forHTTPHeaderField: k)
+                    mReq.setValue(v, forHTTPHeaderField: k)
+                }
+                let (rawKey, _) = try await URLSession.shared.data(for: kReq)
+                let (matData, _) = try await URLSession.shared.data(for: mReq)
+                let matText = String(decoding: matData, as: UTF8.self)
+                let matBytes = Data(base64Encoded: matText, options: .ignoreUnknownCharacters) ?? Data()
+                let n = min(rawKey.count, matBytes.count, 16)
+                var out = Data(rawKey)
+                for i in 0..<n { out[i] ^= matBytes[i] }
+                send(box.connection, status: 200,
+                     headers: ["Content-Type": "application/octet-stream", "Cache-Control": "no-store"],
+                     body: out, headOnly: headOnly)
+                return
+            }
+
+            if path == "/bentv/hj/m3u8" {
+                guard let raw = query["url"], let upstream = URL(string: raw) else {
+                    send(box.connection, status: 400, headers: [:], body: Data(), headOnly: headOnly)
+                    return
+                }
+                var req = URLRequest(url: upstream, timeoutInterval: 20)
+                for (k, v) in Self.hjHeaders { req.setValue(v, forHTTPHeaderField: k) }
+                let (data, _) = try await URLSession.shared.data(for: req)
+                guard let m3u8 = String(data: Self.decodeIfGzipped(data), encoding: .utf8) else {
+                    send(box.connection, status: 502, headers: [:], body: Data(), headOnly: headOnly)
+                    return
+                }
+                let base = raw.split(separator: "/", omittingEmptySubsequences: false)
+                    .dropLast().joined(separator: "/") + "/"
+                let matURL = raw.replacingOccurrences(of: ".m3u8", with: ".jpg")
+                guard let port = ensureListener() else {
+                    send(box.connection, status: 502, headers: [:], body: Data(), headOnly: headOnly)
+                    return
+                }
+                var outLines: [String] = []
+                for line in m3u8.split(separator: "\n", omittingEmptySubsequences: false) {
+                    let text = String(line)
+                    let trim = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if trim.hasPrefix("#EXT-X-KEY:"), let uriRange = trim.range(of: "URI=\""),
+                       let endQuote = trim[uriRange.upperBound...].firstIndex(of: "\"") {
+                        let keyPart = String(trim[uriRange.upperBound..<endQuote])
+                        let keyURL = keyPart.hasPrefix("http") ? keyPart : base + keyPart
+                        var kc = URLComponents()
+                        kc.scheme = "http"
+                        kc.host = "127.0.0.1"
+                        kc.port = Int(port)
+                        kc.path = "/bentv/hj/key"
+                        kc.queryItems = [
+                            URLQueryItem(name: "k", value: keyURL),
+                            URLQueryItem(name: "m", value: matURL),
+                        ]
+                        if let proxyKeyURL = kc.string {
+                            let replaced = text.replacingOccurrences(of: "URI=\"\(keyPart)\"", with: "URI=\"\(proxyKeyURL)\"")
+                            outLines.append(replaced)
+                            continue
+                        }
+                    }
+                    if trim.isEmpty || trim.hasPrefix("#") {
+                        outLines.append(text)
+                    } else if trim.hasPrefix("http") {
+                        outLines.append(trim)
+                    } else {
+                        outLines.append(base + trim)
+                    }
+                }
+                send(box.connection, status: 200,
+                     headers: ["Content-Type": "application/vnd.apple.mpegurl", "Cache-Control": "no-store"],
+                     body: Data(outLines.joined(separator: "\n").utf8), headOnly: headOnly)
+                return
+            }
+
+            send(box.connection, status: 404, headers: [:], body: Data(), headOnly: headOnly)
+        } catch {
+            send(box.connection, status: 502,
+                 headers: ["Content-Type": "text/plain; charset=utf-8"],
+                 body: Data("haijiao proxy error: \(error)".utf8), headOnly: headOnly)
+        }
+    }
+
+    private static func hjCustomBase64Decode(_ text: String) -> Data {
+        var vals: [Int] = []
+        vals.reserveCapacity(text.utf8.count)
+        for byte in text.utf8 {
+            if let idx = hjLookup[byte] { vals.append(idx) }
+        }
+        var out: [UInt8] = []
+        out.reserveCapacity((vals.count * 3) / 4)
+        var i = 0
+        while i < vals.count {
+            let o = vals[i]
+            let r = (i + 1 < vals.count) ? vals[i + 1] : 64
+            let s = (i + 2 < vals.count) ? vals[i + 2] : 64
+            let l = (i + 3 < vals.count) ? vals[i + 3] : 64
+            let n = ((15 & r) << 4) | (s >> 2)
+            let b = ((3 & s) << 6) | (l == 64 ? 0 : l)
+            out.append(UInt8(((o << 2) | (r >> 4)) & 255))
+            if s != 64 { out.append(UInt8(n & 255)) }
+            if l != 64 { out.append(UInt8(b & 255)) }
+            i += 4
+        }
+        return Data(out)
     }
 
     // MARK: - HTTP 响应

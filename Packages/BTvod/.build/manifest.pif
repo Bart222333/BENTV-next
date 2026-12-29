@@ -5,11 +5,11 @@
       "name" : "BTvod",
       "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTvod",
       "projects" : [
-        "a53d5328dbff6f2341e81d527c35089990b63d8c15e7e604d734b366130737ba",
+        "3c642fd7ff1c0a9cdefa6f43d1bbe70d011f76f1009dd1d640260df40ada4e79",
         "d7e6f4f60560f55fd01272c55893af28b591e876aa41d99d349116bb3cd64ae6"
       ]
     },
-    "signature" : "57693fcaf2877668e7eb4bf0e871603eceac22077f031fa71756eae202fc956f",
+    "signature" : "6bbce50e87fbc1ede6824b13e53b59142fee7309c2658e7f10f22855842c5b3c",
     "type" : "workspace"
   },
   {
@@ -201,6 +201,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_0",
+                "name" : "GetavSpiderProbeTests.swift",
+                "path" : "GetavSpiderProbeTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_1",
                 "name" : "JsSpiderRuntimeTests.swift",
                 "path" : "JsSpiderRuntimeTests.swift",
                 "sourceTree" : "<group>",
@@ -208,7 +216,23 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_1",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_2",
+                "name" : "PornhubDetailTimingProbeTests.swift",
+                "path" : "PornhubDetailTimingProbeTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_3",
+                "name" : "PornhubNetworkProbeTests.swift",
+                "path" : "PornhubNetworkProbeTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_4",
                 "name" : "SpiderCompatTests.swift",
                 "path" : "SpiderCompatTests.swift",
                 "sourceTree" : "<group>",
@@ -216,17 +240,9 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_2",
+                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_5",
                 "name" : "TvBoxApiClientTests.swift",
                 "path" : "TvBoxApiClientTests.swift",
-                "sourceTree" : "<group>",
-                "type" : "file"
-              },
-              {
-                "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_3",
-                "name" : "TvBoxConfigDecryptTests.swift",
-                "path" : "TvBoxConfigDecryptTests.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -310,22 +326,6 @@
                 "path" : "TvBoxApiClient.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
-              },
-              {
-                "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
-                "name" : "TvBoxConfigDTO.swift",
-                "path" : "TvBoxConfigDTO.swift",
-                "sourceTree" : "<group>",
-                "type" : "file"
-              },
-              {
-                "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
-                "name" : "TvBoxConfigDecrypt.swift",
-                "path" : "TvBoxConfigDecrypt.swift",
-                "sourceTree" : "<group>",
-                "type" : "file"
               }
             ],
             "guid" : "PACKAGE:btvod::MAINGROUP::REF_8",
@@ -365,22 +365,6 @@
                 "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_3",
                 "name" : "TvBoxApiClient.swift",
                 "path" : "TvBoxApiClient.swift",
-                "sourceTree" : "<group>",
-                "type" : "file"
-              },
-              {
-                "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_4",
-                "name" : "TvBoxConfigDTO.swift",
-                "path" : "TvBoxConfigDTO.swift",
-                "sourceTree" : "<group>",
-                "type" : "file"
-              },
-              {
-                "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_5",
-                "name" : "TvBoxConfigDecrypt.swift",
-                "path" : "TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -742,20 +726,20 @@
       "projectIsPackage" : "true",
       "projectName" : "BTvod",
       "targets" : [
-        "183ef99e6026a97e6a9fad6ec92cdd2a2fbae455641fee2c86664950059f6ae5",
+        "6241910ce6ed3d7bd35e551f0b72e566f2e7736b500dbf5e533d544f4d593967",
         "884857da9d2a26d87435598c24550939d925617db35c9258485037c7f5ae944a",
         "ab6139f1a2b251fe379b1be833f4bd5d3b2906f092a8426ff4578f38f41100ec",
         "cfe69ecf54091ae87c327928fc4eba5389456032d8a34fa1971c219ce249562b",
         "c20224a5de7c06e573191363452c1b710a400a5fafaeda391fe332d7187f59e2",
-        "4b2c77d31b60c7bb631b786d538390858853465892575e3d49e6a0c27c0b52aa",
+        "175357f24d2f30dd0c6fbb180913aede812d55f97a8b4742e1f40a9f8667dbe8",
         "24e614f9aeb511517b6994e3d8dd3703ab7e9dc7cd9feba79714107a0840f977",
-        "d55e2382d7e5af34b22725e82ee323b60206769757b64216ce5c6a5a96d78986",
+        "86511c661caea122fb2bc319f81fc5d215018aa35baeef9f2426b451e9185639",
         "35f7af248cf99e48a920e8699ddffdab8c31c4b6d86b86651c7dc9ad79cf139f",
         "28356e903056a9608f9f1f3123c402066672dd3550169ac52526940fe505e376",
         "bbdfa695776c4fa1b30fc7952cc2dc8fa9c29dad1285be35f256f28e8a43e993"
       ]
     },
-    "signature" : "a53d5328dbff6f2341e81d527c35089990b63d8c15e7e604d734b366130737ba",
+    "signature" : "3c642fd7ff1c0a9cdefa6f43d1bbe70d011f76f1009dd1d640260df40ada4e79",
     "type" : "project"
   },
   {
@@ -971,6 +955,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_4",
+              "guid" : "PACKAGE-PRODUCT:btvod_BTvodTests.BTvodTests::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_2::REF_5",
+              "guid" : "PACKAGE-PRODUCT:btvod_BTvodTests.BTvodTests::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:btvod_BTvodTests.BTvodTests::BUILDPHASE_0",
@@ -1048,7 +1050,7 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "183ef99e6026a97e6a9fad6ec92cdd2a2fbae455641fee2c86664950059f6ae5",
+    "signature" : "6241910ce6ed3d7bd35e551f0b72e566f2e7736b500dbf5e533d544f4d593967",
     "type" : "target"
   },
   {
@@ -1542,24 +1544,6 @@
 
               ],
               "removeHeadersOnCopy" : "false"
-            },
-            {
-              "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_4",
-              "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::4",
-              "platformFilters" : [
-
-              ],
-              "removeHeadersOnCopy" : "false"
-            },
-            {
-              "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_8::REF_5",
-              "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0::5",
-              "platformFilters" : [
-
-              ],
-              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:BTvod::BUILDPHASE_0",
@@ -1597,7 +1581,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "4b2c77d31b60c7bb631b786d538390858853465892575e3d49e6a0c27c0b52aa",
+    "signature" : "175357f24d2f30dd0c6fbb180913aede812d55f97a8b4742e1f40a9f8667dbe8",
     "type" : "target"
   },
   {
@@ -2384,24 +2368,6 @@
 
               ],
               "removeHeadersOnCopy" : "false"
-            },
-            {
-              "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_4",
-              "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::4",
-              "platformFilters" : [
-
-              ],
-              "removeHeadersOnCopy" : "false"
-            },
-            {
-              "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btvod::MAINGROUP::REF_9::REF_5",
-              "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0::5",
-              "platformFilters" : [
-
-              ],
-              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:BTvod-B49B7A2B664-dynamic::BUILDPHASE_0",
@@ -2451,7 +2417,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "d55e2382d7e5af34b22725e82ee323b60206769757b64216ce5c6a5a96d78986",
+    "signature" : "86511c661caea122fb2bc319f81fc5d215018aa35baeef9f2426b451e9185639",
     "type" : "target"
   },
   {

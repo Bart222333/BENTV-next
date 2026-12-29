@@ -34,6 +34,7 @@ JSValue cj_get_global(JSContext *ctx);
 JSValue cj_new_c_function_data(JSContext *ctx, JSCFunctionData *func, int length,
                                int magic, int data_len, JSValue *data);
 int cj_pump_jobs(JSRuntime *rt, JSContext *ctx);
+JSValue cj_get_exception(JSContext *ctx);
 void cj_free_value(JSContext *ctx, JSValue v);
 
 typedef JSValue (*CJImplFunc)(JSContext *, JSValue, int, JSValue *, int, JSValue *);

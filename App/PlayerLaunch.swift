@@ -18,45 +18,65 @@ enum PlayerLaunch {
     /// 地址启发式：仅 m3u8 形态地址走代理（mp4 直链/已代理地址直通）
     static func looksLikeHLS(_ urlString: String) -> Bool {
         guard let url = URL(string: urlString) else { return false }
-        if url.host == "127.0.0.1", url.path.contains("/bentv/hls/") { return false }
+        if url.host == "127.0.0.1", (url.path.contains("/bentv/hls/") || url.path.contains("/bentv/hj/")) {
+            return false
+        }
         let path = url.path.lowercased()
         if path.hasSuffix(".m3u8") || path.hasSuffix(".m3u") { return true }
         if let query = url.query, query.lowercased().contains("m3u8") { return true }
         return false
     }
 
-    /// 生成播放载荷（含去广告预处理）；调用方随后设 payload + openWindow(id: "player")
-    static func prepare(url: String, title: String,
-                        headers: [String: String] = [:]) async -> BTPlayerPayload {
-        print("[launch] \(title) headers="
-              + headers.sorted { $0.key < $1.key }
-                  .map { "\($0.key)=\($0.value)" }.joined(separator: ","))
-        var finalURL = url
-        // 代理判定：去广告开且 m3u8 形态 → 过滤+载头；
-        // 去广告关但载荷带自定义头（UA/Referer/Cookie/Authorization）→ 仍走代理
-        // 作纯载头通道（空规则透传不过滤）。根因：AVPlayer 内核直连用
-        // AppleCoreMedia UA 且 options.userAgent 失效（判据服务器实测），
-        // UA 白名单源站（ottiptv）直连必回测试源；代理 session 头可靠直达。
+    private static func resolveURL(_ url: String, headers: [String: String]) async -> String {
         let carriesHeaders = headers.keys.contains {
             ["user-agent", "referer", "cookie", "authorization"].contains($0.lowercased())
         }
         let shouldProxy = (adblockEnabled && looksLikeHLS(url)) || carriesHeaders
-        if shouldProxy {
-            let rulesData = adblockEnabled
-                ? BTResources.hlsRulesData()
-                : Data(#"{"enabled": true, "legacy": false, "hlsRules": []}"#.utf8)
-            if let rulesData {
-                // 监听器首启含信号量等待（≤5s），离开主 actor 执行
-                let filtered = await Task.detached(priority: .utility) {
-                    HLSAdblockProxy.shared.filteredURL(for: url, headers: headers,
-                                                       rulesData: rulesData)
-                }.value
-                if let filtered, !filtered.isEmpty {
-                    finalURL = filtered
-                }
+        guard shouldProxy else { return url }
+        let rulesData = adblockEnabled
+            ? BTResources.hlsRulesData()
+            : Data(#"{"enabled": true, "legacy": false, "hlsRules": []}"#.utf8)
+        guard let rulesData else { return url }
+        let filtered = await Task.detached(priority: .utility) {
+            HLSAdblockProxy.shared.filteredURL(for: url, headers: headers, rulesData: rulesData)
+        }.value
+        if let filtered, !filtered.isEmpty { return filtered }
+        return url
+    }
+
+    /// 生成播放载荷（含去广告预处理 + 备选源/清晰度预处理）；调用方随后设 payload + openWindow(id: "player")
+    static func prepare(url: String,
+                        title: String,
+                        headers: [String: String] = [:],
+                        alternatives: [String] = [],
+                        qualityOptions: [BTQualityOption] = []) async -> BTPlayerPayload {
+        print("[launch] \(title) headers="
+              + headers.sorted { $0.key < $1.key }
+                  .map { "\($0.key)=\($0.value)" }.joined(separator: ","))
+        let finalURL = await resolveURL(url, headers: headers)
+        var resolvedAlternatives: [String] = []
+        for alt in alternatives where !alt.isEmpty && alt != url {
+            let resolved = await resolveURL(alt, headers: headers)
+            if !resolvedAlternatives.contains(resolved) {
+                resolvedAlternatives.append(resolved)
             }
         }
-        print("[launch] proxied=\(finalURL != url) final=\(finalURL.prefix(110))")
-        return BTPlayerPayload(url: finalURL, title: title, headers: headers)
+        var resolvedQualities: [BTQualityOption] = []
+        for option in qualityOptions where !option.url.isEmpty {
+            let resolved = await resolveURL(option.url, headers: headers)
+            resolvedQualities.append(BTQualityOption(
+                id: option.id,
+                label: option.label,
+                url: resolved,
+                height: option.height,
+                bitrate: option.bitrate
+            ))
+        }
+        print("[launch] proxied=\(finalURL != url) alts=\(resolvedAlternatives.count) qualities=\(resolvedQualities.count) final=\(finalURL.prefix(110))")
+        return BTPlayerPayload(url: finalURL,
+                               title: title,
+                               headers: headers,
+                               alternatives: resolvedAlternatives,
+                               qualityOptions: resolvedQualities)
     }
 }

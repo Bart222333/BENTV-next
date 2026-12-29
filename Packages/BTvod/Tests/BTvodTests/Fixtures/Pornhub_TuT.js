@@ -311,6 +311,52 @@ function buildSourcesFromFlashvars(flashvars) {
   return sources;
 }
 
+function stripHtmlTags(s) {
+  return getText(String(s || "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " "));
+}
+
+function extractActorsFromDetail(html) {
+  const actors = [];
+  const seen = {};
+  const re = /<a\b([^>]*\bhref="(\/(?:pornstar|model|channels|users)\/[^"?#]+)"[^>]*)>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const attrs = m[1] || "";
+    let rawPath = getText(m[2]);
+    // 跳过导航/排行/筛选等非个人主页链接
+    if (/^\/(pornstar|model|channels|users)\/?$/i.test(rawPath)) continue;
+    if (/^\/(pornstars|models|channels)\//i.test(rawPath) && !/^\/channels\//i.test(rawPath)) continue;
+    if (/\/(top|new|popular|rising|most|verified|videos|photos|gifs|categories|awards|search)\b/i.test(rawPath)) {
+      const segs = rawPath.split("/").filter(Boolean);
+      if (segs.length <= 2 && segs[1] && /^(top|new|popular|rising|most|verified|videos|photos|gifs|categories|awards|search)$/i.test(segs[1])) {
+        continue;
+      }
+      // 如果是 /pornstar/name/videos 这类，统一归一化成主页根路径
+      if (segs.length >= 2) {
+        rawPath = "/" + segs[0] + "/" + segs[1];
+      }
+    }
+    const segs = rawPath.split("/").filter(Boolean);
+    if (segs.length < 2) continue;
+    const kind = segs[0].toLowerCase();
+    const basePath = "/" + kind + "/" + segs[1];
+    if (seen[basePath]) continue;
+
+    let name = stripHtmlTags(m[3]);
+    if (!name) {
+      const titleMatch = attrs.match(/\btitle="([^"]+)"/i) || attrs.match(/\bdata-label="([^"]+)"/i);
+      if (titleMatch) name = getText(titleMatch[1]);
+    }
+    if (!name || name.length > 60) continue;
+    if (/^(view all|see all|subscribe|follow|more|videos|photos|gifs)$/i.test(name)) continue;
+
+    seen[basePath] = true;
+    actors.push({ name: name, path: basePath, kind: kind });
+    if (actors.length >= 12) break;
+  }
+  return actors;
+}
+
 async function loadDetail(link) {
   const viewkey = getText(link);
   if (!viewkey) return null;
@@ -332,6 +378,7 @@ async function loadDetail(link) {
   const sources = buildSourcesFromFlashvars(flashvars);
   const best = sources[0];
   let cover = absUrl(flashvars.image_url || "");
+  const actors = extractActorsFromDetail(html);
 
   const $ = Widget.html.load(html);
   const pageTitle = getText(
@@ -356,6 +403,8 @@ async function loadDetail(link) {
     duration: duration,
     durationText: durationText,
     videoUrl: best ? best.url : "",
+    actor: actors.map(function (a) { return a.name; }).join(", "),
+    actors: actors,
     mediaType: "movie",
     link: viewkey,
     customHeaders: {
@@ -364,6 +413,30 @@ async function loadDetail(link) {
       "Origin": "https://www.pornhub.com"
     }
   };
+}
+
+async function loadActorVideos(params = {}) {
+  const page = Number(params.page || 1);
+  let path = getText(params.path);
+  const name = getText(params.name);
+
+  if (path && path.startsWith("/")) {
+    let targetPath = path;
+    if (/^\/(pornstar|model|channels|users)\/[^/?#]+$/i.test(targetPath)) {
+      targetPath += "/videos";
+    }
+    const url = BASE_URL + targetPath + (targetPath.indexOf("?") >= 0 ? "&" : "?") + "page=" + page;
+    try {
+      const list = parseVideoList(await fetchHtml(url));
+      if (list.length > 0 || !name) return list;
+    } catch (e) {
+      if (!name) throw e;
+    }
+  }
+  if (name) {
+    return search({ keyword: name, page: page });
+  }
+  return [];
 }
 
 async function loadResource(params = {}) {

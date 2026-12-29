@@ -18,11 +18,11 @@
 		</data>
 		<key>Resources/BTvod_BTvod.bundle/Contents/Resources/Resources/WidgetCompat.js</key>
 		<data>
-		It8ChjMMuFcrT17Sr5t5xx3fuc8=
+		JnOL2drZ1S9B7wXjJl0YdLNaxwE=
 		</data>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<data>
-		Jeg+1JqctjKgjTfy8r0pZUSP5V4=
+		ou4hsrXlrSO7etPNyXmQF3NIm5k=
 		</data>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeRequirements</key>
 		<data>
@@ -30,7 +30,7 @@
 		</data>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeResources</key>
 		<data>
-		cz4639zcVEQVDuYGN+nZdXN3pak=
+		vvP6kqAJt2+StPHQVH1OoTxBUgU=
 		</data>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeSignature</key>
 		<data>
@@ -43,14 +43,6 @@
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/Pornhub_TuT.js</key>
 		<data>
 		Dr5CMnE4Vt5JOFw6ajCH0mZQ6lk=
-		</data>
-		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/decrypted-config.json</key>
-		<data>
-		GGt/CoaTqUaZGkH0dLqtRdTUgl4=
-		</data>
-		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/encrypted-config.hex</key>
-		<data>
-		90L4li2MczhP7JNIGYp4KhONe6E=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/hongguo_local_fixed.py</key>
 		<data>
@@ -66,11 +58,11 @@
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/widget_probe.js</key>
 		<data>
-		D1Gj7iDs4TCaYun6lkIDqNB50qQ=
+		6UJbjSQPsYlZhtPbBQggFBIsITQ=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<data>
-		tx2JXvtYbh1Af3LwGDeE6DQaXdM=
+		wzw9isRmCr3mHLdWpbTFHvMK4wk=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
 		<data>
@@ -78,7 +70,7 @@
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeResources</key>
 		<data>
-		ksxOZr6BDUrTCSYzCmCE/C6b25Q=
+		NFkmYnxSNyGhav2YQOwkea90wM8=
 		</data>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>
 		<data>
@@ -112,14 +104,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			fm3x3qLHjRyO8qDHXuLZlbFQaUZQ7fTOkVW3XRgZHU8=
+			W0ONTQmDC+KJeOzOCbvq1JzBqPcYoHr6jwuT6t/oSZo=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			lLJiOEeQTG2oxdbw4+Raj6mNVzJfz0xl6JgE/SoroFM=
+			P6iZZ5uNG2XkgxDFxH1bHKFnCw6veY1nVErHuAnaZz0=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeRequirements</key>
@@ -133,7 +125,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			jJSB0eA+Q4IOqT8rVkfBnMTgKUVmpyKa3CH1GebAOzE=
+			36y9dFIxq9q9pN0MzyG8a6ew2prXCtLBTi+haC6eBBM=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvod.bundle/Contents/_CodeSignature/CodeSignature</key>
@@ -155,20 +147,6 @@
 			<key>hash2</key>
 			<data>
 			4+NXb4ZtU+dXpcgwOmDyUVk5ZUH18ahVQLaxKfQ9M7o=
-			</data>
-		</dict>
-		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/decrypted-config.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			DTMDeSL4RdM4ek1SDBWX0C74duJftpEsco69ES4MYjY=
-			</data>
-		</dict>
-		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/encrypted-config.hex</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/Resources/Fixtures/hongguo_local_fixed.py</key>
@@ -196,14 +174,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Rs2xBDntiHA9+EpVdHV69AFJG+Tw5QaIw3BRCCyczpQ=
+			8m2JBkMdqjE1+p+YCvhvbqvqF3Rxi388xoXWZ+hzmjM=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeDirectory</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			dIVCu16/JWmQJ5TuxoofME6XHCyE9KqMPjnHY0OE59o=
+			/BUWON5CIiYjmtCvt3cBTpliF0QDMEoQDX9AbPVV/po=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeRequirements</key>
@@ -217,7 +195,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			+Rv3cAOW0Thtg4b6qhFHip+LBq+708pEUDZerkzkRhE=
+			3vqG0bgzkrkLacN/JTYDecm3qqiSRAfuH84Md9WgsHg=
 			</data>
 		</dict>
 		<key>Resources/BTvod_BTvodTests.bundle/Contents/_CodeSignature/CodeSignature</key>

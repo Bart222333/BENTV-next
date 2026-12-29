@@ -124,6 +124,7 @@ JSValue cj_console_tramp(JSContext *ctx, JSValue this_val, int argc, JSValue *ar
     return cj_undefined();
 }
 
+JSValue cj_get_exception(JSContext *ctx) { return JS_GetException(ctx); }
 void cj_free_value(JSContext *ctx, JSValue v) { JS_FreeValue(ctx, v); }
 
 JSRuntime *cj_new_runtime(void) { return JS_NewRuntime(); }

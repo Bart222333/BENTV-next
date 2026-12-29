@@ -3,39 +3,41 @@ import SwiftData
 import BTCore
 import BTUI
 
-/// 订阅管理（P0-1）：订阅 + 站源两个分节列表（.js/.py 导入进站源，此处统一可见）
+/// 订阅管理：统一入口，同时展示 IPTV 订阅（m3u/单频道）与聚合订阅（TVBox/JS/Python），
+/// 顶部一个「添加订阅」按钮按内容智能分流导入。
 struct SubscriptionView: View {
-    /// 侧边栏二级菜单：订阅 / 站源 两个独立面板
-    enum Pane { case subscriptions, sources }
-    var mode: Pane = .subscriptions
+    enum Pane { case all, subscriptions, sources }
+    var mode: Pane = .all
 
     @Environment(\.modelContext) private var context
     @Query(sort: \Subscription.title) private var subscriptions: [Subscription]
     @Query(sort: \TvBoxConfig.title) private var tvBoxConfigs: [TvBoxConfig]
     @State private var showAdd = false
-    @State private var showManage = false
     @State private var editingConfig: TvBoxConfig?
     @State private var editingSub: Subscription?
-    @State private var migrating = false
-    @State private var migrationResult: String?
-    @State private var migrationError: String?
     @State private var infoAlert: String?
 
     var body: some View {
         List {
-            if mode == .subscriptions {
-                Section("订阅（m3u / 文件频道列表）") {
+            if mode == .all || mode == .subscriptions {
+                Section("IPTV 订阅（m3u / 单频道）") {
                     ForEach(subscriptions) { sub in
                         SubscriptionRow(sub: sub, onEdit: { editingSub = sub })
                     }
+                    if subscriptions.isEmpty && mode == .all {
+                        Text("暂无 IPTV 订阅——点击右上角「添加订阅」导入 m3u / txt 或单频道")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-            } else {
-                Section("站源（TVBox / JS / Python spider）") {
+            }
+            if mode == .all || mode == .sources {
+                Section("聚合订阅（TVBox / JS / Python）") {
                     ForEach(tvBoxConfigs) { config in
                         TvBoxConfigRow(config: config, onEdit: { editingConfig = config })
                     }
                     if tvBoxConfigs.isEmpty {
-                        Text("暂无站源——添加 .js/.py 文件或 TVBox JSON 配置后会出现在这里")
+                        Text("暂无聚合订阅——点击右上角「添加订阅」导入 .js / .py / .json 文件或 URL")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -43,44 +45,13 @@ struct SubscriptionView: View {
             }
         }
         .listStyle(.inset)
-        .navigationTitle(mode == .subscriptions ? "订阅管理" : "站源")
+        .navigationTitle(mode == .sources ? "聚合订阅" : "订阅管理")
         .toolbar {
-            if mode == .subscriptions {
-                ToolbarItem {
-                    Button {
-                        migrating = true
-                        Task {
-                            defer { migrating = false }
-                            do {
-                                migrationResult = "迁移完成：\(try LegacyMigration.importLegacy(into: context)) 个频道"
-                            } catch {
-                                migrationError = String(describing: error)
-                            }
-                        }
-                    } label: {
-                        if migrating {
-                            ProgressView().controlSize(.small)
-                        } else {
-                            Label("旧版迁移", systemImage: "clock.arrow.circlepath")
-                        }
-                    }
-                    .disabled(migrating)
-                    .help("从旧版 BENTV 库导入有效频道（Tools/old-db-channels-valid.json）")
-                }
-                ToolbarItem {
-                    Button {
-                        showAdd = true
-                    } label: {
-                        Label("添加订阅", systemImage: "plus")
-                    }
-                }
-            } else {
-                ToolbarItem {
-                    Button {
-                        showManage = true
-                    } label: {
-                        Label("站源管理…", systemImage: "slider.horizontal.3")
-                    }
+            ToolbarItem {
+                Button {
+                    showAdd = true
+                } label: {
+                    Label("添加订阅", systemImage: "plus")
                 }
             }
         }
@@ -88,9 +59,6 @@ struct SubscriptionView: View {
             AddSubscriptionView(onImported: { message in
                 infoAlert = message
             })
-        }
-        .sheet(isPresented: $showManage) {
-            TvBoxConfigManageView()
         }
         .sheet(item: $editingSub) { sub in
             EditSubscriptionView(sub: sub)
@@ -106,25 +74,17 @@ struct SubscriptionView: View {
         } message: {
             Text(infoAlert ?? "")
         }
-        .alert("旧版迁移", isPresented: .init(
-            get: { migrationResult != nil || migrationError != nil },
-            set: { if !$0 { migrationResult = nil; migrationError = nil } }
-        )) {
-            Button("好", role: .cancel) {}
-        } message: {
-            Text(migrationResult ?? migrationError ?? "")
-        }
         .overlay {
-            if (mode == .subscriptions && subscriptions.isEmpty)
-                || (mode == .sources && tvBoxConfigs.isEmpty) {
+            let isEmpty = (mode == .all && subscriptions.isEmpty && tvBoxConfigs.isEmpty)
+                || (mode == .subscriptions && subscriptions.isEmpty)
+                || (mode == .sources && tvBoxConfigs.isEmpty)
+            if isEmpty {
                 VStack(spacing: 10) {
-                    Image(systemName: mode == .subscriptions ? "square.grid.2x2" : "play.rectangle")
+                    Image(systemName: mode == .sources ? "play.rectangle" : "square.grid.2x2")
                         .font(.system(size: 40, weight: .light))
                         .foregroundStyle(BENTVTheme.accent)
-                    Text(mode == .subscriptions ? "还没有订阅" : "还没有站源").font(.title2)
-                    Text(mode == .subscriptions
-                         ? "添加 m3u 订阅、.js/.py 站源或单频道即可开始"
-                         : "站源管理里导入 .js/.py 文件或 TVBox JSON 配置")
+                    Text(mode == .sources ? "还没有聚合订阅" : "还没有订阅").font(.title2)
+                    Text("点击右上角「添加订阅」，支持 m3u / 单频道 / TVBox JSON / .js / .py")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -156,7 +116,7 @@ struct TvBoxConfigRow: View {
                         .background(Capsule().fill(BENTVTheme.accent.opacity(0.18)))
                         .foregroundStyle(BENTVTheme.accent)
                     Button {
-                        expanded.toggle()
+                        withAnimation(BENTVMotion.snappy) { expanded.toggle() }
                     } label: {
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
                             .font(.caption2.weight(.bold))
@@ -173,35 +133,47 @@ struct TvBoxConfigRow: View {
                         .truncationMode(.middle)
                 }
             }
-            // 动作/开关贴近标题（订阅行同款，无大 Spacer 间隙）
-            HStack(spacing: 6) {
-                Text("启用").font(.caption2).foregroundStyle(.secondary)
-                Toggle("", isOn: Binding(
-                    get: { config.enabled },
-                    set: { config.enabled = $0; try? context.save() }
-                ))
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-                if let onEdit {
-                    Button {
-                        onEdit()
-                    } label: {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 14, weight: .medium))
+            Spacer(minLength: 16)
+            // 右侧操作区统一右对齐：共有的「启用 + 更多」固定在最右端同一竖线
+            HStack(spacing: 12) {
+                HStack(spacing: 6) {
+                    Text("启用").font(.caption2).foregroundStyle(.secondary)
+                    Toggle("", isOn: Binding(
+                        get: { config.enabled },
+                        set: { config.enabled = $0; try? context.save() }
+                    ))
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .labelsHidden()
+                }
+                Menu {
+                    if let onEdit {
+                        Button("编辑（名称 / 站点 / 启用）", action: onEdit)
                     }
-                    .buttonStyle(.plain)
-                    .help("编辑（名称/站点/启用）")
-                }
-                Button(role: .destructive) {
-                    context.delete(config)
-                    try? context.save()
+                    Divider()
+                    Button("删除站源", role: .destructive) {
+                        context.delete(config)
+                        try? context.save()
+                    }
                 } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 14, weight: .medium))
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 24, height: 24)
                 }
-                .buttonStyle(.plain)
-                .help("删除（站点级联删除）")
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("更多操作")
+            }
+        }
+        .contextMenu {
+            if let onEdit {
+                Button("编辑", action: onEdit)
+            }
+            Button("删除站源", role: .destructive) {
+                context.delete(config)
+                try? context.save()
             }
         }
         .padding(.vertical, 4)
@@ -220,40 +192,61 @@ struct EditSiteSourceView: View {
     }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             Text("编辑站源").font(.title3.bold())
                 .frame(maxWidth: .infinity, alignment: .center)
-            TextField("站源名称", text: $title)
-                .textFieldStyle(.roundedBorder)
-            List {
-                ForEach(config.sites.sorted(by: { $0.sortOrder < $1.sortOrder })) { site in
-                    VStack(alignment: .leading, spacing: 6) {
-                        TextField("站点名称", text: Binding(
-                            get: { site.name },
-                            set: { site.name = $0 }
-                        ))
-                        TextField("api 地址", text: Binding(
-                            get: { site.api },
-                            set: { site.api = $0 }
-                        ))
-                        HStack {
-                            Toggle("启用", isOn: Binding(
-                                get: { site.enabled },
-                                set: { site.enabled = $0 }
+            VStack(alignment: .leading, spacing: 6) {
+                Text("站源名称")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(.secondary)
+                TextField("站源名称", text: $title)
+                    .textFieldStyle(.roundedBorder)
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: BENTVCorner.md, style: .continuous)
+                    .fill(BENTVTheme.cardSurface)
+            )
+            ScrollView {
+                LazyVStack(spacing: 10) {
+                    ForEach(config.sites.sorted(by: { $0.sortOrder < $1.sortOrder })) { site in
+                        VStack(alignment: .leading, spacing: 8) {
+                            TextField("站点名称", text: Binding(
+                                get: { site.name },
+                                set: { site.name = $0 }
                             ))
-                            Spacer()
-                            Button(role: .destructive) {
-                                config.modelContext?.delete(site)
-                                try? config.modelContext?.save()
-                            } label: {
-                                Image(systemName: "trash")
+                            .textFieldStyle(.roundedBorder)
+                            TextField("api 地址", text: Binding(
+                                get: { site.api },
+                                set: { site.api = $0 }
+                            ))
+                            .textFieldStyle(.roundedBorder)
+                            HStack {
+                                Toggle("启用", isOn: Binding(
+                                    get: { site.enabled },
+                                    set: { site.enabled = $0 }
+                                ))
+                                .toggleStyle(.switch)
+                                .controlSize(.mini)
+                                Spacer()
+                                Button(role: .destructive) {
+                                    config.modelContext?.delete(site)
+                                    try? config.modelContext?.save()
+                                } label: {
+                                    Image(systemName: "trash")
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                .help("删除该站点")
                             }
-                            .buttonStyle(.plain)
-                            .help("删除该站点")
+                            .font(.caption)
                         }
-                        .font(.caption)
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: BENTVCorner.md, style: .continuous)
+                                .fill(BENTVTheme.cardSurface)
+                        )
                     }
-                    .padding(.vertical, 4)
                 }
             }
             HStack {
@@ -268,11 +261,13 @@ struct EditSiteSourceView: View {
                     try? config.modelContext?.save()
                     dismiss()
                 }
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
             }
         }
         .padding(20)
         .frame(width: 540, height: 500)
+        .background(BENTVTheme.pageSurface)
     }
 }
 
@@ -307,7 +302,7 @@ struct SubscriptionRow: View {
                             .foregroundStyle(.secondary)
                     }
                     Button {
-                        expanded.toggle()
+                        withAnimation(BENTVMotion.snappy) { expanded.toggle() }
                     } label: {
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
                             .font(.caption2.weight(.bold))
@@ -324,25 +319,9 @@ struct SubscriptionRow: View {
                         .truncationMode(.middle)
                 }
             }
-            // 动作/开关贴近标题（无大 Spacer 间隙，用户定 2026-12-27）
-            HStack(spacing: 6) {
-                Text("启用").font(.caption2).foregroundStyle(.secondary)
-                Toggle("", isOn: Binding(
-                    get: { sub.enabled },
-                    set: { sub.enabled = $0; try? context.save() }
-                ))
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-                Text("刷新").font(.caption2).foregroundStyle(.secondary)
-                Toggle("", isOn: Binding(
-                    get: { sub.autoRefresh },
-                    set: { sub.autoRefresh = $0; try? context.save() }
-                ))
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .labelsHidden()
-                .help("仅远端订阅有效")
+            Spacer(minLength: 16)
+            // 右侧操作区统一右对齐：IPTV 独有的「使用 / 刷新」放左侧，共有的「启用 + 更多」固定在最右端与下方站源行垂直对齐
+            HStack(spacing: 12) {
                 if !sub.isSelected {
                     Button("使用") {
                         try? SubscriptionService.select(sub, in: context)
@@ -350,35 +329,70 @@ struct SubscriptionRow: View {
                     .buttonStyle(.bordered)
                     .controlSize(.small)
                 }
-                if let onEdit {
-                    Button {
-                        onEdit()
-                    } label: {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 14, weight: .medium))
+                HStack(spacing: 6) {
+                    Text("刷新").font(.caption2).foregroundStyle(.secondary)
+                    Toggle("", isOn: Binding(
+                        get: { sub.autoRefresh },
+                        set: { sub.autoRefresh = $0; try? context.save() }
+                    ))
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .labelsHidden()
+                    .help("仅远端订阅有效")
+                }
+                HStack(spacing: 6) {
+                    Text("启用").font(.caption2).foregroundStyle(.secondary)
+                    Toggle("", isOn: Binding(
+                        get: { sub.enabled },
+                        set: { sub.enabled = $0; try? context.save() }
+                    ))
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    .labelsHidden()
+                }
+                Menu {
+                    if let onEdit {
+                        Button("编辑（名称 / 地址 / 凭据 / UA）", action: onEdit)
                     }
-                    .buttonStyle(.plain)
-                    .help("编辑（名称/地址/凭据/User-Agent）")
-                }
-                Button(role: .destructive) {
-                    try? SubscriptionService.remove(sub, from: context)
+                    Divider()
+                    Button("删除订阅", role: .destructive) {
+                        try? SubscriptionService.remove(sub, from: context)
+                    }
                 } label: {
-                    Image(systemName: "trash")
-                        .font(.system(size: 14, weight: .medium))
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 24, height: 24)
                 }
-                .buttonStyle(.plain)
-                .help("删除（频道级联删除）")
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("更多操作")
+            }
+        }
+        .contextMenu {
+            if !sub.isSelected {
+                Button("设为当前使用") {
+                    try? SubscriptionService.select(sub, in: context)
+                }
+            }
+            if let onEdit {
+                Button("编辑", action: onEdit)
+            }
+            Button("删除订阅", role: .destructive) {
+                try? SubscriptionService.remove(sub, from: context)
             }
         }
         .padding(.vertical, 4)
     }
 }
 
-/// 添加订阅：URL / 本地文件 / 单频道 三模式。
-/// .js/.py 自动分流进站源；导入完成后经 onImported 回调告知去向。
+/// 添加订阅：URL / 本地文件 / 单频道 三模式 + 内置 Rex 模块一键导入。
+/// .js/.py/.json 自动分流进聚合订阅；导入完成后经 onImported 回调告知去向。
 struct AddSubscriptionView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \TvBoxConfig.title) private var existingConfigs: [TvBoxConfig]
 
     var onImported: ((String) -> Void)? = nil
 
@@ -386,6 +400,7 @@ struct AddSubscriptionView: View {
         case remoteURL = "URL"
         case localFile = "文件"
         case singleChannel = "单频道"
+        case website = "网站"
         var id: String { rawValue }
     }
 
@@ -399,6 +414,8 @@ struct AddSubscriptionView: View {
     @State private var singleName = ""
     @State private var singleURL = ""
     @State private var singleGroup = ""
+    @State private var webName = ""
+    @State private var webURL = ""
     @State private var busy = false
     @State private var error: String?
 
@@ -414,11 +431,13 @@ struct AddSubscriptionView: View {
             .labelsHidden()
 
             Form {
-                TextField("名称（可选，留空自动取）", text: $title)
+                if mode == .remoteURL || mode == .localFile {
+                    TextField("名称（可选，留空自动取）", text: $title)
+                }
 
                 switch mode {
                 case .remoteURL:
-                    TextField("订阅地址（m3u/m3u8）", text: $remoteURL, prompt: Text("http://…/playlist.m3u8"))
+                    TextField("订阅地址（m3u / TVBox JSON / .js / .py）", text: $remoteURL, prompt: Text("https://…"))
                     HStack {
                         TextField("用户名（可选）", text: $username)
                         SecureField("密码（可选）", text: $password)
@@ -433,7 +452,7 @@ struct AddSubscriptionView: View {
                         Button("选择…") { pickFile() }
                     }
                     if filePath == nil {
-                        Text("先点「选择…」挑一个文件（.m3u/.txt 进订阅，.js/.py 进站源），再点添加")
+                        Text("先点「选择…」挑一个文件（.m3u/.txt 进 IPTV，.js/.py/.json 进聚合订阅），再点添加")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -441,9 +460,28 @@ struct AddSubscriptionView: View {
                     TextField("频道名称（可选）", text: $singleName)
                     TextField("频道地址", text: $singleURL, prompt: Text("http://…"))
                     TextField("分组（可选）", text: $singleGroup)
+                case .website:
+                    TextField("网站名称（可选）", text: $webName)
+                    TextField("网页地址", text: $webURL, prompt: Text("https://…"))
                 }
             }
             .formStyle(.grouped)
+
+            HStack(spacing: 8) {
+                Text("内置模块")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Button("Rex TMDB 影视数据") {
+                    importBuiltinRex(named: "rex-tmdb", title: "Rex TMDB")
+                }
+                .controlSize(.small)
+                Button("动漫放送数据") {
+                    importBuiltinRex(named: "rex-bangumi", title: "动漫放送数据")
+                }
+                .controlSize(.small)
+                Spacer()
+            }
+            .disabled(busy)
 
             if let error {
                 Text(error)
@@ -467,6 +505,25 @@ struct AddSubscriptionView: View {
         .frame(width: 480)
     }
 
+    private func importBuiltinRex(named: String, title: String) {
+        error = nil
+        do {
+            let path = try BTResources.installRexModule(named: named)
+            let duplicated = existingConfigs.contains { config in
+                config.sites.contains { $0.api == path }
+            }
+            if duplicated {
+                error = "「\(title)」已导入"
+                return
+            }
+            _ = try SubscriptionService.addSpiderSource(title: title, path: path, url: nil, into: context)
+            onImported?("已导入内置模块「\(title)」：到「点播」侧边栏查看")
+            dismiss()
+        } catch {
+            self.error = String(describing: error)
+        }
+    }
+
     /// NSOpenPanel 模态选文件（.fileImporter 在 sheet 内偶发静默失灵，弃用）
     private func pickFile() {
         let panel = NSOpenPanel()
@@ -485,6 +542,7 @@ struct AddSubscriptionView: View {
         case .remoteURL: return !remoteURL.trimmingCharacters(in: .whitespaces).isEmpty
         case .localFile: return filePath != nil
         case .singleChannel: return !singleURL.trimmingCharacters(in: .whitespaces).isEmpty
+        case .website: return !webURL.trimmingCharacters(in: .whitespaces).isEmpty
         }
     }
 
@@ -538,6 +596,18 @@ struct AddSubscriptionView: View {
                         group: singleGroup.isEmpty ? nil : singleGroup,
                         into: context)
                     onImported?("已添加单频道：到「直播」查看")
+                case .website:
+                    let normalized = SubscriptionService.normalizeAddress(webURL)
+                    let trimmedName = webName.trimmingCharacters(in: .whitespaces)
+                    let site = WebSite()
+                    site.name = trimmedName.isEmpty
+                        ? (URL(string: normalized)?.host ?? normalized)
+                        : trimmedName
+                    site.url = normalized
+                    site.sortOrder = Int(Date().timeIntervalSince1970)
+                    context.insert(site)
+                    try context.save()
+                    onImported?("已添加网站「\(site.name)」：到「点播」侧边栏查看")
                 }
                 dismiss()
             } catch {

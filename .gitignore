@@ -1,4 +1,6 @@
 build/
+.build/
+Packages/*/.build/
 BENTV.xcodeproj/
 DerivedData/
 *.store
@@ -7,3 +9,12 @@ DerivedData/
 .DS_Store
 *.xcuserstate
 xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks

@@ -54,6 +54,9 @@ public enum SiteFavicon {
     /// 已知站点域名表：本地 spider 文件名/站源名含关键词时的兜底映射
     static let knownNameDomains: [(keyword: String, domain: String)] = [
         ("pornhub", "www.pornhub.com"),
+        ("91porn", "porntube.cool"),
+        ("porntube", "porntube.cool"),
+        ("haijiao", "haijiao.com"),
         ("hongguo", "www.hongguo.com"),
         ("jable", "www.jable.tv"),
         ("missav", "www.missav.com"),

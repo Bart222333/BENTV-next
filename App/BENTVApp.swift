@@ -3,6 +3,7 @@ import SwiftData
 import BTCore
 import BTUI
 import BTPlayer
+import BTvod
 
 @main
 struct BENTVApp: App {
@@ -16,6 +17,10 @@ struct BENTVApp: App {
         }
         // 内置中文字幕字体（Noto Sans CJK SC → KSOptions 双路注入，幂等）
         BTPlayerFonts.registerBundledSubtitleFont()
+        // 暴露本地解码代理端口给 JS Widget（如海角图片/m3u8 实时解码）
+        JsSpiderRuntime.localProxyPortProvider = {
+            HLSAdblockProxy.shared.ensureLocalPort()
+        }
     }
 
     var body: some Scene {
@@ -29,11 +34,13 @@ struct BENTVApp: App {
         // 换集/换源在窗口内替换内容（PlayerWindowStore.payload 原地更新）
         WindowGroup(id: "player") {
             PlayerWindowView()
+                .tint(BENTVTheme.accent)
         }
         .defaultSize(width: 960, height: 540)
 
         Settings {
             SettingsRootView()
+                .tint(BENTVTheme.accent)
         }
     }
 }
@@ -53,15 +60,27 @@ struct PlayerWindowView: View {
 
     var body: some View {
         if let payload = store.payload {
-            BTKSPlayerView(url: payload.url, title: payload.title, headers: payload.headers) {
+            BTKSPlayerView(
+                url: payload.url,
+                title: payload.title,
+                headers: payload.headers,
+                alternatives: payload.alternatives,
+                qualityOptions: payload.qualityOptions
+            ) {
                 dismissWindow(id: "player")
             }
+            .id(payload.id)
             .frame(minWidth: 640, minHeight: 360)
         } else {
-            Text("播放器空闲")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.black)
+            VStack(spacing: 10) {
+                Image(systemName: "play.tv")
+                    .font(.system(size: 36, weight: .light))
+                    .foregroundStyle(BENTVTheme.accent)
+                Text("播放器空闲")
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black)
         }
     }
 }

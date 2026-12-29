@@ -8,14 +8,6 @@
 		<data>
 		Dr5CMnE4Vt5JOFw6ajCH0mZQ6lk=
 		</data>
-		<key>Resources/Fixtures/decrypted-config.json</key>
-		<data>
-		GGt/CoaTqUaZGkH0dLqtRdTUgl4=
-		</data>
-		<key>Resources/Fixtures/encrypted-config.hex</key>
-		<data>
-		90L4li2MczhP7JNIGYp4KhONe6E=
-		</data>
 		<key>Resources/Fixtures/hongguo_local_fixed.py</key>
 		<data>
 		Ud7fDQmmKrMaQ/sDFZwA8ARJnXk=
@@ -30,7 +22,7 @@
 		</data>
 		<key>Resources/Fixtures/widget_probe.js</key>
 		<data>
-		D1Gj7iDs4TCaYun6lkIDqNB50qQ=
+		6UJbjSQPsYlZhtPbBQggFBIsITQ=
 		</data>
 	</dict>
 	<key>files2</key>
@@ -40,20 +32,6 @@
 			<key>hash2</key>
 			<data>
 			4+NXb4ZtU+dXpcgwOmDyUVk5ZUH18ahVQLaxKfQ9M7o=
-			</data>
-		</dict>
-		<key>Resources/Fixtures/decrypted-config.json</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			DTMDeSL4RdM4ek1SDBWX0C74duJftpEsco69ES4MYjY=
-			</data>
-		</dict>
-		<key>Resources/Fixtures/encrypted-config.hex</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			xfHhtIAYklXqBRBOzU8kKDUl8sRw5aLHr/IzjqclWjo=
 			</data>
 		</dict>
 		<key>Resources/Fixtures/hongguo_local_fixed.py</key>
@@ -81,7 +59,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			Rs2xBDntiHA9+EpVdHV69AFJG+Tw5QaIw3BRCCyczpQ=
+			8m2JBkMdqjE1+p+YCvhvbqvqF3Rxi388xoXWZ+hzmjM=
 			</data>
 		</dict>
 	</dict>

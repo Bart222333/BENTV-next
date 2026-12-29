@@ -10,9 +10,6 @@ import BTPlayer
 /// - macOS ≤26：WKPreferences 私有 KVC 键 `allowMixedContent`（setter 或 ivar 路径）；
 /// - macOS 27+：该私有键被移除（实测 NSUnknownKeyException 崩），`_setEnabled:forFeature:`
 ///   等 feature 入口亦无效，且无公开 API——保持系统默认（拦截 https 页内 http 子资源）。
-/// 影响面收敛：站点数据拉取多走 webhome 桥原生通道（fm.net.request，不受 WebCore
-/// 混合内容策略约束）；页面自身 fetch http 接口仍被拦时的绕行法 = 以 http:// 地址
-/// 添加站点（非安全源不触发混合内容策略）。
 private func applyMixedContentAllowance(to preferences: WKPreferences) {
     let setter = Selector(("setAllowMixedContent:"))
     if preferences.responds(to: setter) {
@@ -21,10 +18,8 @@ private func applyMixedContentAllowance(to preferences: WKPreferences) {
     }
     let cls = object_getClass(preferences)!
     if class_getInstanceVariable(cls, "_allowMixedContent") != nil {
-        // ivar 在而 setter 不在：KVC 走 ivar 直写路径，安全
         preferences.setValue(true, forKey: "allowMixedContent")
     }
-    // 其余版本：无入口，保持系统默认（勿再裸 setValue，否则 NSUnknownKeyException）
 }
 
 /// 网站 pane 预设态：keep=不动 / clear=回列表管理视图 / select=直开站点
@@ -34,8 +29,6 @@ enum WebsitePreset: Hashable {
 
 /// 网站源（P1-16 webHome）：启用开关 + 名称 + 网页地址 + 删除（对齐用户截图形态），
 /// 侧边栏「网站」分区内嵌 WKWebView 浏览；持久化 cookie/localStorage 保留站点登录态。
-/// 浏览态不显示页内站点竖栏（侧边栏已列站点，用户定 2026-12-27）；
-/// 列表管理视图仅经侧边栏「网站列表…」进入。
 struct WebSiteView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \WebSite.sortOrder) private var sites: [WebSite]
@@ -50,7 +43,6 @@ struct WebSiteView: View {
     var body: some View {
         Group {
             if selected == nil {
-                // 列表管理视图（侧边栏「网站列表…」进入）
                 HSplitView {
                     siteList
                         .frame(minWidth: 180, idealWidth: 200, maxWidth: 260)
@@ -58,7 +50,6 @@ struct WebSiteView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             } else {
-                // 浏览视图：站点选择走侧边栏，页内竖栏不再显示
                 browsePane
             }
         }
@@ -66,7 +57,6 @@ struct WebSiteView: View {
         .toolbar {
             ToolbarItem {
                 if selected != nil {
-                    // 浏览态管理入口：列表（开关/删除）以 sheet 呈现
                     Button {
                         showManageList = true
                     } label: {
@@ -85,7 +75,6 @@ struct WebSiteView: View {
         .sheet(isPresented: $showAdd) {
             AddWebSiteView()
         }
-        // 浏览态管理：站点列表（开关/删除）sheet 呈现
         .sheet(isPresented: $showManageList) {
             VStack(spacing: 0) {
                 siteList
@@ -99,7 +88,6 @@ struct WebSiteView: View {
             }
             .frame(width: 440, height: 460)
         }
-        // 侧边栏二级菜单跳转：直开站点 / 回列表管理视图
         .task(id: preset) {
             switch preset {
             case .keep:
@@ -187,7 +175,7 @@ struct WebSiteView: View {
     }
 }
 
-/// 添加网站：名称 + 网页地址（截图形态的「添加」入口）
+/// 添加网站：名称 + 网页地址
 struct AddWebSiteView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -225,7 +213,7 @@ struct AddWebSiteView: View {
     }
 }
 
-/// 内嵌浏览：细工具条（刷新 / 浏览器打开）+ WKWebView（持久化数据store）
+/// 内嵌浏览：细工具条（后退 / 前进 / 刷新 / 域名胶囊 / 浏览器打开）+ WKWebView
 /// + FongMi webhome 桥（WebHomeBridge：window.fm.* / native-resource 网关 / toast / 工具条显隐）
 struct WebBrowseView: View {
     let url: URL
@@ -242,26 +230,54 @@ struct WebBrowseView: View {
     var body: some View {
         VStack(spacing: 0) {
             if uiState.toolbarVisible {
-                HStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    Button {
+                        coordinator.goBack()
+                    } label: {
+                        Image(systemName: "chevron.left")
+                    }
+                    .help("后退")
+                    Button {
+                        coordinator.goForward()
+                    } label: {
+                        Image(systemName: "chevron.right")
+                    }
+                    .help("前进")
                     Button {
                         coordinator.reload()
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
                     .help("刷新")
+
+                    Spacer()
+
+                    HStack(spacing: 6) {
+                        Image(systemName: "globe")
+                            .font(.caption2)
+                            .foregroundStyle(BENTVTheme.accent)
+                        Text(title)
+                            .font(.caption.weight(.medium))
+                        Text(url.host ?? url.absoluteString)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(BENTVTheme.cardSurface))
+
+                    Spacer()
+
                     Button {
                         NSWorkspace.shared.open(url)
                     } label: {
                         Image(systemName: "safari")
                     }
                     .help("在浏览器打开")
-                    Spacer()
-                    Text(title)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 12)
                 .padding(.vertical, 6)
                 .background(.bar)
                 Divider()
@@ -269,9 +285,7 @@ struct WebBrowseView: View {
             WebViewContainer(url: url, coordinator: coordinator, errorBox: errorBox,
                              uiState: uiState, siteName: title, siteURL: url.absoluteString,
                              historyProvider: historyItems) { playURL, playTitle, headers in
-                // 与直播/点播同一单实例播放窗口 + 统一播放入口（HLS 去广告在此收口）
                 Task {
-                    // 播放历史入库（网站面）
                     let record = PlayRecord()
                     record.title = playTitle
                     record.url = playURL
@@ -286,12 +300,11 @@ struct WebBrowseView: View {
                     openWindow(id: "player")
                 }
             }
-                .overlay { errorOverlay }
-                .overlay { toastOverlay }
+            .overlay { errorOverlay }
+            .overlay { toastOverlay }
         }
     }
 
-    /// app.history：最近播放（FongMi History 列表形态的最小实现）
     private func historyItems() -> [[String: Any]] {
         recentChannels.prefix(50).map { channel in
             [
@@ -334,7 +347,6 @@ struct WebBrowseView: View {
         .allowsHitTesting(message != nil)
     }
 
-    /// ext.toast 轻提示（常驻浮层 opacity 模式，坑集 #4）
     private var toastOverlay: some View {
         VStack {
             Spacer()
@@ -354,11 +366,14 @@ struct WebBrowseView: View {
     final class Coordinator: ObservableObject {
         var webView: WKWebView?
         var bridge: WebHomeBridge?
+        /// 强持有 navigationDelegate（WKWebView.navigationDelegate 为 weak，防立即释放）
+        var navigationDelegate: WKNavigationDelegate?
         func reload() { webView?.reload() }
+        func goBack() { if webView?.canGoBack == true { webView?.goBack() } }
+        func goForward() { if webView?.canGoForward == true { webView?.goForward() } }
     }
 }
 
-/// webhome UI 状态盒（toast / 工具条显隐；独立 ObservableObject，坑集 #4）
 @MainActor
 final class WebHomeUIState: ObservableObject {
     @Published var toast: String?
@@ -373,7 +388,6 @@ final class WebHomeUIState: ObservableObject {
     }
 }
 
-/// 加载失败状态盒（独立 ObservableObject，避开视图 @State 嵌套闭包写入）
 @MainActor
 final class WebLoadErrorBox: ObservableObject {
     @Published var message: String?
@@ -393,18 +407,14 @@ struct WebViewContainer: NSViewRepresentable {
 
     func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        // 持久化数据store：cookie/localStorage 跨会话保留（站点登录态）
         configuration.websiteDataStore = .default()
-        // 放行混合内容：部分聚合站 https 壳内拉 http API，默认会被 WKWebView 拦
         applyMixedContentAllowance(to: configuration.preferences)
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.allowsBackForwardNavigationGestures = true
-        // 桌面 UA：部分 SPA 站按 UA 分发不同版本/功能
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
             + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15"
         coordinator.webView = webView
 
-        // FongMi webhome 桥：注入 webhome-sdk.js + fm 消息通道 + native-resource 网关
         let bridge = WebHomeBridge(siteName: siteName, siteURL: siteURL)
         bridge.onPlay = onPlay
         bridge.onToast = { message in uiState.showToast(message) }
@@ -414,6 +424,7 @@ struct WebViewContainer: NSViewRepresentable {
         coordinator.bridge = bridge
 
         let delegate = NavigationDelegate(errorBox: errorBox)
+        coordinator.navigationDelegate = delegate
         webView.navigationDelegate = delegate
         webView.load(URLRequest(url: url))
         return webView
@@ -426,12 +437,25 @@ struct WebViewContainer: NSViewRepresentable {
     static func dismantleNSView(_ nsView: WKWebView, coordinator: WebBrowseView.Coordinator) {
         coordinator.bridge?.detach()
         coordinator.bridge = nil
+        coordinator.navigationDelegate = nil
     }
 
     final class NavigationDelegate: NSObject, WKNavigationDelegate {
         let errorBox: WebLoadErrorBox
         init(errorBox: WebLoadErrorBox) { self.errorBox = errorBox }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            MainActor.assumeIsolated {
+                errorBox.message = nil
+            }
+        }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                     withError error: Error) {
+            let message = error.localizedDescription
+            MainActor.assumeIsolated {
+                errorBox.message = message
+            }
+        }
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!,
                      withError error: Error) {
             let message = error.localizedDescription
             MainActor.assumeIsolated {

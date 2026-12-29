@@ -270,6 +270,7 @@
         });
         var built = {
           data: maybeParseJson(response.content),
+          dataBase64: response.contentBase64 || "",
           status: response.statusCode,
           headers: response.headers || {},
           ok: response.statusCode >= 200 && response.statusCode < 300
@@ -279,13 +280,20 @@
       },
       post: function (url, options) {
         var settings = options || {};
-        var response = req(url, {
+        var request = {
           method: "POST",
-          headers: settings.headers || {},
-          body: settings.body || settings.data || ""
-        });
+          headers: settings.headers || {}
+        };
+        // bodyBase64：二进制请求体无损透传（宿主 req 桥解码为原始字节）
+        if (settings.bodyBase64 !== undefined && settings.bodyBase64 !== null && settings.bodyBase64 !== "") {
+          request.bodyBase64 = settings.bodyBase64;
+        } else {
+          request.body = settings.body || settings.data || "";
+        }
+        var response = req(url, request);
         return {
           data: maybeParseJson(response.content),
+          dataBase64: response.contentBase64 || "",
           status: response.statusCode,
           headers: response.headers || {},
           ok: response.statusCode >= 200 && response.statusCode < 300

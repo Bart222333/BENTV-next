@@ -264,13 +264,6 @@
     "moduleName" : "ColorSync"
   },
   {
-    "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/usr\/include\/CommonCrypto\/module.modulemap",
-    "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTvod\/.build\/out\/SDKExplicitPrecompiledModules\/CommonCrypto-5IV8VFJYUR0PZTJK1UCJ3QDGO.pcm",
-    "isBridgingHeaderDependency" : false,
-    "isFramework" : false,
-    "moduleName" : "CommonCrypto"
-  },
-  {
     "clangModuleMapPath" : "\/Applications\/Xcode.app\/Contents\/Developer\/Platforms\/MacOSX.platform\/Developer\/SDKs\/MacOSX.sdk\/System\/Library\/Frameworks\/CoreData.framework\/Modules\/module.modulemap",
     "clangModulePath" : "\/Users\/macmini\/Workspace\/antigravity\/app开发\/BENTV-next\/Packages\/BTvod\/.build\/out\/SDKExplicitPrecompiledModules\/CoreData-CTZF9OR6T9WB17X4WNICGPQGM.pcm",
     "isBridgingHeaderDependency" : false,

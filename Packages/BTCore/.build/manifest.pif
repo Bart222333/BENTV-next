@@ -5,11 +5,11 @@
       "name" : "BTCore",
       "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore",
       "projects" : [
-        "3e20cc9f4e751e1859635cddc25a31341e8196365cbac78ce39fb0c38e577031",
-        "934de1d71231cabe90cf660bedea3fb6a0480d9fca22855631f18623f427be7e"
+        "ba3db38d1dfe6e8547b9cb7742146a4f57e7595d848a29af8b64159c574e0b37",
+        "5787b4114e0304a7c44cd0777a60c697537a24a6eff509a6ed9939f1388952d0"
       ]
     },
-    "signature" : "e488db19052076701d340ea0b1a512864a1fa60e5371f1f9dffe537bab88228e",
+    "signature" : "efb70c7e60111d28ec917e23276b8d8e165f08b6df76a02861c859a9f1f90803",
     "type" : "workspace"
   },
   {
@@ -209,8 +209,40 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_1",
+                "name" : "LiveSubscriptionProbeTests.swift",
+                "path" : "LiveSubscriptionProbeTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_2",
                 "name" : "M3UParserTests.swift",
                 "path" : "M3UParserTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_3",
+                "name" : "MockRenderTests.swift",
+                "path" : "MockRenderTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_4",
+                "name" : "SiteFaviconTests.swift",
+                "path" : "SiteFaviconTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_5",
+                "name" : "TvBoxConfigDecryptTests.swift",
+                "path" : "TvBoxConfigDecryptTests.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
@@ -222,10 +254,50 @@
             "type" : "group"
           },
           {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_3",
+            "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Tests/BTCoreTests/Fixtures",
+            "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Tests/BTCoreTests/Fixtures",
+            "sourceTree" : "<absolute>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_4",
+            "name" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCoreTests.bundle",
+            "path" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCoreTests.bundle",
+            "sourceTree" : "<group>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_5",
+            "name" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCore.bundle",
+            "path" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCore.bundle",
+            "sourceTree" : "<group>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_6",
+            "name" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCore.bundle",
+            "path" : "$(CONFIGURATION_BUILD_DIR)/BTCore_BTCore.bundle",
+            "sourceTree" : "<group>",
+            "type" : "file"
+          },
+          {
+            "fileType" : "file",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_7",
+            "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Resources",
+            "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Resources",
+            "sourceTree" : "<absolute>",
+            "type" : "file"
+          },
+          {
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_0",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_0",
                 "name" : "M3U/M3UParser.swift",
                 "path" : "M3U/M3UParser.swift",
                 "sourceTree" : "<group>",
@@ -233,7 +305,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_1",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_1",
                 "name" : "Migration/LegacyMigration.swift",
                 "path" : "Migration/LegacyMigration.swift",
                 "sourceTree" : "<group>",
@@ -241,7 +313,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_2",
                 "name" : "Models/Models.swift",
                 "path" : "Models/Models.swift",
                 "sourceTree" : "<group>",
@@ -249,7 +321,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_3",
                 "name" : "Persistence/BTPaths.swift",
                 "path" : "Persistence/BTPaths.swift",
                 "sourceTree" : "<group>",
@@ -257,7 +329,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_4",
                 "name" : "Persistence/ModelContainer.swift",
                 "path" : "Persistence/ModelContainer.swift",
                 "sourceTree" : "<group>",
@@ -265,7 +337,23 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_5",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_5",
+                "name" : "Services/BTResources.swift",
+                "path" : "Services/BTResources.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_6",
+                "name" : "Services/SiteFavicon.swift",
+                "path" : "Services/SiteFavicon.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_7",
                 "name" : "Services/SubscriptionService.swift",
                 "path" : "Services/SubscriptionService.swift",
                 "sourceTree" : "<group>",
@@ -273,7 +361,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_6",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_8",
                 "name" : "Services/TvBoxConfigDTO.swift",
                 "path" : "Services/TvBoxConfigDTO.swift",
                 "sourceTree" : "<group>",
@@ -281,14 +369,14 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_7",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_9",
                 "name" : "Services/TvBoxConfigDecrypt.swift",
                 "path" : "Services/TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btcore::MAINGROUP::REF_3",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_8",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore",
             "sourceTree" : "<absolute>",
@@ -298,7 +386,7 @@
             "children" : [
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_0",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_0",
                 "name" : "M3U/M3UParser.swift",
                 "path" : "M3U/M3UParser.swift",
                 "sourceTree" : "<group>",
@@ -306,7 +394,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_1",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_1",
                 "name" : "Migration/LegacyMigration.swift",
                 "path" : "Migration/LegacyMigration.swift",
                 "sourceTree" : "<group>",
@@ -314,7 +402,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_2",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_2",
                 "name" : "Models/Models.swift",
                 "path" : "Models/Models.swift",
                 "sourceTree" : "<group>",
@@ -322,7 +410,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_3",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_3",
                 "name" : "Persistence/BTPaths.swift",
                 "path" : "Persistence/BTPaths.swift",
                 "sourceTree" : "<group>",
@@ -330,7 +418,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_4",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_4",
                 "name" : "Persistence/ModelContainer.swift",
                 "path" : "Persistence/ModelContainer.swift",
                 "sourceTree" : "<group>",
@@ -338,7 +426,23 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_5",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_5",
+                "name" : "Services/BTResources.swift",
+                "path" : "Services/BTResources.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_6",
+                "name" : "Services/SiteFavicon.swift",
+                "path" : "Services/SiteFavicon.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_7",
                 "name" : "Services/SubscriptionService.swift",
                 "path" : "Services/SubscriptionService.swift",
                 "sourceTree" : "<group>",
@@ -346,7 +450,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_6",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_8",
                 "name" : "Services/TvBoxConfigDTO.swift",
                 "path" : "Services/TvBoxConfigDTO.swift",
                 "sourceTree" : "<group>",
@@ -354,14 +458,14 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_7",
+                "guid" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_9",
                 "name" : "Services/TvBoxConfigDecrypt.swift",
                 "path" : "Services/TvBoxConfigDecrypt.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
               }
             ],
-            "guid" : "PACKAGE:btcore::MAINGROUP::REF_4",
+            "guid" : "PACKAGE:btcore::MAINGROUP::REF_9",
             "name" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore",
             "path" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore",
             "sourceTree" : "<absolute>",
@@ -380,16 +484,18 @@
       "projectIsPackage" : "true",
       "projectName" : "BTCore",
       "targets" : [
-        "6c6deff7f1d35880121729b6d1a006fd4c65ea911849db1d4af08d6c86f6353e",
+        "0618c1fab1c814d67d294ef203ce401d55f63514904b3a902b914fba809d00ae",
+        "e719ccfd70b7321559f61edf9db633f50e5a2cf8486e99de013d17415ce421a1",
         "d33687782b12a84595e3df15a70212fb1785ecefb613311aa3a9b25351ffb89b",
-        "feeaab33d81b3757944a8da2f77342ab8e4ae241a130f46cdaa182f749a143c9",
-        "eae4f0912182694c17495358b64f0763fa12cab29919237a11acdc68132f5c90",
-        "59e9de0d8f064e263e40cd3a21f4ce469559032f15b790684ddfc1a34dfec88e",
-        "1c98bd8f20f47dbe707a7ce2f1e17b4e8693a813bdf8274afaa90c0ccd71759d",
+        "64b923b414ded81fcc9607068a5ca72496831dbc75daf9d261666c4fa149979b",
+        "f2aa6276a5d4d840937f59145c44831da8e75ec2dad560cf04500eb3b7afa280",
+        "a741c678b8edcfeb331ef6d32a5156176de1961db9967470663d08f103223704",
+        "6f4416b97ebca971e1f0c2def7edce367d2b4a8ad5ae355c68628a59d163a744",
+        "489d2b975a48b6e3973c16b5c0af58e0b74720a76efe83ca7afa3e1f58f42a62",
         "ca12ada7be5c2f301062f13749bf196b48781d558dbda905a8a0dadbeb8a42d5"
       ]
     },
-    "signature" : "3e20cc9f4e751e1859635cddc25a31341e8196365cbac78ce39fb0c38e577031",
+    "signature" : "ba3db38d1dfe6e8547b9cb7742146a4f57e7595d848a29af8b64159c574e0b37",
     "type" : "project"
   },
   {
@@ -405,9 +511,10 @@
               "$(inherited)",
               "test"
             ],
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "DRIVERKIT_DEPLOYMENT_TARGET" : "21.0",
-            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "NO",
             "GENERATE_INFOPLIST_FILE" : "YES",
             "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "INDEX_ENABLE_DATA_STORE" : "YES",
@@ -447,6 +554,7 @@
               "$(inherited)"
             ],
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCoreTests",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCoreTests",
             "PRODUCT_MODULE_NAME" : "BTCoreTests",
@@ -455,7 +563,8 @@
             "SDK_VARIANT" : "auto",
             "SKIP_INSTALL" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
-              "$(inherited)"
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -487,9 +596,10 @@
               "$(inherited)",
               "test"
             ],
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "DRIVERKIT_DEPLOYMENT_TARGET" : "21.0",
-            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "NO",
             "GENERATE_INFOPLIST_FILE" : "YES",
             "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "INDEX_ENABLE_DATA_STORE" : "YES",
@@ -529,6 +639,7 @@
               "$(inherited)"
             ],
             "MACOSX_DEPLOYMENT_TARGET" : "14.0",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCoreTests",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCoreTests",
             "PRODUCT_MODULE_NAME" : "BTCoreTests",
@@ -537,7 +648,8 @@
             "SDK_VARIANT" : "auto",
             "SKIP_INSTALL" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
-              "$(inherited)"
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -581,6 +693,42 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_2",
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_4",
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_2::REF_5",
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_0",
@@ -589,14 +737,29 @@
         {
           "buildFiles" : [
             {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4",
               "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_1::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            }
+          ],
+          "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.resources"
+        },
+        {
+          "buildFiles" : [
+            {
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_2::0",
               "platformFilters" : [
 
               ],
               "targetReference" : "PACKAGE-TARGET:BTCore"
             }
           ],
-          "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_1",
+          "guid" : "PACKAGE-PRODUCT:btcore_BTCoreTests.BTCoreTests::BUILDPHASE_2",
           "type" : "com.apple.buildphase.frameworks"
         }
       ],
@@ -607,6 +770,12 @@
 
       ],
       "dependencies" : [
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests",
+          "platformFilters" : [
+
+          ]
+        },
         {
           "guid" : "PACKAGE-TARGET:BTCore",
           "platformFilters" : [
@@ -624,7 +793,98 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "6c6deff7f1d35880121729b6d1a006fd4c65ea911849db1d4af08d6c86f6353e",
+    "signature" : "0618c1fab1c814d67d294ef203ce401d55f63514904b3a902b914fba809d00ae",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCoreTests.resources",
+            "PRODUCT_MODULE_NAME" : "BTCore_BTCoreTests",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTCore_BTCoreTests",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCoreTests.resources",
+            "PRODUCT_MODULE_NAME" : "BTCore_BTCoreTests",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTCore_BTCoreTests",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3",
+              "guid" : "PACKAGE-RESOURCE:BTCoreTests::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false",
+              "resourceRule" : "copy"
+            }
+          ],
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.resources"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+
+      ],
+      "guid" : "PACKAGE-RESOURCE:BTCoreTests",
+      "name" : "BTCore_BTCoreTests",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-RESOURCE:BTCoreTests",
+        "name" : "BTCore_BTCoreTests",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "com.apple.product-type.bundle",
+      "type" : "standard"
+    },
+    "signature" : "e719ccfd70b7321559f61edf9db633f50e5a2cf8486e99de013d17415ce421a1",
     "type" : "target"
   },
   {
@@ -822,6 +1082,12 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "dynamicTargetVariantGuid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore-17599FEDD92265-dynamic",
@@ -835,7 +1101,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "feeaab33d81b3757944a8da2f77342ab8e4ae241a130f46cdaa182f749a143c9",
+    "signature" : "64b923b414ded81fcc9607068a5ca72496831dbc75daf9d261666c4fa149979b",
     "type" : "target"
   },
   {
@@ -844,11 +1110,15 @@
       "buildConfigurations" : [
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTCore {\nheader \"BTCore-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTCore.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCore",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore",
             "PRODUCT_MODULE_NAME" : "BTCore",
@@ -859,7 +1129,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
               "PACKAGE-PRODUCT:btcore_BTCore.BTCore"
@@ -880,6 +1150,10 @@
           "guid" : "PACKAGE-TARGET:BTCore::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTCore_BTCore"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -900,11 +1174,15 @@
         },
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTCore {\nheader \"BTCore-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTCore.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCore",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore",
             "PRODUCT_MODULE_NAME" : "BTCore",
@@ -915,7 +1193,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
               "PACKAGE-PRODUCT:btcore_BTCore.BTCore"
@@ -936,6 +1214,10 @@
           "guid" : "PACKAGE-TARGET:BTCore::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTCore_BTCore"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -959,7 +1241,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_0",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_0",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -968,7 +1250,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_1",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_1",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -977,7 +1259,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_2",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_2",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -986,7 +1268,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_3",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_3",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -995,7 +1277,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_4",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_4",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::4",
               "platformFilters" : [
 
@@ -1004,7 +1286,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_5",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_5",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::5",
               "platformFilters" : [
 
@@ -1013,7 +1295,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_6",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_6",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::6",
               "platformFilters" : [
 
@@ -1022,8 +1304,26 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_3::REF_7",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_7",
               "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::7",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_8",
+              "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_8::REF_9",
+              "guid" : "PACKAGE-TARGET:BTCore::BUILDPHASE_0::9",
               "platformFilters" : [
 
               ],
@@ -1041,7 +1341,12 @@
 
       ],
       "dependencies" : [
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
 
+          ]
+        }
       ],
       "dynamicTargetVariantGuid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic",
       "guid" : "PACKAGE-TARGET:BTCore",
@@ -1054,7 +1359,98 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "59e9de0d8f064e263e40cd3a21f4ce469559032f15b790684ddfc1a34dfec88e",
+    "signature" : "a741c678b8edcfeb331ef6d32a5156176de1961db9967470663d08f103223704",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore.resources",
+            "PRODUCT_MODULE_NAME" : "BTCore_BTCore",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTCore_BTCore",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTCore::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "None",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
+            "EXECUTABLE_NAME" : "",
+            "GENERATE_INFOPLIST_FILE" : "YES",
+            "PACKAGE_RESOURCE_TARGET_KIND" : "resource",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore.resources",
+            "PRODUCT_MODULE_NAME" : "BTCore_BTCore",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "TARGET_NAME" : "BTCore_BTCore",
+            "TARGET_TEMP_DIR_SUFFIX" : "-b"
+          },
+          "guid" : "PACKAGE-RESOURCE:BTCore::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_7",
+              "guid" : "PACKAGE-RESOURCE:BTCore::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false",
+              "resourceRule" : "copy"
+            }
+          ],
+          "guid" : "PACKAGE-RESOURCE:BTCore::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.resources"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+
+      ],
+      "guid" : "PACKAGE-RESOURCE:BTCore",
+      "name" : "BTCore_BTCore",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-RESOURCE:BTCore",
+        "name" : "BTCore_BTCore",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "com.apple.product-type.bundle",
+      "type" : "standard"
+    },
+    "signature" : "6f4416b97ebca971e1f0c2def7edce367d2b4a8ad5ae355c68628a59d163a744",
     "type" : "target"
   },
   {
@@ -1180,9 +1576,24 @@
         },
         {
           "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_6",
+              "guid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore-17599FEDD92265-dynamic::BUILDPHASE_1::0",
+              "platformFilters" : [
 
+              ],
+              "removeHeadersOnCopy" : "false"
+            }
           ],
           "guid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore-17599FEDD92265-dynamic::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.resources"
+        },
+        {
+          "buildFiles" : [
+
+          ],
+          "guid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore-17599FEDD92265-dynamic::BUILDPHASE_2",
           "type" : "com.apple.buildphase.sources"
         }
       ],
@@ -1198,6 +1609,12 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "guid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore-17599FEDD92265-dynamic",
@@ -1210,7 +1627,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "eae4f0912182694c17495358b64f0763fa12cab29919237a11acdc68132f5c90",
+    "signature" : "f2aa6276a5d4d840937f59145c44831da8e75ec2dad560cf04500eb3b7afa280",
     "type" : "target"
   },
   {
@@ -1219,12 +1636,17 @@
       "buildConfigurations" : [
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "YES",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTCore {\nheader \"BTCore-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTCore.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCore",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore",
             "PRODUCT_MODULE_NAME" : "BTCore",
@@ -1234,7 +1656,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -1251,6 +1673,10 @@
           "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTCore_BTCore"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -1271,12 +1697,17 @@
         },
         {
           "buildSettings" : {
+            "COREML_CODEGEN_LANGUAGE" : "Swift",
+            "COREML_COMPILER_CONTAINER" : "swift-package",
             "DEFINES_MODULE" : "YES",
             "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
             "EXECUTABLE_PREFIX" : "lib",
             "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "GENERATE_EMBED_IN_CODE_ACCESSORS" : "YES",
+            "GENERATE_RESOURCE_ACCESSORS" : "YES",
             "MODULEMAP_FILE_CONTENTS" : "module BTCore {\nheader \"BTCore-Swift.h\"\nexport *\n}",
             "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/BTCore.modulemap",
+            "PACKAGE_RESOURCE_BUNDLE_NAME" : "BTCore_BTCore",
             "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
             "PRODUCT_BUNDLE_IDENTIFIER" : "btcore.BTCore",
             "PRODUCT_MODULE_NAME" : "BTCore",
@@ -1286,7 +1717,7 @@
             "SUPPORTS_TEXT_BASED_API" : "NO",
             "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
               "$(inherited)",
-              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+              "SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE"
             ],
             "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
             "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
@@ -1303,6 +1734,10 @@
           "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDCONFIG_1",
           "impartedBuildProperties" : {
             "buildSettings" : {
+              "EMBED_PACKAGE_RESOURCE_BUNDLE_NAMES" : [
+                "$(inherited)",
+                "BTCore_BTCore"
+              ],
               "FRAMEWORK_SEARCH_PATHS" : [
                 "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
                 "$(inherited)"
@@ -1326,7 +1761,7 @@
           "buildFiles" : [
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_0",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_0",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::0",
               "platformFilters" : [
 
@@ -1335,7 +1770,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_1",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_1",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::1",
               "platformFilters" : [
 
@@ -1344,7 +1779,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_2",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_2",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::2",
               "platformFilters" : [
 
@@ -1353,7 +1788,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_3",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_3",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::3",
               "platformFilters" : [
 
@@ -1362,7 +1797,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_4",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_4",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::4",
               "platformFilters" : [
 
@@ -1371,7 +1806,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_5",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_5",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::5",
               "platformFilters" : [
 
@@ -1380,7 +1815,7 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_6",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_6",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::6",
               "platformFilters" : [
 
@@ -1389,8 +1824,26 @@
             },
             {
               "codeSignOnCopy" : "false",
-              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_4::REF_7",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_7",
               "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::7",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_8",
+              "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:btcore::MAINGROUP::REF_9::REF_9",
+              "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic::BUILDPHASE_0::9",
               "platformFilters" : [
 
               ],
@@ -1408,7 +1861,12 @@
 
       ],
       "dependencies" : [
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
 
+          ]
+        }
       ],
       "guid" : "PACKAGE-TARGET:BTCore-17599FEDD92265-dynamic",
       "name" : "BTCore",
@@ -1420,7 +1878,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "1c98bd8f20f47dbe707a7ce2f1e17b4e8693a813bdf8274afaa90c0ccd71759d",
+    "signature" : "489d2b975a48b6e3973c16b5c0af58e0b74720a76efe83ca7afa3e1f58f42a62",
     "type" : "target"
   },
   {
@@ -1481,11 +1939,11 @@
       "projectIsPackage" : "true",
       "projectName" : "Aggregate",
       "targets" : [
-        "3d21f694a10bb33a8bee42b3d9236fbc170ad63fa2d5651fc98e684edbee1f09",
-        "a2f6f413c1af30cc0caa3efe64b4c5cf775c65bff2fd89e97a7f0e01203ac88c"
+        "ec8827ad0062a297a17fe6c2cdb0ea0111ee28924861b321c62a048314559c18",
+        "bc475842e1f41859c8f33e2855ad9ad1f92f9511a50f7e5dfb20ce7e4db53235"
       ]
     },
-    "signature" : "934de1d71231cabe90cf660bedea3fb6a0480d9fca22855631f18623f427be7e",
+    "signature" : "5787b4114e0304a7c44cd0777a60c697537a24a6eff509a6ed9939f1388952d0",
     "type" : "project"
   },
   {
@@ -1533,6 +1991,12 @@
           ]
         },
         {
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-TARGET:BTCoreTests_test_runner",
           "platformFilters" : [
 
@@ -1549,13 +2013,19 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "guid" : "ALL-INCLUDING-TESTS",
       "name" : "AllIncludingTests",
       "type" : "aggregate"
     },
-    "signature" : "3d21f694a10bb33a8bee42b3d9236fbc170ad63fa2d5651fc98e684edbee1f09",
+    "signature" : "ec8827ad0062a297a17fe6c2cdb0ea0111ee28924861b321c62a048314559c18",
     "type" : "target"
   },
   {
@@ -1597,6 +2067,12 @@
       ],
       "dependencies" : [
         {
+          "guid" : "PACKAGE-RESOURCE:BTCoreTests",
+          "platformFilters" : [
+
+          ]
+        },
+        {
           "guid" : "PACKAGE-PRODUCT:btcore_BTCore.BTCore",
           "platformFilters" : [
 
@@ -1607,13 +2083,19 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-RESOURCE:BTCore",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "guid" : "ALL-EXCLUDING-TESTS",
       "name" : "AllExcludingTests",
       "type" : "aggregate"
     },
-    "signature" : "a2f6f413c1af30cc0caa3efe64b4c5cf775c65bff2fd89e97a7f0e01203ac88c",
+    "signature" : "bc475842e1f41859c8f33e2855ad9ad1f92f9511a50f7e5dfb20ce7e4db53235",
     "type" : "target"
   }
 ]

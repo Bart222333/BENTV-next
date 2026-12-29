@@ -61,7 +61,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var selection: SidebarItem? = .live
     /// 分组展开态（默认展开；点分组名收起——用户定 2026-12-27）
-    @State private var expanded: Set<String> = ["vod", "subs"]
+    @State private var expanded: Set<String> = ["vod"]
+    @State private var pendingDeleteSite: TvBoxSite?
+    @State private var pendingDeleteWebsite: WebSite?
     @Query(sort: \TvBoxConfig.title) private var configs: [TvBoxConfig]
     @Query(sort: \WebSite.sortOrder) private var websites: [WebSite]
 
@@ -99,29 +101,70 @@ struct RootView: View {
                     Label(siteDisplayName(site), systemImage: siteRowSymbol(site))
                         .tag(SidebarItem.vod(siteAPI: site.api))
                         .padding(.leading, 16)
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                pendingDeleteSite = site
+                            } label: {
+                                Label("删除订阅", systemImage: "trash")
+                            }
+                        }
                 }
                 ForEach(websites.filter(\.enabled)) { site in
                     Label(site.name, systemImage: "globe")
                         .tag(SidebarItem.website(url: site.url))
                         .padding(.leading, 16)
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                pendingDeleteWebsite = site
+                            } label: {
+                                Label("删除订阅", systemImage: "trash")
+                            }
+                        }
                 }
             }
             Label("直播", systemImage: "play.tv.fill").tag(SidebarItem.live)
             Label("收藏", systemImage: "heart.fill").tag(SidebarItem.favorites)
             Label("最近播放", systemImage: "clock.fill").tag(SidebarItem.recent)
-            groupHeader("订阅管理", "square.grid.2x2.fill", key: "subs")
-            if expanded.contains("subs") {
-                Label("订阅", systemImage: "doc.text")
-                    .tag(SidebarItem.subscriptionList)
-                    .padding(.leading, 16)
-                Label("站源", systemImage: "play.rectangle")
-                    .tag(SidebarItem.sourceList)
-                    .padding(.leading, 16)
-            }
+            Label("订阅管理", systemImage: "square.grid.2x2.fill").tag(SidebarItem.subscriptionList)
             Label("全部来源", systemImage: "square.stack.3d.up.fill").tag(SidebarItem.allSources)
             Label("设置", systemImage: "gearshape.fill").tag(SidebarItem.settings)
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 228, max: 260)
+        .alert(
+            pendingDeleteSite.map { "删除「\(siteDisplayName($0))」？" } ?? "",
+            isPresented: Binding(
+                get: { pendingDeleteSite != nil },
+                set: { if !$0 { pendingDeleteSite = nil } }
+            )
+        ) {
+            Button("取消", role: .cancel) { pendingDeleteSite = nil }
+            Button("删除", role: .destructive) {
+                if let site = pendingDeleteSite { deleteVodSite(site) }
+                pendingDeleteSite = nil
+            }
+        } message: {
+            if let site = pendingDeleteSite,
+               let config = site.config, config.sites.count > 1 {
+                Text("仅从此聚合订阅中移除该站源，不影响同订阅下的其他站源。")
+            } else {
+                Text("将同时删除对应的订阅配置。")
+            }
+        }
+        .alert(
+            pendingDeleteWebsite.map { "删除「\($0.name)」？" } ?? "",
+            isPresented: Binding(
+                get: { pendingDeleteWebsite != nil },
+                set: { if !$0 { pendingDeleteWebsite = nil } }
+            )
+        ) {
+            Button("取消", role: .cancel) { pendingDeleteWebsite = nil }
+            Button("删除", role: .destructive) {
+                if let site = pendingDeleteWebsite { deleteWebsite(site) }
+                pendingDeleteWebsite = nil
+            }
+        } message: {
+            Text("删除后将从侧边栏和网站列表中移除。")
+        }
     }
 
     /// 分组头：点名称收起/展开子项（无箭头符号，用户定 2026-12-27）。
@@ -145,15 +188,22 @@ struct RootView: View {
         case .live:
             ChannelListView()
         case .allSources:
-            ChannelListView(allSources: true)
+            AllSourcesView(
+                onOpenVod: { api in
+                    expanded.insert("vod")
+                    selection = .vod(siteAPI: api)
+                },
+                onOpenWebsite: { url in
+                    expanded.insert("vod")
+                    selection = .website(url: url)
+                }
+            )
         case .favorites:
             FavoritesView()
         case .recent:
             RecentView()
-        case .subscriptionList:
-            SubscriptionView(mode: .subscriptions)
-        case .sourceList:
-            SubscriptionView(mode: .sources)
+        case .subscriptionList, .sourceList:
+            SubscriptionView(mode: .all)
         case .vod(let siteAPI):
             VodView(presetSiteAPI: siteAPI)
         case .website(let url):
@@ -165,12 +215,12 @@ struct RootView: View {
     }
 
     /// 侧边栏站源行符号（二级标题=线条风格；一级标题=填充，用户定 2026-12-27）：
-    /// Rex/Widget 模块（js spider）→ 中空拼图块；Python → </>；HTTP → network
+    /// Rex/Widget 模块（js spider）→ f(x)（与全部来源统一）；Python → </>；HTTP → network
     private func siteRowSymbol(_ site: TvBoxSite) -> String {
         let api = site.api.lowercased()
         if api.hasSuffix(".py") { return "chevron.left.forwardslash.chevron.right" }
         if api.contains("://") { return "network" }
-        return "puzzlepiece.extension"
+        return "function"
     }
 
     /// 单站源配置显示配置名（编辑 sheet 改的是配置名；站点名同步依赖「完成」，
@@ -180,6 +230,28 @@ struct RootView: View {
             return config.title.isEmpty ? site.name : config.title
         }
         return site.name
+    }
+
+    private func deleteVodSite(_ site: TvBoxSite) {
+        let deletedAPI = site.api
+        if let config = site.config, config.sites.count <= 1 {
+            context.delete(config)
+        } else {
+            context.delete(site)
+        }
+        try? context.save()
+        if selection == .vod(siteAPI: deletedAPI) {
+            selection = .vod(siteAPI: nil)
+        }
+    }
+
+    private func deleteWebsite(_ site: WebSite) {
+        let deletedURL = site.url
+        context.delete(site)
+        try? context.save()
+        if selection == .website(url: deletedURL) {
+            selection = .website(url: nil)
+        }
     }
 
     private func navigate(from section: BentvSection) {

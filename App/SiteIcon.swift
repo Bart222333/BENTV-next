@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import SwiftData
 import BTCore
 import BTUI
@@ -80,7 +81,7 @@ final class SiteIconManager: ObservableObject {
         return SiteFavicon.host(fromName: name)
     }
 
-    /// 2xx 且非空即视为可用图标源
+    /// 2xx 且返回体确实是可解码图片才视为可用图标源（过滤 SPA 站对 /favicon.ico 返回 200 HTML 的假阳性）
     nonisolated private static func isReachable(_ url: URL) async -> Bool {
         var request = URLRequest(url: url)
         request.timeoutInterval = 6
@@ -88,10 +89,15 @@ final class SiteIconManager: ObservableObject {
                          forHTTPHeaderField: "User-Agent")
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            guard let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode),
+                  !data.isEmpty else {
                 return false
             }
-            return !data.isEmpty
+            if let mime = http.mimeType?.lowercased(), mime.hasPrefix("text/") {
+                return false
+            }
+            return NSImage(data: data) != nil
         } catch {
             return false
         }

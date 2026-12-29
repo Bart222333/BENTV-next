@@ -6,6 +6,16 @@
     "pch" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTCore-primary-Bridging-header.pch",
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTCore-primary.swiftdeps"
   },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/DerivedSources/resource_bundle_accessor.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.dia",
+    "index-unit-output-path" : "/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/resource_bundle_accessor~partial.swiftmodule"
+  },
   "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/M3U/M3UParser.swift" : {
     "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/M3UParser.swiftconstvalues",
     "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/M3UParser.d",
@@ -55,6 +65,26 @@
     "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/ModelContainer.o",
     "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/ModelContainer.swiftdeps",
     "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/ModelContainer~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Services/BTResources.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.dia",
+    "index-unit-output-path" : "/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/BTResources~partial.swiftmodule"
+  },
+  "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Services/SiteFavicon.swift" : {
+    "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.swiftconstvalues",
+    "dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.d",
+    "diagnostics" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.dia",
+    "index-unit-output-path" : "/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.o",
+    "llvm-bc" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.bc",
+    "object" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.o",
+    "swift-dependencies" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon.swiftdeps",
+    "swiftmodule" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SiteFavicon~partial.swiftmodule"
   },
   "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/Sources/BTCore/Services/SubscriptionService.swift" : {
     "const-values" : "/Users/macmini/Workspace/antigravity/app开发/BENTV-next/Packages/BTCore/.build/out/Intermediates.noindex/BTCore.build/Debug/BTCore-t.build/Objects-normal/arm64/SubscriptionService.swiftconstvalues",

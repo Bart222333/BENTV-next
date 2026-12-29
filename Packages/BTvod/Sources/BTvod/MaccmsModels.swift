@@ -72,6 +72,56 @@ public struct MaccmsDetailResponse: Decodable, Sendable {
     public let list: [Item]
 }
 
+/// HTML 实体解码（纯 Foundation 实现，覆盖常见命名实体与十进制/十六进制数字实体）
+public func decodeHtmlEntities(_ raw: String) -> String {
+    guard raw.contains("&") else { return raw }
+    var text = raw
+        .replacingOccurrences(of: "&amp;", with: "&")
+        .replacingOccurrences(of: "&lt;", with: "<")
+        .replacingOccurrences(of: "&gt;", with: ">")
+        .replacingOccurrences(of: "&quot;", with: "\"")
+        .replacingOccurrences(of: "&#39;", with: "'")
+        .replacingOccurrences(of: "&#039;", with: "'")
+        .replacingOccurrences(of: "&apos;", with: "'")
+        .replacingOccurrences(of: "&nbsp;", with: " ")
+
+    guard let regex = try? NSRegularExpression(pattern: "&#(x[0-9a-fA-F]+|[0-9]+);") else {
+        return text
+    }
+    let nsRange = NSRange(text.startIndex..<text.endIndex, in: text)
+    let matches = regex.matches(in: text, range: nsRange)
+    for match in matches.reversed() {
+        guard let fullRange = Range(match.range, in: text),
+              let codeRange = Range(match.range(at: 1), in: text) else { continue }
+        let codeToken = text[codeRange]
+        let scalarValue: UInt32?
+        if codeToken.hasPrefix("x") || codeToken.hasPrefix("X") {
+            scalarValue = UInt32(codeToken.dropFirst(), radix: 16)
+        } else {
+            scalarValue = UInt32(codeToken, radix: 10)
+        }
+        if let scalarValue, let scalar = Unicode.Scalar(scalarValue) {
+            text.replaceSubrange(fullRange, with: String(Character(scalar)))
+        }
+    }
+    return text
+}
+
+/// 演员 / 频道标签（供详情页跳转演员主页）
+public struct VodActor: Sendable, Hashable, Identifiable {
+    public let name: String
+    public let path: String
+    public let kind: String
+
+    public var id: String { path.isEmpty ? "\(kind):\(name)" : path }
+
+    public init(name: String, path: String = "", kind: String = "actor") {
+        self.name = name
+        self.path = path
+        self.kind = kind
+    }
+}
+
 /// 解析后的剧集
 public struct VodEpisode: Sendable, Hashable, Identifiable {
     public let sourceName: String
@@ -91,18 +141,21 @@ public struct VodDetailModel: Sendable, Identifiable {
     public let year: String?
     public let picURL: URL?
     public let episodes: [VodEpisode]
+    public let actors: [VodActor]
 
-    public init(detail: MaccmsDetailResponse.Item) {
+    public init(detail: MaccmsDetailResponse.Item, actors: [VodActor] = []) {
         id = detail.vod_id.raw
-        name = detail.vod_name
-        subtitle = detail.vod_sub
-        // maccms 简介为 HTML，剥标签留纯文本
-        summary = detail.vod_content?
+        name = decodeHtmlEntities(detail.vod_name)
+        subtitle = detail.vod_sub.map { decodeHtmlEntities($0) }
+        // maccms 简介为 HTML，先剥标签再解码实体
+        let stripped = detail.vod_content?
             .replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        summary = decodeHtmlEntities(stripped)
         tag = detail.vod_tag
         year = detail.vod_year
         picURL = detail.vod_pic.flatMap { $0.isEmpty ? nil : URL(string: $0) }
+        self.actors = actors
 
         // vod_play_from / vod_play_url：源以 $$$ 分隔；源内集以 # 分隔；集内 名称$地址
         let sources = (detail.vod_play_from ?? "").components(separatedBy: "$$$")

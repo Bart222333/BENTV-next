@@ -23,6 +23,8 @@ struct SettingsRootView: View {
                 .tabItem { Label("频道", systemImage: "antenna.radiowaves.left.and.right") }
             EPGSettingsPane()
                 .tabItem { Label("EPG", systemImage: "calendar") }
+            SyncSettingsPane()
+                .tabItem { Label("同步", systemImage: "icloud") }
             AdvancedSettingsPane()
                 .tabItem { Label("高级", systemImage: "slider.horizontal.3") }
             AboutPane()
@@ -62,27 +64,28 @@ struct SettingsCardRow<Control: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(13)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color.primary.opacity(0.045))
+            RoundedRectangle(cornerRadius: BENTVCorner.md, style: .continuous)
+                .fill(BENTVTheme.cardSurface)
         )
     }
 }
 
-/// 小灰分组标签（参考 App 的「窗口/动画」式小标签）
+/// 小灰分组标签（参考 FlClash / 参考 App 的分组标题）
 struct SettingsGroupLabel: View {
     let text: String
     var body: some View {
         Text(text)
-            .font(.system(size: 11))
+            .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(.secondary)
-            .padding(.top, 4)
+            .padding(.leading, 4)
+            .padding(.top, 6)
     }
 }
 
-/// 设置卡片容器：滚动 + 限宽列 + 卡片间距
+/// 设置卡片容器：中性页面底 + 限宽列 + 卡片间距
 struct SettingsCardList<Content: View>: View {
     @ViewBuilder var content: () -> Content
 
@@ -91,10 +94,11 @@ struct SettingsCardList<Content: View>: View {
             VStack(alignment: .leading, spacing: 10) {
                 content()
             }
-            .padding(16)
+            .padding(20)
             .frame(maxWidth: 720, alignment: .leading)
             .frame(maxWidth: .infinity)
         }
+        .background(BENTVTheme.pageSurface)
     }
 }
 
@@ -169,6 +173,7 @@ struct CacheSettingsPane: View {
         let dir = BTPaths.previewCache
         try? FileManager.default.removeItem(at: dir)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        ThumbnailCache.shared.clearMemory()
         measure()
     }
 }
@@ -266,15 +271,123 @@ struct EPGSettingsPane: View {
     }
 }
 
+// MARK: - WebDAV 跨端同步
+
+struct SyncSettingsPane: View {
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage("bentv.webDavUrl") private var webDavUrl = ""
+    @AppStorage("bentv.webDavUser") private var webDavUser = ""
+    @AppStorage("bentv.webDavPass") private var webDavPass = ""
+    @AppStorage("bentv.webDavLastSyncAt") private var lastSyncAt: Double = 0
+
+    @State private var busy = false
+    @State private var statusText: String? = nil
+    @State private var isError = false
+
+    private static let dateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm"
+        return f
+    }()
+
+    var body: some View {
+        SettingsCardList {
+            SettingsGroupLabel(text: "WebDAV 服务器（Mac ↔ Android 互通）")
+            SettingsCardRow(label: "WebDAV 目录地址",
+                            description: "适配威联通 QNAP NAS / 坚果云等标准 WebDAV；填写目录地址会自动读写 bentv_sync.json（不上传密码）。",
+                            stacked: true) {
+                TextField("https://nas:5006/BENTV", text: $webDavUrl)
+                    .textFieldStyle(.roundedBorder)
+            }
+            SettingsCardRow(label: "账号与密码", stacked: true) {
+                HStack(spacing: 8) {
+                    TextField("用户名", text: $webDavUser)
+                        .textFieldStyle(.roundedBorder)
+                    SecureField("密码 / 应用密码", text: $webDavPass)
+                        .textFieldStyle(.roundedBorder)
+                }
+            }
+            SettingsGroupLabel(text: "同步操作")
+            SettingsCardRow(label: "同步内容：直播订阅、点播站源、网站、收藏与播放历史",
+                            description: lastSyncAt > 0
+                                ? "上次同步：\(Self.dateFormatter.string(from: Date(timeIntervalSince1970: lastSyncAt)))"
+                                : "尚未同步过",
+                            stacked: true) {
+                HStack(spacing: 8) {
+                    Button("测试连接") {
+                        runAction("正在测试连接...") {
+                            try await WebDAVSyncService.testConnection(
+                                baseURL: webDavUrl, user: webDavUser, pass: webDavPass
+                            )
+                        }
+                    }
+                    Button("上传至 WebDAV") {
+                        runAction("正在上传同步...") {
+                            try await WebDAVSyncService.upload(
+                                baseURL: webDavUrl, user: webDavUser, pass: webDavPass, context: modelContext
+                            )
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    Button("拉取合并") {
+                        runAction("正在从 WebDAV 拉取合并...") {
+                            try await WebDAVSyncService.pull(
+                                baseURL: webDavUrl, user: webDavUser, pass: webDavPass,
+                                overwrite: false, context: modelContext
+                            )
+                        }
+                    }
+                    Button("覆盖恢复") {
+                        runAction("正在从 WebDAV 覆盖恢复...") {
+                            try await WebDAVSyncService.pull(
+                                baseURL: webDavUrl, user: webDavUser, pass: webDavPass,
+                                overwrite: true, context: modelContext
+                            )
+                        }
+                    }
+                }
+                .disabled(busy || webDavUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+            if let statusText {
+                Text(statusText)
+                    .font(.system(size: 12))
+                    .foregroundStyle(isError ? Color.red : BENTVTheme.accent)
+                    .padding(.horizontal, 4)
+            }
+        }
+    }
+
+    private func runAction(_ pending: String, work: @escaping @MainActor () async throws -> String) {
+        busy = true
+        isError = false
+        statusText = pending
+        Task {
+            do {
+                let msg = try await work()
+                statusText = msg
+                isError = false
+            } catch {
+                statusText = error.localizedDescription
+                isError = true
+            }
+            busy = false
+        }
+    }
+}
+
 // MARK: - 高级
 
 struct AdvancedSettingsPane: View {
+    @Environment(\.modelContext) private var context
     @AppStorage("bentv.proxyMode") private var proxyMode = "system"
     @AppStorage("bentv.proxyHost") private var proxyHost = ""
     @AppStorage("bentv.proxyPort") private var proxyPort = ""
     @AppStorage("bentv.alternativeAutoSwitch") private var alternativeAutoSwitch = true
     @AppStorage("bentv.alternativeTimeoutSeconds") private var alternativeTimeout = 15
     @AppStorage("bentv.tmdbApiKey") private var tmdbApiKey = ""
+
+    @State private var migrating = false
+    @State private var migrationMessage: String?
 
     var body: some View {
         SettingsCardList {
@@ -317,38 +430,322 @@ struct AdvancedSettingsPane: View {
                     .labelsHidden()
                     .disabled(!alternativeAutoSwitch)
             }
+            SettingsGroupLabel(text: "数据迁移")
+            SettingsCardRow(label: "从旧版 BENTV 导入频道",
+                            description: migrationMessage ?? "一次性工具：从旧版库（Tools/old-db-channels-valid.json）导入有效频道。") {
+                Button {
+                    migrating = true
+                    Task {
+                        defer { migrating = false }
+                        do {
+                            let count = try LegacyMigration.importLegacy(into: context)
+                            migrationMessage = "迁移完成：导入 \(count) 个频道"
+                        } catch {
+                            migrationMessage = "迁移失败：\(error)"
+                        }
+                    }
+                } label: {
+                    if migrating {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Text("旧版迁移")
+                    }
+                }
+                .disabled(migrating)
+            }
         }
     }
 }
 
 // MARK: - 软件更新 / 关于
 
-struct AboutPane: View {
-    var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "tv.fill")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(BENTVTheme.accent)
-            Text("BENTV")
-                .font(.title.bold())
-            Text("版本 0.1.0（1）· 重写版")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            GroupBox {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("自研 SwiftUI 壳子，替代闭源 APTV 二进制 + dylib 注入方案。")
-                    Text("上游参考：APTV 1.4.2 · WebHomeTV（FongMi/CatVod 生态）")
-                    Text("技术方案：app开发/BENTV-重写技术方案.md")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(6)
-            }
-            Spacer()
+private enum AppUpdateError: LocalizedError {
+    case invalidRepo
+    case badResponse(Int)
+    case noRelease
+
+    var errorDescription: String? {
+        switch self {
+        case .invalidRepo: return "项目地址格式无效，请填写 owner/repo 或 GitHub 仓库地址。"
+        case .badResponse(let code): return "检查更新失败（HTTP \(code)）。"
+        case .noRelease: return "仓库暂无 Release 或 Tag。"
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+private struct AppUpdateInfo: Identifiable {
+    let id = UUID()
+    let latestVersion: String
+    let currentVersion: String
+    let notes: String
+    let releaseURL: URL?
+    let hasUpdate: Bool
+}
+
+private enum AppUpdateChecker {
+    static let githubHost = "github.com"
+    static let githubAPIHost = "api.github.com"
+
+    static func parseOwnerRepo(_ raw: String) -> (owner: String, repo: String)? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var cleaned = trimmed
+        for prefix in ["https://\(githubHost)/", "http://\(githubHost)/", "\(githubHost)/"] {
+            if cleaned.lowercased().hasPrefix(prefix) {
+                cleaned = String(cleaned.dropFirst(prefix.count))
+                break
+            }
+        }
+        if cleaned.hasSuffix(".git") {
+            cleaned = String(cleaned.dropLast(4))
+        }
+        let parts = cleaned.split(separator: "/").map(String.init)
+        guard parts.count >= 2, !parts[0].isEmpty, !parts[1].isEmpty else { return nil }
+        return (parts[0], parts[1])
+    }
+
+    static func normalizeRepoURL(_ raw: String) -> URL? {
+        guard let (owner, repo) = parseOwnerRepo(raw) else { return nil }
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = githubHost
+        components.path = "/\(owner)/\(repo)"
+        return components.url
+    }
+
+    static func compareSemver(_ lhs: String, _ rhs: String) -> Int {
+        func parts(_ s: String) -> [Int] {
+            let clean = s.trimmingCharacters(in: .whitespacesAndNewlines)
+                .drop(while: { $0 == "v" || $0 == "V" })
+                .split(separator: "-", maxSplits: 1).first ?? ""
+            return clean.split(separator: ".").compactMap { Int($0) }
+        }
+        let a = parts(lhs)
+        let b = parts(rhs)
+        let maxLen = max(a.count, b.count)
+        for i in 0..<maxLen {
+            let av = i < a.count ? a[i] : 0
+            let bv = i < b.count ? b[i] : 0
+            if av != bv { return av < bv ? -1 : 1 }
+        }
+        return 0
+    }
+
+    static func check(repoInput: String, currentVersion: String) async throws -> AppUpdateInfo {
+        guard let (owner, repo) = parseOwnerRepo(repoInput) else {
+            throw AppUpdateError.invalidRepo
+        }
+
+        var latestComponents = URLComponents()
+        latestComponents.scheme = "https"
+        latestComponents.host = githubAPIHost
+        latestComponents.path = "/repos/\(owner)/\(repo)/releases/latest"
+
+        if let url = latestComponents.url {
+            var req = URLRequest(url: url, timeoutInterval: 12)
+            req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            if let http = resp as? HTTPURLResponse {
+                if http.statusCode == 200,
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let tag = obj["tag_name"] as? String, !tag.isEmpty {
+                    let body = (obj["body"] as? String) ?? ""
+                    let htmlURL = (obj["html_url"] as? String).flatMap(URL.init(string:))
+                    return AppUpdateInfo(
+                        latestVersion: tag,
+                        currentVersion: currentVersion,
+                        notes: body.trimmingCharacters(in: .whitespacesAndNewlines),
+                        releaseURL: htmlURL ?? normalizeRepoURL(repoInput),
+                        hasUpdate: compareSemver(currentVersion, tag) < 0
+                    )
+                }
+                if http.statusCode != 404 {
+                    throw AppUpdateError.badResponse(http.statusCode)
+                }
+            }
+        }
+
+        var tagsComponents = URLComponents()
+        tagsComponents.scheme = "https"
+        tagsComponents.host = githubAPIHost
+        tagsComponents.path = "/repos/\(owner)/\(repo)/tags"
+        tagsComponents.queryItems = [URLQueryItem(name: "per_page", value: "1")]
+        guard let tagsURL = tagsComponents.url else { throw AppUpdateError.invalidRepo }
+        var req = URLRequest(url: tagsURL, timeoutInterval: 12)
+        req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
+            throw AppUpdateError.badResponse(http.statusCode)
+        }
+        guard let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+              let first = arr.first,
+              let name = first["name"] as? String, !name.isEmpty else {
+            throw AppUpdateError.noRelease
+        }
+        return AppUpdateInfo(
+            latestVersion: name,
+            currentVersion: currentVersion,
+            notes: "",
+            releaseURL: normalizeRepoURL(repoInput),
+            hasUpdate: compareSemver(currentVersion, name) < 0
+        )
+    }
+}
+
+struct AboutPane: View {
+    @AppStorage("bentv.repoUrl") private var repoUrl = ""
+    @State private var checking = false
+    @State private var updateInfo: AppUpdateInfo?
+    @State private var errorMessage: String?
+    @State private var showRepoEditor = false
+    @State private var repoDraft = ""
+    @State private var copiedToast = false
+
+    private var appVersion: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0.1.0"
+    }
+
+    private var buildNumber: String {
+        (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "1"
+    }
+
+    var body: some View {
+        SettingsCardList {
+            VStack(spacing: 8) {
+                Image(systemName: "tv.fill")
+                    .font(.system(size: 40, weight: .light))
+                    .foregroundStyle(BENTVTheme.accent)
+                Text("BENTV")
+                    .font(.title2.bold())
+                Text("版本 \(appVersion)（\(buildNumber)）· 重写版")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+
+            SettingsGroupLabel(text: "版本与更新")
+            SettingsCardRow(label: "检查更新",
+                            description: repoUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                ? "请先在下方设置 GitHub 项目地址（owner/repo）。"
+                                : "通过 GitHub Releases / Tags 检查新版本。") {
+                Button {
+                    triggerCheckUpdate()
+                } label: {
+                    if checking {
+                        ProgressView()
+                            .controlSize(.small)
+                            .frame(width: 60)
+                    } else {
+                        Text("立即检查")
+                    }
+                }
+                .disabled(checking)
+            }
+
+            SettingsCardRow(label: "项目地址",
+                            description: repoUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                ? "未配置"
+                                : repoUrl,
+                            stacked: false) {
+                HStack(spacing: 8) {
+                    if let url = AppUpdateChecker.normalizeRepoURL(repoUrl) {
+                        Button("打开") {
+                            NSWorkspace.shared.open(url)
+                        }
+                        Button(copiedToast ? "已复制" : "复制") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(url.absoluteString, forType: .string)
+                            copiedToast = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                                copiedToast = false
+                            }
+                        }
+                    }
+                    Button("编辑") {
+                        repoDraft = repoUrl
+                        showRepoEditor = true
+                    }
+                }
+            }
+
+            SettingsGroupLabel(text: "说明")
+            SettingsCardRow(label: "关于 BENTV",
+                            description: "自研 SwiftUI 壳子，替代闭源 APTV 二进制 + dylib 注入方案。\n上游参考：APTV 1.4.2 · WebHomeTV（FongMi/CatVod 生态）\n技术方案：app开发/BENTV-重写技术方案.md") {
+                EmptyView()
+            }
+        }
+        .sheet(isPresented: $showRepoEditor) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("设置 GitHub 项目地址")
+                    .font(.headline)
+                Text("填写 owner/repo 或完整 GitHub 仓库地址，用于「检查更新」与快捷打开。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("owner/repo", text: $repoDraft)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 340)
+                HStack {
+                    Spacer()
+                    Button("取消") { showRepoEditor = false }
+                    Button("保存") {
+                        repoUrl = repoDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                        showRepoEditor = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding(20)
+        }
+        .alert(item: $updateInfo) { info in
+            if info.hasUpdate {
+                return Alert(
+                    title: Text("发现新版本 \(info.latestVersion)"),
+                    message: Text(info.notes.isEmpty
+                        ? "当前版本：\(info.currentVersion)"
+                        : "当前版本：\(info.currentVersion)\n\n\(info.notes.prefix(300))"),
+                    primaryButton: .default(Text("前往下载")) {
+                        if let url = info.releaseURL {
+                            NSWorkspace.shared.open(url)
+                        }
+                    },
+                    secondaryButton: .cancel(Text("稍后"))
+                )
+            } else {
+                return Alert(
+                    title: Text("已是最新版本"),
+                    message: Text("当前版本 \(info.currentVersion)（最新：\(info.latestVersion)）"),
+                    dismissButton: .default(Text("好"))
+                )
+            }
+        }
+        .alert("检查更新失败", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("好", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
+        }
+    }
+
+    private func triggerCheckUpdate() {
+        let trimmed = repoUrl.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            repoDraft = ""
+            showRepoEditor = true
+            return
+        }
+        checking = true
+        Task {
+            do {
+                let info = try await AppUpdateChecker.check(repoInput: trimmed, currentVersion: appVersion)
+                updateInfo = info
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            checking = false
+        }
     }
 }
 
