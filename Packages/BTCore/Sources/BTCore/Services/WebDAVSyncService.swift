@@ -35,9 +35,15 @@ public enum WebDAVSyncService {
         if !trimmed.lowercased().hasPrefix("http://") && !trimmed.lowercased().hasPrefix("https://") {
             trimmed = "https://\(trimmed)"
         }
-        let targetStr = trimmed.lowercased().hasSuffix(".json")
-            ? trimmed
-            : "\(trimmed)/bentv_sync.json"
+        let lower = trimmed.lowercased()
+        let targetStr: String
+        if lower.hasSuffix(".json") {
+            targetStr = trimmed
+        } else if lower.hasSuffix("/bentv") {
+            targetStr = "\(trimmed)/bentv_sync.json"
+        } else {
+            targetStr = "\(trimmed)/BENTV/bentv_sync.json"
+        }
         guard let url = URL(string: targetStr) else {
             throw SyncError.invalidURL(targetStr)
         }
@@ -69,7 +75,20 @@ public enum WebDAVSyncService {
             return "连接成功（WebDAV 目录可访问）"
         }
         if code == 401 || code == 403 { throw SyncError.authFailed(code) }
-        if code == 404 { throw SyncError.notFound("远程目录不存在（HTTP 404），请先在 NAS/网盘创建目录") }
+        if code == 404 {
+            let rootDir = parent.deletingLastPathComponent()
+            if rootDir.absoluteString != parent.absoluteString {
+                var rootReq = makeRequest(url: rootDir, method: "PROPFIND", user: user, pass: pass)
+                rootReq.setValue("0", forHTTPHeaderField: "Depth")
+                if let (_, rootResp) = try? await URLSession.shared.data(for: rootReq) {
+                    let rootCode = (rootResp as? HTTPURLResponse)?.statusCode ?? 0
+                    if (200...299).contains(rootCode) || rootCode == 207 {
+                        return "连接成功（根目录可访问，首次上传将自动创建 /BENTV 目录）"
+                    }
+                }
+            }
+            throw SyncError.notFound("远程目录不存在（HTTP 404），请先在 NAS/网盘创建目录")
+        }
         // 降级 OPTIONS 验证
         let optReq = makeRequest(url: parent, method: "OPTIONS", user: user, pass: pass)
         let (_, optResp) = try await URLSession.shared.data(for: optReq)
@@ -82,6 +101,9 @@ public enum WebDAVSyncService {
 
     public static func upload(baseURL: String, user: String, pass: String, context: ModelContext) async throws -> String {
         let target = try normalizeTargetURL(baseURL)
+        let parent = target.deletingLastPathComponent()
+        let mkcolReq = makeRequest(url: parent, method: "MKCOL", user: user, pass: pass)
+        _ = try? await URLSession.shared.data(for: mkcolReq)
         let data = try exportSyncData(from: context)
         var req = makeRequest(url: target, method: "PUT", user: user, pass: pass)
         req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")

@@ -286,7 +286,7 @@ struct SyncSettingsPane: View {
     var body: some View {
         SettingsCardList {
             SettingsCardRow(label: "WebDAV 地址", stacked: true) {
-                TextField("https://nas:5006/BENTV", text: $webDavUrl)
+                TextField("https://nas:5006（自动同步到 /BENTV）", text: $webDavUrl)
                     .textFieldStyle(.roundedBorder)
             }
             SettingsCardRow(label: "账号", stacked: true) {

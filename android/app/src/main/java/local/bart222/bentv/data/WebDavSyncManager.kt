@@ -28,10 +28,10 @@ object WebDavSyncManager {
         val withScheme = if (trimmed.startsWith("http://", ignoreCase = true) ||
             trimmed.startsWith("https://", ignoreCase = true)
         ) trimmed else "https://$trimmed"
-        return if (withScheme.endsWith(".json", ignoreCase = true)) {
-            withScheme
-        } else {
-            "$withScheme/bentv_sync.json"
+        return when {
+            withScheme.endsWith(".json", ignoreCase = true) -> withScheme
+            withScheme.endsWith("/bentv", ignoreCase = true) -> "$withScheme/bentv_sync.json"
+            else -> "$withScheme/BENTV/bentv_sync.json"
         }
     }
 
@@ -57,7 +57,25 @@ object WebDavSyncManager {
                     when {
                         resp.code in 200..299 || resp.code == 207 -> "连接成功（WebDAV 目录可访问）"
                         resp.code == 401 || resp.code == 403 -> error("认证失败 (HTTP ${resp.code})，请检查用户名或应用密码")
-                        resp.code == 404 -> error("远程目录不存在 (HTTP 404)，请先在 NAS/网盘创建对应文件夹")
+                        resp.code == 404 -> {
+                            val trimmedParent = parent.trimEnd('/')
+                            val rootDir = trimmedParent.substringBeforeLast('/') + "/"
+                            if (rootDir.startsWith("http", ignoreCase = true) && rootDir != parent && rootDir.count { it == '/' } >= 3) {
+                                val rootReq = Request.Builder()
+                                    .url(rootDir)
+                                    .method("PROPFIND", null)
+                                    .header("Depth", "0")
+                                    .applyAuth(user, pass)
+                                    .build()
+                                val rootOk = runCatching {
+                                    client.newCall(rootReq).execute().use { r -> r.code in 200..299 || r.code == 207 }
+                                }.getOrDefault(false)
+                                if (rootOk) {
+                                    return@use "连接成功（根目录可访问，首次上传将自动创建 /BENTV 目录）"
+                                }
+                            }
+                            error("远程目录不存在 (HTTP 404)，请先在 NAS/网盘创建对应文件夹")
+                        }
                         else -> {
                             // 部分简化 WebDAV 不支持 PROPFIND，降级用 OPTIONS 验证
                             val optReq = Request.Builder().url(parent).method("OPTIONS", null).applyAuth(user, pass).build()
@@ -75,6 +93,13 @@ object WebDavSyncManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 val target = normalizeTargetUrl(baseUrl)
+                val parent = target.substringBeforeLast('/') + "/"
+                val mkcolReq = Request.Builder()
+                    .url(parent)
+                    .method("MKCOL", ByteArray(0).toRequestBody(null))
+                    .applyAuth(user, pass)
+                    .build()
+                runCatching { client.newCall(mkcolReq).execute().use { } }
                 val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
                 val req = Request.Builder()
                     .url(target)
