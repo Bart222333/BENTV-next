@@ -35,8 +35,8 @@ targets:
         CFBundleName: BENTV-next
         CFBundleDisplayName: BENTV-next
         CFBundleIdentifier: local.bart222.BENTV-next
-        CFBundleShortVersionString: "0.2.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "0.2.1"
+        CFBundleVersion: "3"
         CFBundlePackageType: APPL
         CFBundleInfoDictionaryVersion: "6.0"
         LSMinimumSystemVersion: "14.0"
