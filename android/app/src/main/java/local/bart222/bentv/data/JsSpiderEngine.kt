@@ -169,6 +169,8 @@ class JsSpiderEngine private constructor(
                     put("id", detail.id)
                     put("link", detail.id)
                     put("title", detail.name)
+                    if (episode.url.isNotBlank()) put("episodeUrl", episode.url)
+                    if (episode.episodeName.isNotBlank()) put("episodeName", episode.episodeName)
                 }
                 val raw = runCatching { callAsyncGlobal("loadResource", listOf(params.toString())) }.getOrNull()
                 if (!raw.isNullOrBlank()) {
@@ -218,13 +220,19 @@ class JsSpiderEngine private constructor(
             ResolvedPlay(url = episode.url)
         }
 
-    suspend fun destroy() {
-        withContext(Dispatchers.Main) {
+    fun destroy() {
+        val destroyAction = Runnable {
             runCatching {
                 webView.removeJavascriptInterface("__bentvBridge")
                 webView.stopLoading()
                 webView.destroy()
             }
+        }
+        val mainLooper = android.os.Looper.getMainLooper()
+        if (android.os.Looper.myLooper() == mainLooper) {
+            destroyAction.run()
+        } else {
+            android.os.Handler(mainLooper).post(destroyAction)
         }
     }
 
@@ -755,13 +763,16 @@ class JsSpiderEngine private constructor(
                             if (v.isNotEmpty()) builder.header(k, v)
                         }
                     }
-                    if (method == "POST") {
+                    if (method != "GET" && method != "HEAD") {
                         val bodyBase64 = opts?.optString("bodyBase64", "").orEmpty()
-                        val ct = hObj?.optString("Content-Type")?.ifBlank { null }
-                            ?: "application/x-www-form-urlencoded; charset=utf-8"
-                        if (bodyBase64.isNotBlank()) {
+                        val ct = hObj?.keys()?.asSequence()
+                            ?.firstOrNull { it.equals("Content-Type", ignoreCase = true) }
+                            ?.let { hObj.optString(it) }
+                            ?.ifBlank { null }
+                            ?: "application/json; charset=utf-8"
+                        val reqBody = if (bodyBase64.isNotBlank()) {
                             val rawBytes = android.util.Base64.decode(bodyBase64, android.util.Base64.DEFAULT)
-                            builder.post(rawBytes.toRequestBody(ct.toMediaTypeOrNull()))
+                            rawBytes.toRequestBody(ct.toMediaTypeOrNull())
                         } else {
                             val bodyAny = opts?.opt("body") ?: opts?.opt("data")
                             val bodyStr = when (bodyAny) {
@@ -769,14 +780,20 @@ class JsSpiderEngine private constructor(
                                 is String -> bodyAny
                                 else -> bodyAny.toString()
                             }
-                            builder.post(bodyStr.toRequestBody(ct.toMediaTypeOrNull()))
+                            bodyStr.toRequestBody(ct.toMediaTypeOrNull())
                         }
+                        builder.method(method, reqBody)
                     } else {
-                        builder.get()
+                        builder.method(method, null)
                     }
                     httpClient.newCall(builder.build()).execute().use { resp ->
+                        val rawBytes = resp.body?.bytes() ?: ByteArray(0)
                         res.put("statusCode", resp.code)
-                        res.put("content", resp.body?.string().orEmpty())
+                        res.put("content", String(rawBytes, Charsets.UTF_8))
+                        res.put(
+                            "contentBase64",
+                            android.util.Base64.encodeToString(rawBytes, android.util.Base64.NO_WRAP)
+                        )
                         val respHeaders = JSONObject()
                         for (name in resp.headers.names()) {
                             respHeaders.put(name, resp.header(name).orEmpty())
@@ -786,6 +803,7 @@ class JsSpiderEngine private constructor(
                 } catch (e: Exception) {
                     res.put("statusCode", 0)
                     res.put("content", "")
+                    res.put("contentBase64", "")
                     res.put("headers", JSONObject())
                     res.put("error", e.message ?: "req failed")
                 }

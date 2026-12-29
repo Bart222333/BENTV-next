@@ -28,8 +28,11 @@ final class SubscriptionRefreshScheduler {
 
     private func tick() {
         guard let context else { return }
-        guard UserDefaults.standard.bool(forKey: "bentv.autoRefreshConfigs") else { return }
-        let intervalMinutes = max(5, UserDefaults.standard.integer(forKey: "bentv.refreshIntervalMinutes"))
+        let ud = UserDefaults.standard
+        let autoEnabled = (ud.object(forKey: "bentv.autoRefreshConfigs") as? Bool) ?? true
+        guard autoEnabled else { return }
+        let rawInterval = ud.object(forKey: "bentv.refreshIntervalMinutes") as? Int ?? 60
+        let intervalMinutes = max(5, rawInterval)
         guard let subs = try? context.fetch(FetchDescriptor<Subscription>()) else { return }
         let now = Date()
         for sub in subs where sub.enabled && sub.autoRefresh && sub.kind == .remoteURL {

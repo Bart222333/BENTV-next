@@ -263,12 +263,14 @@ public enum WebDAVSyncService {
         }
 
         let ud = UserDefaults.standard
-        let settingsDict: [String: Any] = [
+        var settingsDict: [String: Any] = [
             "alternativeAutoSwitch": ud.object(forKey: "bentv.alternativeAutoSwitch") as? Bool ?? true,
             "alternativeTimeoutSeconds": ud.object(forKey: "bentv.alternativeTimeoutSeconds") as? Int ?? 15,
-            "mergeDuplicateChannels": ud.object(forKey: "bentv.mergeDuplicates") as? Bool ?? true,
-            "defaultUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+            "mergeDuplicateChannels": ud.object(forKey: "bentv.mergeDuplicates") as? Bool ?? true
         ]
+        if let tmdb = ud.string(forKey: "bentv.tmdbApiKey"), !tmdb.isEmpty {
+            settingsDict["tmdbApiKey"] = tmdb
+        }
 
         let root: [String: Any] = [
             "schema": "bentv-sync-v1",
@@ -489,6 +491,11 @@ public enum WebDAVSyncService {
             }
             if let v = sObj["mergeDuplicateChannels"] as? Bool {
                 ud.set(v, forKey: "bentv.mergeDuplicates")
+            }
+            if let tmdb = sObj["tmdbApiKey"] as? String, !tmdb.isEmpty {
+                if overwrite || (ud.string(forKey: "bentv.tmdbApiKey") ?? "").isEmpty {
+                    ud.set(tmdb, forKey: "bentv.tmdbApiKey")
+                }
             }
         }
 

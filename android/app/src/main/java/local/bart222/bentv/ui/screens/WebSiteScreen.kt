@@ -314,6 +314,8 @@ private fun EmbeddedWebView(
         cb?.invoke(passed, html)
     }
 
+    var embeddedWebViewRef by remember(site.id) { mutableStateOf<WebView?>(null) }
+
     DisposableEffect(site.id) {
         onDispose {
             cfChallengeCallback?.invoke(false, null)
@@ -321,12 +323,22 @@ private fun EmbeddedWebView(
             cfChallengeUrl = null
             bridgeRef?.destroy()
             bridgeRef = null
+            embeddedWebViewRef?.let { wv ->
+                runCatching {
+                    wv.removeJavascriptInterface("_bentvFmBridge")
+                    wv.stopLoading()
+                    wv.removeAllViews()
+                    wv.destroy()
+                }
+            }
+            embeddedWebViewRef = null
         }
     }
 
     AndroidView(
         factory = { ctx ->
             WebView(ctx).apply {
+                embeddedWebViewRef = this
                 CookieManager.getInstance().setAcceptCookie(true)
                 CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 settings.javaScriptEnabled = true
@@ -413,6 +425,19 @@ private fun CloudflareChallengeDialog(
     val initialClearance = remember(url) { extractCfClearance(url) }
     var finished by remember(url) { mutableStateOf(false) }
     var challengeWebViewRef by remember(url) { mutableStateOf<WebView?>(null) }
+
+    DisposableEffect(url) {
+        onDispose {
+            challengeWebViewRef?.let { wv ->
+                runCatching {
+                    wv.stopLoading()
+                    wv.removeAllViews()
+                    wv.destroy()
+                }
+            }
+            challengeWebViewRef = null
+        }
+    }
 
     fun completeWithCapturedHtml() {
         if (finished) return

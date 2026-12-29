@@ -1,37 +1,40 @@
 #!/bin/zsh
-# BENTV-next 构建：xcodegen 生成工程 + xcodebuild 编译
-# 产物：build/Build/Products/Release/BENTV.app
-set -e
+# BENTV-next 构建与打包：xcodegen 生成工程 + xcodebuild 编译 + 固定证书签名 + 归档打包
+# 产物：dist/BENTV-next.app 及 dist/BENTV-next-arm64.app.zip
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 command -v xcodegen >/dev/null 2>&1 || export PATH="/opt/homebrew/bin:$PATH"
 
 xcodegen generate
 
-# 首选 Peter 固定自签名证书；钥匙串身份异常时退回 ad-hoc，
-# 由 Scripts/install.sh 的 sign-local.sh 统一重签兜底。
-if xcodebuild \
+xcodebuild \
     -project BENTV.xcodeproj \
     -scheme BENTV \
     -configuration Release \
     -derivedDataPath build \
     -quiet \
-    CODE_SIGN_IDENTITY="Peter Local Code Signing" \
+    CODE_SIGN_IDENTITY="-" \
     CODE_SIGN_STYLE=Manual \
-    build; then
-    echo "✅ 构建成功（Peter Local Code Signing）"
-else
-    echo "⚠️ 证书签名失败，退回 ad-hoc（install.sh 会重签）"
-    xcodebuild \
-        -project BENTV.xcodeproj \
-        -scheme BENTV \
-        -configuration Release \
-        -derivedDataPath build \
-        -quiet \
-        CODE_SIGN_IDENTITY="-" \
-        CODE_SIGN_STYLE=Manual \
-        build
-    echo "✅ 构建成功（ad-hoc）"
+    build
+
+BUILT_APP="build/Build/Products/Release/BENTV-next.app"
+if [[ ! -d "$BUILT_APP" ]]; then
+    echo "❌ 未找到构建产物：$BUILT_APP" >&2
+    exit 1
 fi
 
-echo "产物：build/Build/Products/Release/BENTV.app"
+mkdir -p dist
+rm -rf dist/BENTV-next.app dist/BENTV-next-arm64.app.zip dist/BENTV-next-Universal.app.zip
+ditto "$BUILT_APP" dist/BENTV-next.app
+
+# 强制使用固定本地证书签名，失败即报错退出，严禁静默退回 ad-hoc
+"$HOME/.config/codesigning/sign-local.sh" dist/BENTV-next.app
+SIGN_INFO="$(codesign -dvv dist/BENTV-next.app 2>&1)"
+if ! grep -q "Authority=Peter Local Code Signing" <<<"$SIGN_INFO"; then
+    echo "❌ 签名校验未命中 Peter Local Code Signing" >&2
+    exit 1
+fi
+
+ditto -c -k --sequesterRsrc --keepParent dist/BENTV-next.app dist/BENTV-next-arm64.app.zip
+echo "✅ 构建与签名打包完成：dist/BENTV-next.app + dist/BENTV-next-arm64.app.zip"

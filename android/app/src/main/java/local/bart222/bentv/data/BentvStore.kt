@@ -3,6 +3,7 @@ package local.bart222.bentv.data
 import android.content.Context
 import android.util.Base64
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,12 +26,34 @@ data class BentvState(
 class BentvStore(private val context: Context) {
 
     private val storageFile = File(context.filesDir, "bentv_store_v1.json")
+    private val tempStorageFile = File(context.filesDir, "bentv_store_v1.json.tmp")
+    private val backupStorageFile = File(context.filesDir, "bentv_store_v1.json.bak")
+    private val ioScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + Dispatchers.IO
+    )
+    private val saveMutex = kotlinx.coroutines.sync.Mutex()
+    @Volatile
+    private var saveJob: kotlinx.coroutines.Job? = null
     private val _state = MutableStateFlow(loadFromDisk())
     val state: StateFlow<BentvState> = _state.asStateFlow()
 
     private fun updateAndSave(transform: (BentvState) -> BentvState) {
         _state.update(transform)
-        saveToDisk(_state.value)
+        scheduleSave()
+    }
+
+    private fun scheduleSave() {
+        saveJob?.cancel()
+        saveJob = ioScope.launch {
+            kotlinx.coroutines.delay(280L)
+            val snapshot = _state.value
+            saveMutex.lock()
+            try {
+                saveToDiskAtomic(snapshot)
+            } finally {
+                saveMutex.unlock()
+            }
+        }
     }
 
     // MARK: - 直播订阅
@@ -883,7 +906,7 @@ class BentvStore(private val context: Context) {
 
     // MARK: - 轻量 JSON 持久化
 
-    private fun saveToDisk(state: BentvState) {
+    private fun saveToDiskAtomic(state: BentvState) {
         runCatching {
             val root = JSONObject()
             root.put("subscriptions", JSONArray().apply {
@@ -997,14 +1020,35 @@ class BentvStore(private val context: Context) {
                 put("lastWebDavSyncAt", state.settings.lastWebDavSyncAt)
                 put("repoUrl", state.settings.repoUrl)
             })
-            storageFile.writeText(root.toString())
+            val payloadBytes = root.toString().toByteArray(Charsets.UTF_8)
+            java.io.FileOutputStream(tempStorageFile).use { fos ->
+                fos.write(payloadBytes)
+                fos.flush()
+                runCatching { fos.fd.sync() }
+            }
+            if (storageFile.exists()) {
+                runCatching { storageFile.copyTo(backupStorageFile, overwrite = true) }
+            }
+            if (!tempStorageFile.renameTo(storageFile)) {
+                tempStorageFile.copyTo(storageFile, overwrite = true)
+                tempStorageFile.delete()
+            }
         }
     }
 
     private fun loadFromDisk(): BentvState {
-        if (!storageFile.exists()) return BentvState()
+        val candidates = listOf(storageFile, tempStorageFile, backupStorageFile).filter { it.exists() && it.length() > 2L }
+        if (candidates.isEmpty()) return BentvState()
+        for (candidate in candidates) {
+            val parsed = parseStateFile(candidate)
+            if (parsed != null) return parsed
+        }
+        return BentvState()
+    }
+
+    private fun parseStateFile(file: File): BentvState? {
         return runCatching {
-            val root = JSONObject(storageFile.readText())
+            val root = JSONObject(file.readText())
             val subs = root.optJSONArray("subscriptions").toObjectList { o ->
                 Subscription(
                     id = o.optString("id"),
@@ -1105,7 +1149,8 @@ class BentvStore(private val context: Context) {
                     webDavUser = sObj.optString("webDavUser", ""),
                     webDavPass = sObj.optString("webDavPass", ""),
                     lastWebDavSyncAt = sObj.optLong("lastWebDavSyncAt", 0L),
-                    repoUrl = sObj.optString("repoUrl", "")
+                    repoUrl = sObj.optString("repoUrl", AppUpdateChecker.DEFAULT_REPO_URL)
+                        .ifBlank { AppUpdateChecker.DEFAULT_REPO_URL }
                 )
             } else AppSettings()
 
@@ -1118,7 +1163,7 @@ class BentvStore(private val context: Context) {
                 playRecords = records,
                 settings = settings
             )
-        }.getOrDefault(BentvState())
+        }.getOrNull()
     }
 
     private fun <T> JSONArray?.toObjectList(mapper: (JSONObject) -> T): List<T> {

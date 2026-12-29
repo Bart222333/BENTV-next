@@ -32,11 +32,11 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleName: BENTV
-        CFBundleDisplayName: BENTV
-        CFBundleIdentifier: local.bart222.BENTV
-        CFBundleShortVersionString: "0.1.0"
-        CFBundleVersion: "1"
+        CFBundleName: BENTV-next
+        CFBundleDisplayName: BENTV-next
+        CFBundleIdentifier: local.bart222.BENTV-next
+        CFBundleShortVersionString: "0.2.0"
+        CFBundleVersion: "2"
         CFBundlePackageType: APPL
         CFBundleInfoDictionaryVersion: "6.0"
         LSMinimumSystemVersion: "14.0"
@@ -46,9 +46,9 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         CFBundleURLTypes:
-          - CFBundleURLName: local.bart222.BENTV
+          - CFBundleURLName: local.bart222.BENTV-next
             CFBundleURLSchemes:
-              - bentv
+              - bentv-next
     dependencies:
       - package: BTCore
       - package: BTPlayer
@@ -56,8 +56,8 @@ targets:
       - package: BTUI
     settings:
       base:
-        PRODUCT_NAME: BENTV
-        PRODUCT_BUNDLE_IDENTIFIER: local.bart222.BENTV
+        PRODUCT_NAME: BENTV-next
+        PRODUCT_BUNDLE_IDENTIFIER: local.bart222.BENTV-next
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

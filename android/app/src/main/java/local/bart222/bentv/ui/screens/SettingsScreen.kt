@@ -117,12 +117,12 @@ import java.util.Locale
 private enum class SettingsSubPage(val title: String) {
     LiveSubs("直播订阅"),
     VodSources("点播站源"),
-    WebSites("网站书签"),
-    Playback("播放与频道"),
-    Network("User-Agent 与网络"),
-    Sync("WebDAV 跨端同步"),
-    Storage("缓存与存储"),
-    About("关于 BENTV")
+    WebSites("网站"),
+    Playback("播放偏好"),
+    Network("网络"),
+    Sync("WebDAV"),
+    Storage("缓存"),
+    SoftwareUpdate("软件更新")
 }
 
 @Composable
@@ -207,14 +207,14 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        // 分组 1：内容源管理
+                        // 分组 1：内容源
                         item {
-                            SettingsGroupSection("内容源管理") {
+                            SettingsGroupSection("内容源") {
                                 SettingsNavRow(
                                     icon = Icons.Rounded.LiveTv,
                                     tint = AccentSage,
                                     title = "直播订阅",
-                                    subtitle = "${state.channels.size} 个频道 · 支持编辑 UA 与鉴权",
+                                    subtitle = "${state.channels.size} 个频道",
                                     badge = "${state.subscriptions.size} 个",
                                     onClick = { subPage = SettingsSubPage.LiveSubs }
                                 )
@@ -224,7 +224,7 @@ fun SettingsScreen(
                                     icon = Icons.Rounded.Movie,
                                     tint = AccentBlue,
                                     title = "点播站源",
-                                    subtitle = "共 $totalSites 个站点（HTTP / JS Spider）",
+                                    subtitle = "$totalSites 个站点",
                                     badge = "${state.tvBoxConfigs.size} 个",
                                     onClick = { subPage = SettingsSubPage.VodSources }
                                 )
@@ -232,22 +232,21 @@ fun SettingsScreen(
                                 SettingsNavRow(
                                     icon = Icons.Rounded.Public,
                                     tint = AccentTeal,
-                                    title = "网站书签",
-                                    subtitle = "聚合影视网页与内置媒体拦截",
+                                    title = "网站",
                                     badge = "${state.webSites.size} 个",
                                     onClick = { subPage = SettingsSubPage.WebSites }
                                 )
                             }
                         }
 
-                        // 分组 2：播放与网络
+                        // 分组 2：播放
                         item {
-                            SettingsGroupSection("播放与网络") {
+                            SettingsGroupSection("播放") {
                                 SettingsSwitchRow(
                                     icon = Icons.AutoMirrored.Rounded.OpenInNew,
                                     tint = AccentAmber,
-                                    title = "默认调用外部播放器",
-                                    subtitle = "唤起 MX Player / VLC / mpv 并透传 UA",
+                                    title = "外部播放器",
+                                    subtitle = "调用 MX Player / VLC / mpv",
                                     checked = state.settings.useExternalPlayer,
                                     onCheckedChange = { checked ->
                                         store.updateSettings { it.copy(useExternalPlayer = checked) }
@@ -263,7 +262,7 @@ fun SettingsScreen(
                                 SettingsNavRow(
                                     icon = Icons.Rounded.Tune,
                                     tint = AccentIndigo,
-                                    title = "播放与频道偏好",
+                                    title = "播放偏好",
                                     subtitle = "$sortLabel · $autoLabel",
                                     onClick = { subPage = SettingsSubPage.Playback }
                                 )
@@ -271,36 +270,34 @@ fun SettingsScreen(
                                 SettingsNavRow(
                                     icon = Icons.Rounded.Language,
                                     tint = AccentTeal,
-                                    title = "User-Agent 与网络",
-                                    subtitle = "全局默认 UA / TMDB API Key",
-                                    badge = if (state.settings.tmdbApiKey.isNotBlank()) "已配 Key" else null,
+                                    title = "网络",
+                                    subtitle = "User-Agent · TMDB Key",
+                                    badge = if (state.settings.tmdbApiKey.isNotBlank()) "已配" else null,
                                     onClick = { subPage = SettingsSubPage.Network }
                                 )
                             }
                         }
 
-                        // 分组 3：数据与同步
+                        // 分组 3：数据
                         item {
-                            SettingsGroupSection("数据与同步") {
+                            SettingsGroupSection("数据") {
                                 val syncSub = when {
                                     state.settings.lastWebDavSyncAt > 0L -> "上次同步 ${fmt.format(Date(state.settings.lastWebDavSyncAt))}"
-                                    state.settings.webDavUrl.isNotBlank() -> "已配置 WebDAV 地址"
-                                    else -> "与 Mac 端同步直播、点播与收藏"
+                                    state.settings.webDavUrl.isNotBlank() -> "已配置"
+                                    else -> "未配置"
                                 }
                                 SettingsNavRow(
                                     icon = Icons.Rounded.CloudSync,
                                     tint = AccentSage,
-                                    title = "WebDAV 跨端同步",
+                                    title = "WebDAV",
                                     subtitle = syncSub,
-                                    badge = if (state.settings.webDavUrl.isNotBlank()) "已配置" else "未配置",
                                     onClick = { subPage = SettingsSubPage.Sync }
                                 )
                                 SettingsRowDivider()
                                 SettingsNavRow(
                                     icon = Icons.Rounded.Storage,
                                     tint = AccentCoral,
-                                    title = "缓存与存储",
-                                    subtitle = "海报与临时文件缓存",
+                                    title = "缓存",
                                     badge = Formatter.formatShortFileSize(context, cacheBytes),
                                     onClick = {
                                         scope.launch { cacheBytes = store.cacheSizeBytes() }
@@ -310,16 +307,15 @@ fun SettingsScreen(
                             }
                         }
 
-                        // 分组 4：关于与更新
+                        // 分组 4：软件更新
                         item {
                             BentvCard(cornerRadius = 26.dp) {
                                 SettingsNavRow(
-                                    icon = Icons.Rounded.Info,
-                                    tint = AccentSlate,
-                                    title = "关于与更新",
-                                    subtitle = "检查更新 · 项目地址 · 版本信息",
+                                    icon = Icons.Rounded.SystemUpdate,
+                                    tint = AccentBlue,
+                                    title = "软件更新",
                                     badge = "v${appVersionInfo.first}",
-                                    onClick = { subPage = SettingsSubPage.About }
+                                    onClick = { subPage = SettingsSubPage.SoftwareUpdate }
                                 )
                             }
                         }
@@ -567,12 +563,12 @@ fun SettingsScreen(
                             }
 
                             SettingsSubPage.Playback -> {
-                                SettingsGroupSection("频道显示") {
+                                SettingsGroupSection("频道") {
                                     Column(
                                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Text("频道排序方式", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                                        Text("排序", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             SoftPillChip(
                                                 label = "按名称",
@@ -588,8 +584,8 @@ fun SettingsScreen(
                                     }
                                     SettingsRowDivider()
                                     SettingsSwitchRow(
-                                        title = "隐藏空分组 / 未分组标签",
-                                        subtitle = "直播页顶部胶囊栏隐藏“未分组”标签",
+                                        title = "隐藏空分组",
+                                        subtitle = "隐藏未分组标签",
                                         checked = state.settings.hideEmptyGroups,
                                         onCheckedChange = { checked ->
                                             store.updateSettings { it.copy(hideEmptyGroups = checked) }
@@ -597,8 +593,8 @@ fun SettingsScreen(
                                     )
                                     SettingsRowDivider()
                                     SettingsSwitchRow(
-                                        title = "同名频道合并备选源",
-                                        subtitle = "导入或刷新 m3u 时自动合并同组同名频道",
+                                        title = "合并同名频道",
+                                        subtitle = "同组同名频道自动合并为备选源",
                                         checked = state.settings.mergeDuplicateChannels,
                                         onCheckedChange = { checked ->
                                             store.updateSettings { it.copy(mergeDuplicateChannels = checked) }
@@ -606,10 +602,10 @@ fun SettingsScreen(
                                     )
                                 }
 
-                                SettingsGroupSection("备选源容灾") {
+                                SettingsGroupSection("备选源") {
                                     SettingsSwitchRow(
-                                        title = "播放失败自动切换备选源",
-                                        subtitle = "报错或超时 ${state.settings.alternativeTimeoutSeconds} 秒自动切下一路",
+                                        title = "自动切换",
+                                        subtitle = "超时 ${state.settings.alternativeTimeoutSeconds} 秒自动切下一路",
                                         checked = state.settings.alternativeAutoSwitch,
                                         onCheckedChange = { checked ->
                                             store.updateSettings { it.copy(alternativeAutoSwitch = checked) }
@@ -620,7 +616,7 @@ fun SettingsScreen(
                                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
-                                        Text("切源超时阈值", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                                        Text("切源超时", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             listOf(5, 10, 15, 30).forEach { sec ->
                                                 SoftPillChip(
@@ -640,27 +636,11 @@ fun SettingsScreen(
                                         modifier = Modifier.padding(18.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            TintedIconBadge(Icons.Rounded.Language, AccentTeal)
-                                            Text(
-                                                "全局默认网络参数",
-                                                fontSize = 15.5.sp,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                        Text(
-                                            "当单个直播订阅未指定 User-Agent 时，将使用下方全局默认 UA。",
-                                            fontSize = 12.5.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
                                         OutlinedTextField(
                                             value = defaultUa,
                                             onValueChange = { defaultUa = it },
-                                            label = { Text("全局默认 User-Agent") },
-                                            placeholder = { Text("如 okhttp/4.12.0 或自定义 UA") },
+                                            label = { Text("默认 User-Agent") },
+                                            placeholder = { Text("okhttp/4.12.0 或自定义 UA") },
                                             singleLine = true,
                                             shape = RoundedCornerShape(16.dp),
                                             modifier = Modifier.fillMaxWidth()
@@ -668,7 +648,7 @@ fun SettingsScreen(
                                         SecretTextField(
                                             value = tmdbKey,
                                             onValueChange = { tmdbKey = it },
-                                            label = "TMDB API Key (v3，部分 JS 站源需要)"
+                                            label = "TMDB Key"
                                         )
                                         Button(
                                             onClick = {
@@ -680,12 +660,12 @@ fun SettingsScreen(
                                                         tmdbApiKey = tmdbKey.trim()
                                                     )
                                                 }
-                                                noticeMessage = "网络配置已保存"
+                                                noticeMessage = "已保存"
                                             },
                                             shape = CircleShape,
                                             modifier = Modifier.align(Alignment.End)
                                         ) {
-                                            Text("保存配置")
+                                            Text("保存")
                                         }
                                     }
                                 }
@@ -697,27 +677,10 @@ fun SettingsScreen(
                                         modifier = Modifier.padding(18.dp),
                                         verticalArrangement = Arrangement.spacedBy(12.dp)
                                     ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            TintedIconBadge(Icons.Rounded.CloudSync, AccentSage)
-                                            Text(
-                                                "WebDAV 跨端同步",
-                                                fontSize = 15.5.sp,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                        Text(
-                                            "适配威联通 NAS / Lucky / 坚果云等标准 WebDAV，一键同步直播订阅（含 UA 与频道）、点播站源（含本地 JS 爬虫）、网站、收藏与播放历史。",
-                                            fontSize = 12.5.sp,
-                                            lineHeight = 18.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
                                         OutlinedTextField(
                                             value = davUrl,
                                             onValueChange = { davUrl = it },
-                                            label = { Text("WebDAV 目录地址") },
+                                            label = { Text("WebDAV 地址") },
                                             placeholder = { Text("https://nas:5006/BENTV") },
                                             singleLine = true,
                                             shape = RoundedCornerShape(16.dp),
@@ -866,9 +829,9 @@ fun SettingsScreen(
                                     ) {
                                         StatLine("直播频道", "${state.channels.size} 个")
                                         StatLine("点播站点", "${state.tvBoxConfigs.sumOf { it.sites.size }} 个")
-                                        StatLine("网站书签", "${state.webSites.size} 个")
+                                        StatLine("网站", "${state.webSites.size} 个")
                                         StatLine("收藏与历史", "${state.vodFavorites.size} 条收藏 · ${state.playRecords.size} 条记录")
-                                        StatLine("临时缓存占用", Formatter.formatShortFileSize(context, cacheBytes))
+                                        StatLine("缓存占用", Formatter.formatShortFileSize(context, cacheBytes))
                                     }
                                 }
                                 BentvCard {
@@ -881,9 +844,9 @@ fun SettingsScreen(
                                     ) {
                                         TintedIconBadge(Icons.Rounded.Storage, AccentCoral)
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text("清除海报与临时缓存", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
+                                            Text("清除缓存", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                             Text(
-                                                "不会删除你的订阅、站源与收藏数据",
+                                                "不影响订阅、站源与收藏",
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -901,75 +864,25 @@ fun SettingsScreen(
                                 }
                             }
 
-                            SettingsSubPage.About -> {
-                                BentvCard {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(28.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(64.dp)
-                                                .clip(RoundedCornerShape(20.dp))
-                                                .background(MaterialTheme.colorScheme.primary),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.LiveTv,
-                                                contentDescription = null,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(34.dp)
-                                            )
-                                        }
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            "BENTV for Android",
-                                            fontSize = 18.sp,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-                                        ) {
-                                            Text(
-                                                "v${appVersionInfo.first} (Build ${appVersionInfo.second})",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        Spacer(Modifier.height(4.dp))
-                                        Text(
-                                            "Media3 ExoPlayer · 外部播放器 · JS Spider 引擎 · WebDAV 跨端同步",
-                                            fontSize = 12.5.sp,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                }
-
-                                SettingsGroupSection("更新与开源仓库") {
+                            SettingsSubPage.SoftwareUpdate -> {
+                                val effectiveRepo = state.settings.repoUrl.trim().ifBlank { AppUpdateChecker.DEFAULT_REPO_URL }
+                                BentvCard(cornerRadius = 26.dp) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable(enabled = !checkingUpdate) {
-                                                val repo = state.settings.repoUrl.trim()
-                                                if (repo.isBlank()) {
-                                                    showRepoDialog = true
-                                                } else {
-                                                    checkingUpdate = true
-                                                    scope.launch {
-                                                        val res = AppUpdateChecker.checkGitHubRelease(repo, appVersionInfo.first)
-                                                        checkingUpdate = false
-                                                        res.onSuccess { info ->
-                                                            updateResult = info
-                                                        }.onFailure { err ->
-                                                            noticeMessage = err.message ?: "检查更新失败"
-                                                        }
+                                                checkingUpdate = true
+                                                scope.launch {
+                                                    val res = AppUpdateChecker.checkGitHubRelease(
+                                                        effectiveRepo,
+                                                        appVersionInfo.first,
+                                                        appVersionInfo.second
+                                                    )
+                                                    checkingUpdate = false
+                                                    res.onSuccess { info ->
+                                                        updateResult = info
+                                                    }.onFailure { err ->
+                                                        noticeMessage = err.message ?: "检查更新失败"
                                                     }
                                                 }
                                             }
@@ -981,11 +894,7 @@ fun SettingsScreen(
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text("检查更新", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                             Text(
-                                                text = when {
-                                                    checkingUpdate -> "正在检查 GitHub 最新版本..."
-                                                    state.settings.repoUrl.isBlank() -> "点击先配置 GitHub 项目地址"
-                                                    else -> "当前版本 v${appVersionInfo.first} · 检查最新 Release"
-                                                },
+                                                text = if (checkingUpdate) "正在检查..." else "当前版本 v${appVersionInfo.first}",
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
@@ -1004,16 +913,11 @@ fun SettingsScreen(
                                         }
                                     }
                                     SettingsRowDivider()
-                                    val repoUrl = state.settings.repoUrl.trim()
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .clickable {
-                                                if (repoUrl.isBlank()) {
-                                                    showRepoDialog = true
-                                                } else {
-                                                    openExternalUrl(context, AppUpdateChecker.normalizeRepoUrl(repoUrl))
-                                                }
+                                                openExternalUrl(context, AppUpdateChecker.normalizeRepoUrl(effectiveRepo))
                                             }
                                             .padding(horizontal = 16.dp, vertical = 14.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -1023,30 +927,28 @@ fun SettingsScreen(
                                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text("项目地址", fontSize = 14.5.sp, fontWeight = FontWeight.Medium)
                                             Text(
-                                                text = repoUrl.ifBlank { "未配置，点击填写 GitHub 仓库地址" },
+                                                text = effectiveRepo,
                                                 fontSize = 12.sp,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        if (repoUrl.isNotBlank()) {
-                                            IconButton(
-                                                onClick = {
-                                                    val normalized = AppUpdateChecker.normalizeRepoUrl(repoUrl)
-                                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                                    cm?.setPrimaryClip(ClipData.newPlainText("BENTV Repo", normalized))
-                                                    Toast.makeText(context, "已复制项目地址", Toast.LENGTH_SHORT).show()
-                                                },
-                                                modifier = Modifier.size(34.dp)
-                                            ) {
-                                                Icon(
-                                                    Icons.Rounded.ContentCopy,
-                                                    contentDescription = "复制项目地址",
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
+                                        IconButton(
+                                            onClick = {
+                                                val normalized = AppUpdateChecker.normalizeRepoUrl(effectiveRepo)
+                                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                                cm?.setPrimaryClip(ClipData.newPlainText("BENTV Repo", normalized))
+                                                Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Rounded.ContentCopy,
+                                                contentDescription = "复制",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(18.dp)
+                                            )
                                         }
                                         IconButton(
                                             onClick = { showRepoDialog = true },
@@ -1054,7 +956,7 @@ fun SettingsScreen(
                                         ) {
                                             Icon(
                                                 Icons.Rounded.Edit,
-                                                contentDescription = "编辑项目地址",
+                                                contentDescription = "编辑",
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(18.dp)
                                             )
@@ -1141,27 +1043,22 @@ fun SettingsScreen(
     }
 
     if (showRepoDialog) {
-        var draftRepo by remember(state.settings.repoUrl) { mutableStateOf(state.settings.repoUrl) }
+        var draftRepo by remember(state.settings.repoUrl) {
+            mutableStateOf(state.settings.repoUrl.ifBlank { AppUpdateChecker.DEFAULT_REPO_URL })
+        }
         AlertDialog(
             onDismissRequest = { showRepoDialog = false },
-            title = { Text("配置项目地址") },
+            title = { Text("项目地址") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = "填写 GitHub 仓库（支持完整链接或 owner/repo 简写），用于检查 Release 更新与快速访问项目主页。",
-                        fontSize = 12.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    OutlinedTextField(
-                        value = draftRepo,
-                        onValueChange = { draftRepo = it },
-                        label = { Text("GitHub 仓库") },
-                        placeholder = { Text("owner/repo") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                OutlinedTextField(
+                    value = draftRepo,
+                    onValueChange = { draftRepo = it },
+                    label = { Text("GitHub 仓库") },
+                    placeholder = { Text("owner/repo") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
             },
             confirmButton = {
                 Button(
@@ -1170,7 +1067,7 @@ fun SettingsScreen(
                         val normalized = AppUpdateChecker.normalizeRepoUrl(draftRepo)
                         store.updateSettings { it.copy(repoUrl = normalized) }
                         showRepoDialog = false
-                        noticeMessage = if (normalized.isBlank()) "已清空项目地址" else "已保存项目地址：$normalized"
+                        noticeMessage = "已保存"
                     }
                 ) { Text("保存") }
             },

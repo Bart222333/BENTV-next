@@ -400,24 +400,51 @@ private let bentvReqImpl: BentvCFunc = { ctx, thisValue, argc, argv, magic, func
     }
     for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
 
-    let semaphore = DispatchSemaphore(value: 0)
-    var statusCode = 0
-    var body = Data()
-    URLSession.shared.dataTask(with: request) { data, response, _ in
-        if let http = response as? HTTPURLResponse { statusCode = http.statusCode }
-        body = data ?? Data()
-        semaphore.signal()
-    }.resume()
-    _ = semaphore.wait(timeout: .now() + 25)
+    final class SyncReqBox: @unchecked Sendable {
+        let lock = NSLock()
+        let semaphore = DispatchSemaphore(value: 0)
+        var statusCode = 0
+        var body = Data()
+        var headers: [String: String] = [:]
+    }
+    let box = SyncReqBox()
+    let task = URLSession.shared.dataTask(with: request) { data, response, _ in
+        box.lock.lock()
+        if let http = response as? HTTPURLResponse {
+            box.statusCode = http.statusCode
+            for (k, v) in http.allHeaderFields {
+                if let ks = k as? String {
+                    box.headers[ks] = String(describing: v)
+                }
+            }
+        }
+        box.body = data ?? Data()
+        box.lock.unlock()
+        box.semaphore.signal()
+    }
+    task.resume()
+    if box.semaphore.wait(timeout: .now() + 25) == .timedOut {
+        task.cancel()
+    }
+
+    box.lock.lock()
+    let finalCode = box.statusCode
+    let finalBody = box.body
+    let finalHeaders = box.headers
+    box.lock.unlock()
 
     let result = cj_new_object(ctx)
-    cj_set_property_str(ctx, result, "statusCode", cj_new_int32(ctx, Int32(statusCode)))
+    cj_set_property_str(ctx, result, "statusCode", cj_new_int32(ctx, Int32(finalCode)))
     cj_set_property_str(ctx, result, "content",
-                       cj_new_string(ctx, String(data: body, encoding: .utf8) ?? ""))
+                       cj_new_string(ctx, String(data: finalBody, encoding: .utf8) ?? ""))
     // contentBase64：二进制响应（UTF-8 解不掉的密文）的无损通道；文本响应同样带上，恒等冗余
     cj_set_property_str(ctx, result, "contentBase64",
-                       cj_new_string(ctx, body.base64EncodedString()))
-    cj_set_property_str(ctx, result, "headers", cj_new_object(ctx))
+                       cj_new_string(ctx, finalBody.base64EncodedString()))
+    let hdrObj = cj_new_object(ctx)
+    for (hk, hv) in finalHeaders {
+        cj_set_property_str(ctx, hdrObj, hk, cj_new_string(ctx, hv))
+    }
+    cj_set_property_str(ctx, result, "headers", hdrObj)
     return result
 }
 

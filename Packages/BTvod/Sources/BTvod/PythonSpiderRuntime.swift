@@ -2,8 +2,6 @@ import Foundation
 
 /// CatVod Python spider sidecar 运行时（M8）。
 /// 子进程协议：python3 host.py <script.py> <base_dir>，stdin/stdout 逐行 JSON。
-/// base_dir 内含 base/spider.py 桩（CatVod Spider 基类桌面实现）。
-/// @unchecked Sendable：可变状态（process/nextId/pending）仅经串行 queue 读写。
 public final class PythonSpiderRuntime: @unchecked Sendable {
 
     public enum SpiderError: Error, CustomStringConvertible {
@@ -25,8 +23,11 @@ public final class PythonSpiderRuntime: @unchecked Sendable {
     private let stdoutPipe = Pipe()
     private let stderrPipe = Pipe()
     private let queue = DispatchQueue(label: "btvod.python-spider")
+    private let bufferLock = NSLock()
     private var nextId = 0
     private var pending = Data()
+    private var completedLines: [Data] = []
+    private var lineSemaphore = DispatchSemaphore(value: 0)
 
     public init(scriptPath: String) throws {
         guard let hostURL = Bundle.module.url(forResource: "host", withExtension: "py",
@@ -41,24 +42,54 @@ public final class PythonSpiderRuntime: @unchecked Sendable {
         process.standardOutput = stdoutPipe
         process.standardError = stderrPipe
 
+        // 异步排空 stderr，避免 Python 脚本输出警告/堆栈填满 64KB 管道导致死锁
+        stderrPipe.fileHandleForReading.readabilityHandler = { handle in
+            _ = handle.availableData
+        }
+
+        // 异步收集 stdout 行并通过信号量唤醒等待方，彻底消除同步 availableData 永久阻塞
+        stdoutPipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let chunk = handle.availableData
+            guard let self else { return }
+            if chunk.isEmpty {
+                handle.readabilityHandler = nil
+                self.lineSemaphore.signal()
+                return
+            }
+            self.bufferLock.lock()
+            self.pending.append(chunk)
+            var emitted = 0
+            while let newlineIndex = self.pending.firstIndex(of: 0x0A) {
+                let line = self.pending.subdata(in: self.pending.startIndex..<newlineIndex)
+                self.pending.removeSubrange(self.pending.startIndex...newlineIndex)
+                self.completedLines.append(line)
+                emitted += 1
+            }
+            self.bufferLock.unlock()
+            for _ in 0..<emitted {
+                self.lineSemaphore.signal()
+            }
+        }
+
         do {
             try process.run()
         } catch {
+            stderrPipe.fileHandleForReading.readabilityHandler = nil
+            stdoutPipe.fileHandleForReading.readabilityHandler = nil
             throw SpiderError.launchFailed(String(describing: error))
         }
     }
 
     deinit {
+        stderrPipe.fileHandleForReading.readabilityHandler = nil
+        stdoutPipe.fileHandleForReading.readabilityHandler = nil
         if process.isRunning { process.terminate() }
     }
 
-    /// 同步调用 spider 方法（30s 超时），返回结果的 JSON 字符串
     public func call(_ method: String, arguments: [String] = []) throws -> String {
         try queue.sync { try runCall(method: method, arguments: arguments) }
     }
 
-    /// async 版 call：子进程 I/O 与轮询在串行队列后台执行，主线程不被占用
-    /// （同名重载——async 上下文调用点自动升级）
     public func call(_ method: String, arguments: [String] = []) async throws -> String {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<String, Error>) in
             queue.async {
@@ -78,44 +109,62 @@ public final class PythonSpiderRuntime: @unchecked Sendable {
         var request: [String: Any] = ["id": requestId, "method": method]
         if !arguments.isEmpty { request["args"] = arguments }
         let lineData = try JSONSerialization.data(withJSONObject: request)
-        guard let lineText = String(data: lineData, encoding: .utf8) else {
+        guard let lineText = String(data: lineData, encoding: .utf8),
+              let payload = (lineText + "\n").data(using: .utf8) else {
             throw SpiderError.scriptError("请求序列化失败")
         }
-        stdinPipe.fileHandleForWriting.write((lineText + "\n").data(using: .utf8)!)
+        do {
+            try stdinPipe.fileHandleForWriting.write(contentsOf: payload)
+        } catch {
+            throw SpiderError.scriptError("写入子进程失败：\(error.localizedDescription)")
+        }
 
         let deadline = Date().addingTimeInterval(30)
-        while Date() < deadline {
-            if let response = try readResponse(requestId: requestId) {
-                return response
+        while true {
+            let remaining = deadline.timeIntervalSinceNow
+            if remaining <= 0 {
+                if process.isRunning { process.terminate() }
+                throw SpiderError.timeout
             }
-            usleep(20_000)
+            if let line = popLine() {
+                if let parsed = try parseLine(line, requestId: requestId) {
+                    return parsed
+                }
+                continue
+            }
+            if !process.isRunning {
+                throw SpiderError.scriptError("子进程异常退出")
+            }
+            let waitResult = lineSemaphore.wait(timeout: .now() + min(remaining, 1.0))
+            if waitResult == .timedOut && deadline.timeIntervalSinceNow <= 0 {
+                if process.isRunning { process.terminate() }
+                throw SpiderError.timeout
+            }
         }
-        throw SpiderError.timeout
     }
 
-    private func readResponse(requestId: Int) throws -> String? {
-        let handle = stdoutPipe.fileHandleForReading
-        while true {
-            let chunk = handle.availableData
-            guard !chunk.isEmpty else { return nil }
-            pending.append(chunk)
-            while let newlineIndex = pending.firstIndex(of: 0x0A) {
-                let line = pending.subdata(in: pending.startIndex..<newlineIndex)
-                pending.removeSubrange(pending.startIndex...newlineIndex)
-                guard !line.isEmpty,
-                      let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
-                      let responseId = object["id"] as? Int else { continue }
-                guard responseId == requestId else { continue }
-                if let error = object["error"] as? String {
-                    throw SpiderError.scriptError(error)
-                }
-                guard let result = object["result"] else { return "{}" }
-                guard JSONSerialization.isValidJSONObject(result) else { return "{}" }
-                guard let data = try? JSONSerialization.data(withJSONObject: result) else {
-                    return "{}"
-                }
-                return String(data: data, encoding: .utf8) ?? "{}"
-            }
+    private func popLine() -> Data? {
+        bufferLock.lock()
+        defer { bufferLock.unlock() }
+        guard !completedLines.isEmpty else { return nil }
+        return completedLines.removeFirst()
+    }
+
+    private func parseLine(_ line: Data, requestId: Int) throws -> String? {
+        guard !line.isEmpty,
+              let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
+              let responseId = object["id"] as? Int,
+              responseId == requestId else {
+            return nil
         }
+        if let error = object["error"] as? String {
+            throw SpiderError.scriptError(error)
+        }
+        guard let result = object["result"],
+              JSONSerialization.isValidJSONObject(result),
+              let data = try? JSONSerialization.data(withJSONObject: result) else {
+            return "{}"
+        }
+        return String(data: data, encoding: .utf8) ?? "{}"
     }
 }

@@ -91,7 +91,7 @@ data class AppSettings(
     val webDavUser: String = "",
     val webDavPass: String = "",
     val lastWebDavSyncAt: Long = 0L,
-    val repoUrl: String = ""
+    val repoUrl: String = "https://github.com/Bart222333/BENTV-next"
 )
 
 data class StreamVariant(

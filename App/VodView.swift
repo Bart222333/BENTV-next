@@ -615,7 +615,10 @@ struct VodView: View {
         do {
             let scriptPath: String
             if candidate.api.contains("://") {
-                let (data, _) = try await URLSession.shared.data(from: URL(string: candidate.api)!)
+                guard let pyURL = URL(string: candidate.api) else {
+                    throw URLError(.badURL)
+                }
+                let (data, _) = try await URLSession.shared.data(from: pyURL)
                 let dest = FileManager.default.temporaryDirectory
                     .appendingPathComponent("bentv-spider-\(abs(candidate.api.hashValue)).py")
                 try data.write(to: dest)
@@ -657,10 +660,11 @@ struct VodView: View {
                 source = try String(contentsOfFile: candidate.api, encoding: .utf8)
             }
             let runtime = try JsSpiderRuntime(source: source)
-            widgetMode = source.contains("WidgetMetadata")
-            jsRuntime = runtime
-            print("[vod] setup \(candidate.name) widget=\(widgetMode)")
+            let isWidget = source.contains("WidgetMetadata")
+            print("[vod] setup \(candidate.name) widget=\(isWidget)")
             _ = try? await runtime.call("init", arguments: [candidate.ext ?? "{}"])
+            widgetMode = isWidget
+            jsRuntime = runtime
 
             if widgetMode {
                 let metadataJSON = try await runtime.callGlobal("__widgetMetadataJSON")

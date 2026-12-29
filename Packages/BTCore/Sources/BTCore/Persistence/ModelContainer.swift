@@ -1,9 +1,8 @@
 import Foundation
 import SwiftData
 
-/// SwiftData 栈入口。
-/// M0：默认库路径 ~/Library/Application Support/local.bart222.BENTV/。
-/// M2：旧 Core Data 库迁移工具（参考源码方案见技术方案 §五）接入点。
+/// SwiftData 栈入口：显式将数据库落盘于 ~/Library/Application Support/local.bart222.BENTV-next/BENTV.store，
+/// 首启自动从旧路径无损复制迁移。
 public enum BTStore {
     public static let schema = Schema([
         Subscription.self,
@@ -18,7 +17,8 @@ public enum BTStore {
     ])
 
     public static func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration("BENTV", schema: schema)
+        BTPaths.migrateIfNeededFromLegacySharedPaths()
+        let configuration = ModelConfiguration(schema: schema, url: BTPaths.storeURL)
         return try ModelContainer(for: schema, configurations: [configuration])
     }
 }

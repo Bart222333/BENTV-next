@@ -1,7 +1,20 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val signingProps = Properties().apply {
+    val externalProps = file("${System.getProperty("user.home")}/.config/codesigning/bentv-signing.properties")
+    val localProps = rootProject.file("signing.properties")
+    val target = when {
+        localProps.exists() -> localProps
+        externalProps.exists() -> externalProps
+        else -> null
+    }
+    target?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -12,13 +25,34 @@ android {
         applicationId = "local.bart222.bentv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    signingConfigs {
+        val storePath = System.getenv("ANDROID_KEYSTORE_PATH")
+            ?: signingProps.getProperty("storeFile")
+        val storePwd = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            ?: signingProps.getProperty("storePassword")
+        val aliasName = System.getenv("ANDROID_KEY_ALIAS")
+            ?: signingProps.getProperty("keyAlias")
+        val keyPwd = System.getenv("ANDROID_KEY_PASSWORD")
+            ?: signingProps.getProperty("keyPassword")
+
+        if (!storePath.isNullOrBlank() && file(storePath).exists() && !storePwd.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(storePath)
+                storePassword = storePwd
+                keyAlias = aliasName
+                keyPassword = keyPwd
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -52,13 +86,11 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
-    // Media3 ExoPlayer（支持 HLS / DASH / MP4 及 OkHttp 自定义 UA/Referer 请求头）
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
     implementation("androidx.media3:media3-datasource-okhttp:1.4.1")
 
-    // 网络与图片三级缓存
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")

@@ -20,6 +20,8 @@ data class UpdateCheckResult(
 
 object AppUpdateChecker {
 
+    const val DEFAULT_REPO_URL = "https://github.com/Bart222333/BENTV-next"
+    private const val MANIFEST_URL = "https://raw.githubusercontent.com/Bart222333/app-updates/main/versions.json"
     private const val GITHUB_HOST = "github.com"
     private const val GITHUB_API_HOST = "api.github.com"
 
@@ -29,9 +31,6 @@ object AppUpdateChecker {
         .followRedirects(true)
         .build()
 
-    /**
-     * 解析 GitHub 仓库标识（支持完整仓库链接或 owner/repo 简写）。
-     */
     fun parseGitHubOwnerRepo(rawUrl: String): Pair<String, String>? {
         val trimmed = rawUrl.trim().removeSuffix("/").removeSuffix(".git")
         if (trimmed.isEmpty()) return null
@@ -52,8 +51,7 @@ object AppUpdateChecker {
     }
 
     fun normalizeRepoUrl(rawUrl: String): String {
-        val trimmed = rawUrl.trim()
-        if (trimmed.isEmpty()) return ""
+        val trimmed = rawUrl.trim().ifEmpty { DEFAULT_REPO_URL }
         val parsed = parseGitHubOwnerRepo(trimmed)
         if (parsed != null) {
             return "https://$GITHUB_HOST/${parsed.first}/${parsed.second}"
@@ -65,67 +63,82 @@ object AppUpdateChecker {
         }
     }
 
-    suspend fun checkGitHubRelease(repoUrl: String, currentVersion: String): Result<UpdateCheckResult> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val (owner, repo) = parseGitHubOwnerRepo(repoUrl)
-                    ?: error("请先配置有效的 GitHub 仓库地址（例如 owner/repo）")
+    suspend fun checkGitHubRelease(
+        repoUrl: String,
+        currentVersion: String,
+        currentBuild: Long = 0L
+    ): Result<UpdateCheckResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            // 1. 优先查询统一公开更新清单（Bart222333/app-updates/versions.json），免鉴权直下
+            val manifestReq = Request.Builder()
+                .url(MANIFEST_URL)
+                .header("Cache-Control", "no-cache")
+                .header("User-Agent", "BENTV-next-Android/$currentVersion")
+                .build()
 
-                val releaseEndpoint = "https://$GITHUB_API_HOST/repos/$owner/$repo/releases/latest"
-                val releaseReq = Request.Builder()
-                    .url(releaseEndpoint)
-                    .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "BENTV-Android/$currentVersion")
-                    .build()
-
-                client.newCall(releaseReq).execute().use { resp ->
-                    if (resp.isSuccessful) {
-                        val obj = JSONObject(resp.body?.string().orEmpty())
-                        val tag = obj.optString("tag_name").trim()
-                        if (tag.isBlank()) error("Release 缺少版本号")
-                        val title = obj.optString("name").ifBlank { tag }
-                        val notes = obj.optString("body").trim()
-                        val htmlUrl = obj.optString("html_url").ifBlank { "https://$GITHUB_HOST/$owner/$repo/releases" }
-                        val apkUrl = findApkAssetUrl(obj.optJSONArray("assets"))
+            client.newCall(manifestReq).execute().use { resp ->
+                if (!resp.isSuccessful) {
+                    error("检查更新失败（HTTP ${resp.code}）")
+                }
+                val root = JSONObject(resp.body?.string().orEmpty())
+                val entry = root.optJSONObject("apps")?.optJSONObject("BENTV-next")
+                if (entry != null) {
+                    val ver = entry.optString("version").trim()
+                    if (ver.isNotBlank()) {
+                        val remoteBuild = entry.optLong("build", 0L)
+                        val notes = entry.optString("notes").trim()
+                        val dlUrl = entry.optString("download_url")
+                            .ifBlank { "https://github.com/Bart222333/app-updates/releases" }
+                        val apkUrl = entry.optString("apk_url").takeIf { it.isNotBlank() }
+                        val cmp = compareSemver(ver, currentVersion)
+                        val newer = cmp > 0 || (cmp == 0 && remoteBuild > 0L && currentBuild > 0L && remoteBuild > currentBuild)
                         return@runCatching UpdateCheckResult(
                             currentVersion = currentVersion,
-                            latestVersion = tag,
-                            hasUpdate = isNewerVersion(tag, currentVersion),
-                            releaseTitle = title,
+                            latestVersion = ver,
+                            hasUpdate = newer,
+                            releaseTitle = "v${ver.removePrefix("v")}",
                             releaseNotes = notes,
-                            releaseUrl = htmlUrl,
+                            releaseUrl = dlUrl,
                             apkDownloadUrl = apkUrl
                         )
                     }
-                    if (resp.code != 404) {
-                        error("检查更新失败（HTTP ${resp.code}）")
-                    }
-                }
-
-                // 仓库尚未发布 Release 时，回退检查最新 Tag
-                val tagsEndpoint = "https://$GITHUB_API_HOST/repos/$owner/$repo/tags?per_page=1"
-                val tagsReq = Request.Builder()
-                    .url(tagsEndpoint)
-                    .header("Accept", "application/vnd.github+json")
-                    .header("User-Agent", "BENTV-Android/$currentVersion")
-                    .build()
-                client.newCall(tagsReq).execute().use { resp ->
-                    if (!resp.isSuccessful) error("仓库暂未发布版本（HTTP ${resp.code}）")
-                    val arr = JSONArray(resp.body?.string().orEmpty())
-                    val first = arr.optJSONObject(0) ?: error("仓库暂未发布任何 Release 或 Tag")
-                    val tag = first.optString("name").trim()
-                    UpdateCheckResult(
-                        currentVersion = currentVersion,
-                        latestVersion = tag,
-                        hasUpdate = isNewerVersion(tag, currentVersion),
-                        releaseTitle = tag,
-                        releaseNotes = "检测到新标签 $tag，可前往仓库查看变更。",
-                        releaseUrl = "https://$GITHUB_HOST/$owner/$repo/releases/tag/$tag",
-                        apkDownloadUrl = null
-                    )
                 }
             }
+
+            // 2. 若用户填写了第三方公开 GitHub 仓库，兜底查询 GitHub Releases API
+            val parsed = parseGitHubOwnerRepo(repoUrl)
+            if (parsed == null || (parsed.first.equals("Bart222333", true) && parsed.second.equals("BENTV-next", true))) {
+                error("暂未找到可用版本信息")
+            }
+            val (owner, repo) = parsed
+            val releaseEndpoint = "https://$GITHUB_API_HOST/repos/$owner/$repo/releases/latest"
+            val releaseReq = Request.Builder()
+                .url(releaseEndpoint)
+                .header("Accept", "application/vnd.github+json")
+                .header("User-Agent", "BENTV-next-Android/$currentVersion")
+                .build()
+
+            client.newCall(releaseReq).execute().use { resp ->
+                if (!resp.isSuccessful) error("检查更新失败（HTTP ${resp.code}）")
+                val obj = JSONObject(resp.body?.string().orEmpty())
+                val tag = obj.optString("tag_name").trim()
+                if (tag.isBlank()) error("Release 缺少版本号")
+                val title = obj.optString("name").ifBlank { tag }
+                val notes = obj.optString("body").trim()
+                val htmlUrl = obj.optString("html_url").ifBlank { "https://$GITHUB_HOST/$owner/$repo/releases" }
+                val apkUrl = findApkAssetUrl(obj.optJSONArray("assets"))
+                UpdateCheckResult(
+                    currentVersion = currentVersion,
+                    latestVersion = tag,
+                    hasUpdate = isNewerVersion(tag, currentVersion),
+                    releaseTitle = title,
+                    releaseNotes = notes,
+                    releaseUrl = htmlUrl,
+                    apkDownloadUrl = apkUrl
+                )
+            }
         }
+    }
 
     private fun findApkAssetUrl(assets: JSONArray?): String? {
         if (assets == null) return null
@@ -138,19 +151,22 @@ object AppUpdateChecker {
         return null
     }
 
-    fun isNewerVersion(remoteRaw: String, localRaw: String): Boolean {
+    fun isNewerVersion(remoteRaw: String, localRaw: String): Boolean =
+        compareSemver(remoteRaw, localRaw) > 0
+
+    private fun compareSemver(remoteRaw: String, localRaw: String): Int {
         val remote = parseSemver(remoteRaw)
         val local = parseSemver(localRaw)
         if (remote.isEmpty() || local.isEmpty()) {
-            return remoteRaw.trim().removePrefix("v") != localRaw.trim().removePrefix("v")
+            return if (remoteRaw.trim().removePrefix("v") != localRaw.trim().removePrefix("v")) 1 else 0
         }
         val len = maxOf(remote.size, local.size)
         for (i in 0 until len) {
             val r = remote.getOrElse(i) { 0 }
             val l = local.getOrElse(i) { 0 }
-            if (r != l) return r > l
+            if (r != l) return if (r > l) 1 else -1
         }
-        return false
+        return 0
     }
 
     private fun parseSemver(raw: String): List<Int> {

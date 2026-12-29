@@ -101,6 +101,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
     private static let sessionTTL: TimeInterval = 2 * 60 * 60
 
     private let stateLock = NSLock()
+    private let initLock = NSLock()
     private var listener: NWListener?
     private var listenPort: UInt16 = 0
     private var sessions: [String: HLSAdblockSession] = [:]
@@ -143,9 +144,12 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
     /// 会话统计（诊断/调试用）
     public func stats() -> [String: Any] {
         stateLock.lock()
-        defer { stateLock.unlock() }
-        var result: [String: Any] = ["sessions": sessions.count, "port": Int(listenPort)]
-        for (token, session) in sessions {
+        let snapshot = Array(sessions)
+        let port = Int(listenPort)
+        stateLock.unlock()
+        var result: [String: Any] = ["sessions": snapshot.count, "port": port]
+        for (token, session) in snapshot {
+            session.lock.lock()
             result[token] = [
                 "rules": session.config.rules.count,
                 "links": session.links.count,
@@ -153,6 +157,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                 "fallbackCount": session.fallbackCount,
                 "bytes": session.bytes,
             ]
+            session.lock.unlock()
         }
         return result
     }
@@ -164,7 +169,16 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
         let existing = listener
         let existingPort = listenPort
         stateLock.unlock()
-        if let existing, existingPort > 0 { return existingPort }
+        if existing != nil, existingPort > 0 { return existingPort }
+
+        initLock.lock()
+        defer { initLock.unlock() }
+
+        stateLock.lock()
+        let again = listener
+        let againPort = listenPort
+        stateLock.unlock()
+        if again != nil, againPort > 0 { return againPort }
 
         let semaphoreBox = ListenerReadyBox()
         do {
@@ -212,15 +226,21 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
     private func evictStaleSessions() {
         let now = Date()
         stateLock.lock()
-        // 空闲超时逐出
-        for (token, session) in sessions where now.timeIntervalSince(session.lastTouched) > Self.sessionTTL {
+        var touchedMap: [String: Date] = [:]
+        for (token, session) in sessions {
+            session.lock.lock()
+            touchedMap[token] = session.lastTouched
+            session.lock.unlock()
+        }
+        for (token, touched) in touchedMap where now.timeIntervalSince(touched) > Self.sessionTTL {
             sessions.removeValue(forKey: token)
         }
-        // 上限逐出（最旧 touched）
         if sessions.count > Self.maxSessions {
             let overflow = sessions.count - Self.maxSessions
-            let oldest = sessions.values.sorted { $0.lastTouched < $1.lastTouched }.prefix(overflow)
-            for session in oldest { sessions.removeValue(forKey: session.token) }
+            let oldestTokens = sessions.keys.sorted {
+                (touchedMap[$0] ?? .distantPast) < (touchedMap[$1] ?? .distantPast)
+            }.prefix(overflow)
+            for tok in oldestTokens { sessions.removeValue(forKey: tok) }
         }
         stateLock.unlock()
     }
@@ -304,7 +324,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
             send(box.connection, status: 404, headers: [:], body: Data(), headOnly: request.method == "HEAD")
             return
         }
-        session.lastTouched = Date()
+        touchSession(session)
         guard entry.depth <= 8 else {
             send(box.connection, status: 502, headers: [:], body: Data("HLS nesting limit".utf8),
                  headOnly: request.method == "HEAD")
@@ -342,8 +362,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                 send(box.connection, status: 502, headers: [:], body: Data(), headOnly: true)
                 return
             }
-            session.observed = true
-            session.bytes += data.count
+            recordBytes(session, count: data.count)
 
             // 清单判定：命中 hint 或内容嗅探 #EXTM3U 前缀（回源后再判，根地址非清单也不误伤）
             let headText = String(decoding: data.prefix(64), as: UTF8.self)
@@ -499,7 +518,12 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                 }
                 var req = URLRequest(url: upstream, timeoutInterval: 20)
                 for (k, v) in Self.hjHeaders { req.setValue(v, forHTTPHeaderField: k) }
-                let (data, _) = try await URLSession.shared.data(for: req)
+                let (data, resp) = try await URLSession.shared.data(for: req)
+                if let http = resp as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+                    send(box.connection, status: http.statusCode,
+                         headers: ["Cache-Control": "no-store"], body: Data(), headOnly: headOnly)
+                    return
+                }
                 let text = String(decoding: data, as: UTF8.self)
                 var decoded = Self.hjCustomBase64Decode(text)
                 var contentType = "application/octet-stream"
@@ -535,8 +559,18 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                     kReq.setValue(v, forHTTPHeaderField: k)
                     mReq.setValue(v, forHTTPHeaderField: k)
                 }
-                let (rawKey, _) = try await URLSession.shared.data(for: kReq)
-                let (matData, _) = try await URLSession.shared.data(for: mReq)
+                let (rawKey, kResp) = try await URLSession.shared.data(for: kReq)
+                if let kHttp = kResp as? HTTPURLResponse, !(200...299).contains(kHttp.statusCode) {
+                    send(box.connection, status: kHttp.statusCode,
+                         headers: ["Cache-Control": "no-store"], body: Data(), headOnly: headOnly)
+                    return
+                }
+                let (matData, mResp) = try await URLSession.shared.data(for: mReq)
+                if let mHttp = mResp as? HTTPURLResponse, !(200...299).contains(mHttp.statusCode) {
+                    send(box.connection, status: mHttp.statusCode,
+                         headers: ["Cache-Control": "no-store"], body: Data(), headOnly: headOnly)
+                    return
+                }
                 let matText = String(decoding: matData, as: UTF8.self)
                 let matBytes = Data(base64Encoded: matText, options: .ignoreUnknownCharacters) ?? Data()
                 let n = min(rawKey.count, matBytes.count, 16)
@@ -555,14 +589,17 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                 }
                 var req = URLRequest(url: upstream, timeoutInterval: 20)
                 for (k, v) in Self.hjHeaders { req.setValue(v, forHTTPHeaderField: k) }
-                let (data, _) = try await URLSession.shared.data(for: req)
+                let (data, resp) = try await URLSession.shared.data(for: req)
+                if let http = resp as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+                    send(box.connection, status: http.statusCode,
+                         headers: ["Cache-Control": "no-store"], body: Data(), headOnly: headOnly)
+                    return
+                }
                 guard let m3u8 = String(data: Self.decodeIfGzipped(data), encoding: .utf8) else {
                     send(box.connection, status: 502, headers: [:], body: Data(), headOnly: headOnly)
                     return
                 }
-                let base = raw.split(separator: "/", omittingEmptySubsequences: false)
-                    .dropLast().joined(separator: "/") + "/"
-                let matURL = raw.replacingOccurrences(of: ".m3u8", with: ".jpg")
+                let matURL = raw.replacingOccurrences(of: ".m3u8", with: ".jpg", options: .caseInsensitive)
                 guard let port = ensureListener() else {
                     send(box.connection, status: 502, headers: [:], body: Data(), headOnly: headOnly)
                     return
@@ -574,7 +611,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                     if trim.hasPrefix("#EXT-X-KEY:"), let uriRange = trim.range(of: "URI=\""),
                        let endQuote = trim[uriRange.upperBound...].firstIndex(of: "\"") {
                         let keyPart = String(trim[uriRange.upperBound..<endQuote])
-                        let keyURL = keyPart.hasPrefix("http") ? keyPart : base + keyPart
+                        let keyURL = URL(string: keyPart, relativeTo: upstream)?.absoluteURL.absoluteString ?? keyPart
                         var kc = URLComponents()
                         kc.scheme = "http"
                         kc.host = "127.0.0.1"
@@ -592,10 +629,11 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
                     }
                     if trim.isEmpty || trim.hasPrefix("#") {
                         outLines.append(text)
-                    } else if trim.hasPrefix("http") {
+                    } else if trim.hasPrefix("http://") || trim.hasPrefix("https://") {
                         outLines.append(trim)
                     } else {
-                        outLines.append(base + trim)
+                        let resolved = URL(string: trim, relativeTo: upstream)?.absoluteURL.absoluteString ?? trim
+                        outLines.append(resolved)
                     }
                 }
                 send(box.connection, status: 200,
@@ -663,6 +701,19 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
 
     // MARK: - 会话统计（async 上下文经同步辅助收敛 NSLock）
 
+    private func touchSession(_ session: HLSAdblockSession) {
+        session.lock.lock()
+        session.lastTouched = Date()
+        session.lock.unlock()
+    }
+
+    private func recordBytes(_ session: HLSAdblockSession, count: Int) {
+        session.lock.lock()
+        session.observed = true
+        session.bytes += count
+        session.lock.unlock()
+    }
+
     private func recordFallback(_ session: HLSAdblockSession) {
         session.lock.lock()
         session.fallbackCount += 1
@@ -702,7 +753,7 @@ public final class HLSAdblockProxyImpl: @unchecked Sendable {
             let lower = name.lowercased()
             guard !["host", "connection", "content-length", "transfer-encoding",
                     "range", "accept-encoding"].contains(lower) else { continue }
-            guard !name.contains("\r") || !name.contains("\n"),
+            guard !name.contains("\r"), !name.contains("\n"),
                   !value.contains("\r"), !value.contains("\n") else { continue }
             result[lower] = value
         }

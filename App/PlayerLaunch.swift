@@ -28,10 +28,9 @@ enum PlayerLaunch {
     }
 
     private static func resolveURL(_ url: String, headers: [String: String]) async -> String {
-        let carriesHeaders = headers.keys.contains {
-            ["user-agent", "referer", "cookie", "authorization"].contains($0.lowercased())
-        }
-        let shouldProxy = (adblockEnabled && looksLikeHLS(url)) || carriesHeaders
+        // 仅在启用 HLS 去广告且 URL 确为 m3u8 清单时走本地代理；
+        // 普通 MP4/直播流由 KSOptions 原生透传 headers，避免被代理整包缓冲进内存导致超时或 OOM。
+        let shouldProxy = adblockEnabled && looksLikeHLS(url)
         guard shouldProxy else { return url }
         let rulesData = adblockEnabled
             ? BTResources.hlsRulesData()

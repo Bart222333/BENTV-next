@@ -48,9 +48,15 @@ object LocalDecodeProxy {
         .followSslRedirects(true)
         .build()
 
-    private val workerPool = Executors.newCachedThreadPool { r ->
-        Thread(r, "bentv-local-proxy").apply { isDaemon = true }
-    }
+    private val workerPool = java.util.concurrent.ThreadPoolExecutor(
+        2,
+        16,
+        60L,
+        TimeUnit.SECONDS,
+        java.util.concurrent.LinkedBlockingQueue(256),
+        { r -> Thread(r, "bentv-local-proxy").apply { isDaemon = true } },
+        java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy()
+    )
 
     @Volatile
     private var serverSocket: ServerSocket? = null
@@ -75,7 +81,10 @@ object LocalDecodeProxy {
             val ss = ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"))
             serverSocket = ss
             listenPort = ss.localPort
-            workerPool.execute { acceptLoop(ss) }
+            Thread({ acceptLoop(ss) }, "bentv-local-proxy-accept").apply {
+                isDaemon = true
+                start()
+            }
             return listenPort
         }
     }
@@ -126,13 +135,17 @@ object LocalDecodeProxy {
                 }
             } catch (e: Exception) {
                 val msg = "haijiao proxy error: ${e.message ?: e.javaClass.simpleName}"
-                sendResponse(
-                    sock,
-                    502,
-                    "text/plain; charset=utf-8",
-                    msg.toByteArray(StandardCharsets.UTF_8),
-                    headOnly = headOnly
-                )
+                runCatching {
+                    if (!sock.isClosed && !sock.isOutputShutdown) {
+                        sendResponse(
+                            sock,
+                            502,
+                            "text/plain; charset=utf-8",
+                            msg.toByteArray(StandardCharsets.UTF_8),
+                            headOnly = headOnly
+                        )
+                    }
+                }
             }
         }
     }
@@ -190,8 +203,12 @@ object LocalDecodeProxy {
     private fun handleHjKey(sock: Socket, query: Map<String, String>, headOnly: Boolean) {
         val kUrl = query["k"].orEmpty()
         val mUrl = query["m"].orEmpty()
-        if (kUrl.isBlank() || mUrl.isBlank()) {
-            sendResponse(sock, 400, "text/plain", "missing k or m".toByteArray(), headOnly = headOnly)
+        if (!kUrl.startsWith("http://") && !kUrl.startsWith("https://")) {
+            sendResponse(sock, 400, "text/plain", "invalid k".toByteArray(), headOnly = headOnly)
+            return
+        }
+        if (!mUrl.startsWith("http://") && !mUrl.startsWith("https://")) {
+            sendResponse(sock, 400, "text/plain", "invalid m".toByteArray(), headOnly = headOnly)
             return
         }
         val rawKey = fetchBytes(kUrl)
@@ -223,7 +240,8 @@ object LocalDecodeProxy {
         val m3u8 = String(m3u8Bytes, StandardCharsets.UTF_8)
         val lastSlash = rawUrl.lastIndexOf('/')
         val base = if (lastSlash >= 0) rawUrl.substring(0, lastSlash + 1) else "$rawUrl/"
-        val matUrl = rawUrl.replace(".m3u8", ".jpg")
+        val matUrl = rawUrl.replace(".m3u8", ".jpg", ignoreCase = true)
+        val upstreamUri = runCatching { java.net.URI(rawUrl) }.getOrNull()
         val port = ensurePort()
 
         val outLines = m3u8.split("\n").map { line ->
@@ -235,10 +253,10 @@ object LocalDecodeProxy {
                     val end = trim.indexOf('"', start)
                     if (end > start) {
                         val keyPart = trim.substring(start, end)
-                        val keyUrl = if (keyPart.startsWith("http://") || keyPart.startsWith("https://")) {
-                            keyPart
-                        } else {
-                            base + keyPart
+                        val keyUrl = when {
+                            keyPart.startsWith("http://") || keyPart.startsWith("https://") -> keyPart
+                            upstreamUri != null -> runCatching { upstreamUri.resolve(keyPart).toString() }.getOrDefault(base + keyPart)
+                            else -> base + keyPart
                         }
                         val proxyKeyUrl = "http://127.0.0.1:$port/bentv/hj/key" +
                             "?k=${URLEncoder.encode(keyUrl, "UTF-8")}" +
@@ -250,6 +268,7 @@ object LocalDecodeProxy {
             when {
                 trim.isEmpty() || trim.startsWith("#") -> line
                 trim.startsWith("http://") || trim.startsWith("https://") -> trim
+                upstreamUri != null -> runCatching { upstreamUri.resolve(trim).toString() }.getOrDefault(base + trim)
                 else -> base + trim
             }
         }
@@ -268,6 +287,9 @@ object LocalDecodeProxy {
         val builder = Request.Builder().url(url).get()
         hjHeaders.forEach { (k, v) -> builder.header(k, v) }
         httpClient.newCall(builder.build()).execute().use { resp ->
+            if (!resp.isSuccessful) {
+                throw java.io.IOException("upstream HTTP ${resp.code}")
+            }
             return resp.body?.bytes() ?: ByteArray(0)
         }
     }

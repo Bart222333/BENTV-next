@@ -188,10 +188,7 @@ fun VodScreen(
 
     DisposableEffect(Unit) {
         onDispose {
-            val engineToClose = jsEngine
-            if (engineToClose != null) {
-                scope.launch { engineToClose.destroy() }
-            }
+            jsEngine?.destroy()
         }
     }
 
